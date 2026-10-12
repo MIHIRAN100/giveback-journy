@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { useCompare } from '../context/CompareContext';
 import { useCurrency } from '../context/CurrencyContext';
 import { useAuth } from '../context/AuthContext';
+import { supabase } from '../lib/supabase';
 import { motion, AnimatePresence } from 'framer-motion';
 import logo from '../assets/brand_logo.png';
 import gbRoundLogo from '../assets/gb_round_logo.png';
@@ -18,6 +19,49 @@ const Navbar = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isCurrencyOpen, setIsCurrencyOpen] = useState(false);
     const [activeMegaMenu, setActiveMegaMenu] = useState(null);
+    const [unseenBookingsCount, setUnseenBookingsCount] = useState(0);
+
+    const fetchUnseenBookings = async () => {
+        try {
+            const { data, error } = await supabase
+                .from('bookings')
+                .select('id, created_at, booking_status')
+                .order('created_at', { ascending: false });
+
+            if (error || !data) return;
+
+            const seenIds = JSON.parse(localStorage.getItem('admin_seen_booking_ids') || '[]');
+            const unseen = data.filter(b => !seenIds.includes(b.id));
+            setUnseenBookingsCount(unseen.length);
+        } catch (err) {
+            console.error('Error fetching unseen bookings count:', err);
+        }
+    };
+
+    useEffect(() => {
+        if (!isAdmin) return;
+
+        fetchUnseenBookings();
+
+        // Listen for realtime booking inserts/updates
+        const channel = supabase
+            .channel('navbar-bookings-live-count')
+            .on('postgres_changes', { event: '*', schema: 'public', table: 'bookings' }, () => {
+                fetchUnseenBookings();
+            })
+            .subscribe();
+
+        const handleSeenEvent = () => {
+            fetchUnseenBookings();
+        };
+
+        window.addEventListener('admin_bookings_seen', handleSeenEvent);
+
+        return () => {
+            supabase.removeChannel(channel);
+            window.removeEventListener('admin_bookings_seen', handleSeenEvent);
+        };
+    }, [isAdmin]);
 
     useEffect(() => {
         const handleScroll = () => {
@@ -231,8 +275,34 @@ const Navbar = () => {
                         </Link>
                         
                         {isAdmin && (
-                            <Link to="/admin" className="nav-icon-link" style={{ position: 'relative', marginRight: '15px', color: 'var(--pitch-black)', fontSize: '1.2rem' }} title="Admin Dashboard">
+                            <Link to="/admin" className="nav-icon-link" style={{ position: 'relative', marginRight: '15px', color: 'var(--pitch-black)', fontSize: '1.25rem', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }} title="Admin Dashboard">
                                 <i className="bi bi-shield-lock"></i>
+                                {unseenBookingsCount > 0 && (
+                                    <span 
+                                        style={{
+                                            position: 'absolute',
+                                            top: '-7px',
+                                            right: '-8px',
+                                            backgroundColor: '#10b981',
+                                            color: '#ffffff',
+                                            fontSize: '0.65rem',
+                                            fontWeight: '800',
+                                            minWidth: '18px',
+                                            height: '18px',
+                                            borderRadius: '999px',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            border: 'none',
+                                            padding: '0 4px',
+                                            boxShadow: '0 2px 8px rgba(16, 185, 129, 0.45)',
+                                            lineHeight: 1,
+                                            zIndex: 10
+                                        }}
+                                    >
+                                        {unseenBookingsCount > 99 ? '99+' : unseenBookingsCount}
+                                    </span>
+                                )}
                             </Link>
                         )}
                         
@@ -244,6 +314,38 @@ const Navbar = () => {
                     </div>
 
                     <div className="mobile-right-actions">
+                        {isAdmin && (
+                            <Link to="/admin" className="mobile-compare-btn" style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }} title="Admin Dashboard">
+                                <i className="bi bi-shield-lock" style={{ fontSize: '1.2rem', color: 'var(--pitch-black)' }}></i>
+                                {unseenBookingsCount > 0 && (
+                                    <span 
+                                        style={{
+                                            position: 'absolute',
+                                            top: '-6px',
+                                            right: '-6px',
+                                            backgroundColor: '#10b981',
+                                            color: '#ffffff',
+                                            fontSize: '0.62rem',
+                                            fontWeight: '800',
+                                            minWidth: '17px',
+                                            height: '17px',
+                                            borderRadius: '999px',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            border: 'none',
+                                            padding: '0 4px',
+                                            boxShadow: '0 2px 8px rgba(16, 185, 129, 0.45)',
+                                            lineHeight: 1,
+                                            zIndex: 10
+                                        }}
+                                    >
+                                        {unseenBookingsCount > 99 ? '99+' : unseenBookingsCount}
+                                    </span>
+                                )}
+                            </Link>
+                        )}
+
                         <Link to="/compare" className="mobile-compare-btn">
                             <i className={compareList.length > 0 ? "bi bi-heart-fill" : "bi bi-heart"}></i>
                             {compareList.length > 0 && <span className="compare-badge">{compareList.length}</span>}

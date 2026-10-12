@@ -67,7 +67,12 @@ export const AuthProvider = ({ children }) => {
 
     // Login function
     const logInWithProvider = async (provider) => {
-        return supabase.auth.signInWithOAuth({ provider });
+        return supabase.auth.signInWithOAuth({
+            provider,
+            options: {
+                redirectTo: `${window.location.origin}/admin`
+            }
+        });
     };
 
     // Login function

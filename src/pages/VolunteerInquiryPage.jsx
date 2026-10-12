@@ -264,12 +264,91 @@ const VolunteerInquiryPage = () => {
                     payment_method: 'cash',
                     payment_status: 'awaiting_payment',
                     booking_status: 'pending',
-                    notes: `Project: ${formData.volunteerProject}\nDuration: ${formData.duration}`
+                    notes: `--- VOLUNTEER & PROGRAM DETAILS ---
+Program: ${formData.program}
+Project: ${formData.volunteerProject || formData.projectFocus || 'General'}
+Duration: ${formData.duration || 'Standard'}
+Gender: ${formData.userGender || 'N/A'}
+Age: ${formData.userAge || 'N/A'}
+Occupation: ${formData.userOccupation || 'N/A'}
+Country: ${formData.userCountry || 'N/A'}
+
+--- ARRIVAL & FLIGHT DETAILS ---
+Arrival Date: ${formData.startDate || 'N/A'}
+Arrival Method: ${formData.arrivalMethod || 'Flight'}
+Arrival Time: ${formData.arrivalTime || 'N/A'}
+Airline: ${formData.airline || 'N/A'}
+Flight Number: ${formData.flightNumber || 'N/A'}
+Flight / Arrival Notes: ${formData.flightNotes || formData.overlandNotes || 'None'}
+
+--- HEALTH, DIET & REQUIREMENTS ---
+Dietary Preferences: ${formData.dietary || 'None'}
+Medical Notes: ${formData.medicalNotes || 'None'}
+Background Check Verified: ${formData.hasBackgroundCheck ? 'Yes' : 'No'}
+Travel Insurance Confirmed: ${formData.hasInsurance ? 'Yes' : 'No'}
+
+--- EMERGENCY CONTACT ---
+Contact Name: ${formData.emergencyName || 'N/A'} (${formData.emergencyRelation || 'Relation N/A'})
+Contact Phone: ${formData.emergencyPhone || 'N/A'}
+
+--- MOTIVATION & BACKGROUND ---
+Motivation: ${formData.motivation || 'N/A'}
+Skills / Experience: ${formData.skills || 'N/A'}
+Referral: ${formData.referral || 'N/A'}
+${ndaManifest}`
                 })
-                
-                ;
+                .select('id')
+                .single();
 
             if (bookingError) throw new Error("Database error: " + bookingError.message);
+
+            // 1b. SAVE DETAILED VOLUNTEER INQUIRY ROW
+            try {
+                await supabase
+                    .from('volunteer_inquiries')
+                    .insert({
+                        booking_id: bookingData?.id || null,
+                        user_id: currentUserId,
+                        booking_reference: booking_reference,
+                        customer_name: formData.userName,
+                        customer_email: cleanEmail,
+                        customer_phone: formData.userPhone,
+                        country: formData.userCountry,
+                        gender: formData.userGender,
+                        age: formData.userAge,
+                        occupation: formData.userOccupation,
+                        program: formData.program,
+                        volunteer_project: formData.volunteerProject,
+                        project_focus: formData.projectFocus,
+                        start_date: formData.startDate || null,
+                        duration: formData.duration,
+                        program_fee: cleanPrice,
+                        currency: 'USD',
+                        arrival_method: formData.arrivalMethod,
+                        flight_number: formData.flightNumber,
+                        airline: formData.airline,
+                        arrival_time: formData.arrivalTime,
+                        flight_notes: formData.flightNotes,
+                        overland_notes: formData.overlandNotes,
+                        emergency_name: formData.emergencyName,
+                        emergency_relation: formData.emergencyRelation,
+                        emergency_phone: formData.emergencyPhone,
+                        skills: formData.skills,
+                        motivation: formData.motivation,
+                        referral: formData.referral,
+                        has_background_check: formData.hasBackgroundCheck,
+                        has_insurance: formData.hasInsurance,
+                        dietary: formData.dietary,
+                        medical_notes: formData.medicalNotes,
+                        nda_signed: ndaDetails.signed,
+                        nda_signer_name: ndaSignedName,
+                        nda_envelope_id: ndaEnvelopeId,
+                        nda_signed_date: ndaSignedDate,
+                        terms_agreed: termsAccepted
+                    });
+            } catch (volInquiryErr) {
+                console.warn('volunteer_inquiries table insert warning:', volInquiryErr);
+            }
 
 
 

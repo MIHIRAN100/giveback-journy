@@ -153,10 +153,15 @@ DocuSign Envelope ID: ${ndaEnvelopeId}
 =========================================================
 `;
 
+        const formattedNotes = `Joining Point: ${formData.joining_point || 'Katunayake Airport'}
+Birthday: ${formData.birthday || 'N/A'}
+Customer Notes / Requests: ${formData.notes || 'None'}
+${ndaManifest}`;
+
         const templateParams = {
             ...formData,
             name: `${formData.first_name} ${formData.last_name}`,
-            notes: `${formData.notes}\n\n${ndaManifest}`,
+            notes: formattedNotes,
             booking_id: booking_reference,
             submitted_at,
             to_email: formData.email, // using customer's email
@@ -195,12 +200,38 @@ DocuSign Envelope ID: ${ndaEnvelopeId}
                     booking_status: 'pending',
                     notes: templateParams.notes
                 })
-                
-                ;
+                .select('id')
+                .single();
 
             if (bookingError) {
                 console.error("Database Insert Error:", bookingError);
                 throw new Error("Failed to secure booking in the database. " + (bookingError.message || ''));
+            }
+
+            // Also insert into tour_inquiries for comprehensive admin profile records
+            try {
+                await supabase.from('tour_inquiries').insert({
+                    booking_id: bookingData?.id || null,
+                    user_id: user ? user.id : null,
+                    booking_reference: booking_reference,
+                    tour_name: formData.tour_package,
+                    price_total: totalDue,
+                    currency: 'USD',
+                    customer_name: templateParams.name,
+                    customer_email: formData.email,
+                    customer_phone: formData.phone,
+                    arrival_date: formData.booking_date || null,
+                    joining_point: formData.joining_point || 'Katunayake Airport',
+                    adults: parseInt(formData.travelers) || 1,
+                    additional_info: formData.notes || null,
+                    terms_agreed: true,
+                    nda_signed: ndaDetails.signed,
+                    nda_signer_name: ndaSignedName || null,
+                    nda_envelope_id: ndaEnvelopeId || null,
+                    nda_signed_date: ndaSignedDate || null
+                });
+            } catch (inqErr) {
+                console.warn('Non-blocking: could not insert into tour_inquiries:', inqErr);
             }
 
 

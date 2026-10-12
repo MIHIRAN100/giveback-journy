@@ -249,12 +249,76 @@ DocuSign Envelope ID: ${ndaEnvelopeId}
                     payment_method: 'cash',
                     payment_status: 'awaiting_payment',
                     booking_status: 'pending',
-                    notes: `Transport: ${formData.transport}, Children: ${formData.childrenAges}\nDiet: ${formData.dietary}\nVolunteering: ${formData.wantsVolunteering ? 'Yes' : 'No'}\n${ndaManifest}`
+                    notes: `--- LOGISTICS & FLIGHT DETAILS ---
+Flight Number: ${formData.flightNumber || 'Not provided'}
+Arrival Date: ${formData.arrivalDate || 'Not provided'}
+Joining Point: ${formData.joiningPoint || 'Katunayake Airport'}
+Joining Time: ${formData.joiningTime || 'Not specified'}
+Transport Choice: ${formData.transport || 'Standard'}
+
+--- TRAVELERS & ACCOMMODATION ---
+Traveler Type: ${formData.travelerType || 'N/A'}
+Adults: ${formData.adults}
+Kids (5-10 yrs): ${formData.kids || 0}
+Infants (1-5 yrs): ${formData.infants || 0}
+Room Preference: ${formData.roomPreference || 'Standard'}
+
+--- REQUIREMENTS & PREFERENCES ---
+Dietary Preferences: ${formData.dietary || 'None specified'}
+Fitness Level: ${formData.fitnessLevel || 'Moderate'}
+Special Occasion / Notes: ${formData.specialOccasion || 'None'}
+Interested in Volunteering: ${formData.wantsVolunteering ? 'Yes' : 'No'}
+Emergency Contact: ${formData.emergencyContact || 'None provided'}
+Referral Source: ${formData.referral || 'Direct'}
+Additional Information: ${formData.additionalInfo || 'None'}
+${ndaManifest}`
                 })
-                
-                ;
+                .select('id')
+                .single();
 
             if (bookingError) throw new Error("Database error: " + bookingError.message);
+
+            // 1b. SAVE DETAILED TOUR INQUIRY ROW
+            const { error: tourInquiryErr } = await supabase
+                .from('tour_inquiries')
+                .insert({
+                    booking_id: bookingData?.id || null,
+                    user_id: currentUserId,
+                    booking_reference: booking_reference,
+                    tour_id: pkg.id,
+                    tour_name: pkg.name,
+                    price_total: cleanPrice,
+                    currency: 'USD',
+                    traveler_type: formData.travelerType,
+                    customer_name: formData.userName,
+                    customer_email: cleanEmail,
+                    customer_phone: formData.userPhone,
+                    emergency_contact: formData.emergencyContact,
+                    arrival_date: formData.arrivalDate || null,
+                    flight_number: formData.flightNumber,
+                    joining_point: formData.joiningPoint,
+                    joining_time: formData.joiningTime,
+                    transport: formData.transport,
+                    adults: parseInt(formData.adults),
+                    kids: parseInt(formData.kids || 0),
+                    infants: parseInt(formData.infants || 0),
+                    room_preference: formData.roomPreference,
+                    dietary: formData.dietary,
+                    fitness_level: formData.fitnessLevel,
+                    special_occasion: formData.specialOccasion,
+                    wants_volunteering: formData.wantsVolunteering,
+                    referral: formData.referral,
+                    additional_info: formData.additionalInfo,
+                    nda_signed: ndaDetails.signed,
+                    nda_signer_name: ndaSignedName,
+                    nda_envelope_id: ndaEnvelopeId,
+                    nda_signed_date: ndaSignedDate,
+                    terms_agreed: termsAccepted
+                });
+
+            if (tourInquiryErr) {
+                console.error("tour_inquiries Insert Error:", tourInquiryErr);
+            }
 
             // 2. SEND EMAILJS NOTIFICATIONS (Do not block success if email fails)
             try {

@@ -7,6 +7,7 @@ const AdminBookings = () => {
     const [bookings, setBookings] = useState([]);
     const [loading, setLoading] = useState(true);
     const [filterType, setFilterType] = useState('all');
+    const [unseenIds, setUnseenIds] = useState([]);
     const [searchQuery, setSearchQuery] = useState('');
     const [dateFilter, setDateFilter] = useState('');
 
@@ -36,6 +37,19 @@ const AdminBookings = () => {
 
             if (error) throw error;
             setBookings(data || []);
+            if (data) {
+                try {
+                    const seen = JSON.parse(localStorage.getItem('admin_seen_booking_ids') || '[]');
+                    const newlyUnseen = data.filter(b => !seen.includes(b.id)).map(b => b.id);
+                    setUnseenIds(newlyUnseen);
+
+                    const merged = Array.from(new Set([...seen, ...data.map(b => b.id)]));
+                    localStorage.setItem('admin_seen_booking_ids', JSON.stringify(merged));
+                    window.dispatchEvent(new Event('admin_bookings_seen'));
+                } catch (e) {
+                    console.error('Error syncing seen bookings:', e);
+                }
+            }
         } catch (err) {
             console.error('Error fetching bookings:', err);
         } finally {
@@ -197,7 +211,22 @@ const AdminBookings = () => {
                                 {filteredBookings.map(b => (
                                     <tr key={b.id} style={{ borderBottom: '1px solid #eee' }}>
                                         <td style={{ padding: '20px', borderBottom: '1px solid #f1f5f9', fontWeight: 'bold', color: '#1a73e8' }}>
-                                            {b.booking_reference || b.id.split('-')[0]}
+                                            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                                <span>{b.booking_reference || b.id.split('-')[0]}</span>
+                                                {unseenIds.includes(b.id) && (
+                                                    <span style={{
+                                                        background: '#10b981',
+                                                        color: '#ffffff',
+                                                        fontSize: '0.62rem',
+                                                        fontWeight: '800',
+                                                        padding: '2px 6px',
+                                                        borderRadius: '4px',
+                                                        letterSpacing: '0.5px'
+                                                    }}>
+                                                        NEW
+                                                    </span>
+                                                )}
+                                            </div>
                                         </td>
                                         <td style={{ padding: '20px', borderBottom: '1px solid #f1f5f9' }}>
                                             <div style={{ fontWeight: 'bold' }}>{b.customer_name || 'Guest'}</div>
