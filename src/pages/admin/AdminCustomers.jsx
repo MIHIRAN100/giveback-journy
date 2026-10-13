@@ -72,6 +72,515 @@ const AdminCustomers = () => {
     const [selectedCustomer, setSelectedCustomer] = useState(null);
     const [modalActiveTab, setModalActiveTab] = useState('Overview');
     const [activeSubTab, setActiveSubTab] = useState('Overview');
+    const [docActionLoading, setDocActionLoading] = useState({});
+    const [docStatusUpdating, setDocStatusUpdating] = useState({});
+    const [docMessage, setDocMessage] = useState({ text: '', type: '' });
+
+    // Secure Signed URL Generator for Authorized Admin (valid for 10 minutes)
+    const handleViewOrDownloadDocument = async (doc, isDownload = false) => {
+        if (!doc || !doc.storage_path) {
+            setDocMessage({ text: 'Storage path is missing for this document.', type: 'error' });
+            return;
+        }
+
+        const actionKey = `${doc.id || doc.storage_path}_${isDownload ? 'dl' : 'view'}`;
+        setDocActionLoading(prev => ({ ...prev, [actionKey]: true }));
+        setDocMessage({ text: '', type: '' });
+
+        try {
+            // Extract clean path without bucket prefix if included
+            let cleanPath = doc.storage_path.replace(/^volunteer-documents\//, '');
+            cleanPath = cleanPath.replace(/^\/+/, '');
+
+            let targetUrl = null;
+
+            // 1. Try to generate short-lived signed URL via Supabase Storage
+            try {
+                const { data, error } = await supabase.storage
+                    .from('volunteer-documents')
+                    .createSignedUrl(cleanPath, 600, {
+                        download: isDownload ? (doc.original_filename || true) : false
+                    });
+                if (!error && data?.signedUrl) {
+                    targetUrl = data.signedUrl;
+                }
+            } catch (sbErr) {
+                console.warn('Supabase signed URL notice:', sbErr);
+            }
+
+            // 2. If Supabase signed URL is unavailable or returned error, fallback to secure endpoint or local archive
+            if (!targetUrl) {
+                targetUrl = `/api/view-document?path=${encodeURIComponent(cleanPath)}${isDownload ? '&download=1' : ''}&filename=${encodeURIComponent(doc.original_filename || 'document')}`;
+            }
+
+            if (isDownload) {
+                const link = document.createElement('a');
+                link.href = targetUrl;
+                link.download = doc.original_filename || 'volunteer_document';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            } else {
+                window.open(targetUrl, '_blank', 'noopener,noreferrer');
+            }
+
+            setDocMessage({ 
+                text: `Document ${isDownload ? 'download initiated' : 'opened securely'}: ${doc.original_filename || 'document'}.`, 
+                type: 'success' 
+            });
+            setTimeout(() => setDocMessage({ text: '', type: '' }), 4000);
+        } catch (err) {
+            console.error('Error opening document:', err);
+            setDocMessage({ text: err.message || 'Error accessing document.', type: 'error' });
+        } finally {
+            setDocActionLoading(prev => ({ ...prev, [actionKey]: false }));
+        }
+    };
+
+    // Update Verification Status (Verified or Rejected)
+    const handleUpdateDocumentStatus = async (doc, newStatus, rejectionReason = '') => {
+        if (!doc) return;
+        const docId = doc.id;
+        setDocStatusUpdating(prev => ({ ...prev, [docId]: true }));
+        setDocMessage({ text: '', type: '' });
+
+        try {
+            const { data: { user } } = await supabase.auth.getUser();
+            const now = new Date().toISOString();
+
+            if (docId) {
+                const { error: updateErr } = await supabase
+                    .from('volunteer_documents')
+                    .update({
+                        verification_status: newStatus,
+                        reviewed_at: now,
+                        reviewed_by: user?.id || null,
+                        rejection_reason: newStatus === 'rejected' ? (rejectionReason || 'Document could not be verified') : null
+                    })
+                    .eq('id', docId);
+
+                if (updateErr) throw updateErr;
+            }
+
+            // Update in local state for instantaneous UI response
+            setSelectedCustomer(prevCustomer => {
+                if (!prevCustomer) return prevCustomer;
+                const updatedBookings = prevCustomer.bookings.map(b => {
+                    const updatedDocs = (b.volunteer_documents || []).map(d => {
+                        if (d.id === docId || d.document_type === doc.document_type) {
+                            return {
+                                ...d,
+                                verification_status: newStatus,
+                                reviewed_at: now,
+                                rejection_reason: newStatus === 'rejected' ? rejectionReason : null
+                            };
+                        }
+                        return d;
+                    });
+                    return { ...b, volunteer_documents: updatedDocs };
+                });
+                return { ...prevCustomer, bookings: updatedBookings };
+            });
+
+            // Refresh full list in background
+            fetchCustomers();
+            setDocMessage({ 
+                text: `${doc.original_filename || 'Document'} marked as ${newStatus.toUpperCase()}.`, 
+                type: 'success' 
+            });
+            setTimeout(() => setDocMessage({ text: '', type: '' }), 4000);
+        } catch (err) {
+            console.error('Error updating document status:', err);
+            setDocMessage({ text: 'Failed to update document status: ' + err.message, type: 'error' });
+        } finally {
+            setDocStatusUpdating(prev => ({ ...prev, [docId]: false }));
+        }
+    };
+
+    // Format bytes to human readable string
+    const formatFileSize = (bytes) => {
+        if (!bytes || isNaN(bytes)) return '';
+        if (bytes < 1024) return `${bytes} B`;
+        if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+        return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    };
+
+    const REQUIRED_DOC_TYPES = [
+        {
+            key: 'passport',
+            title: 'Passport Copy',
+            description: 'Photo identification page of international passport.',
+            icon: 'bi-file-earmark-person-fill',
+            color: '#2563eb',
+            bgColor: '#eff6ff',
+            borderColor: '#bfdbfe'
+        },
+        {
+            key: 'visa',
+            title: 'Visa Copy / ETA',
+            description: 'Approved Sri Lanka Electronic Travel Authorization or Entry Visa.',
+            icon: 'bi-pass-fill',
+            color: '#7c3aed',
+            bgColor: '#f5f3ff',
+            borderColor: '#ddd6fe'
+        },
+        {
+            key: 'criminal_record',
+            title: 'Criminal Background Check',
+            description: 'Police clearance certificate issued within the past 6 months.',
+            icon: 'bi-shield-check',
+            color: '#059669',
+            bgColor: '#ecfdf5',
+            borderColor: '#a7f3d0'
+        }
+    ];
+
+    const findDocRecord = (docTypeKey, docsList, inquiry) => {
+        const found = (docsList || []).find(d => {
+            const dt = (d.document_type || '').toLowerCase();
+            if (docTypeKey === 'passport') return dt === 'passport';
+            if (docTypeKey === 'visa') return dt === 'visa' || dt === 'eta';
+            if (docTypeKey === 'criminal_record') return dt === 'criminal_record' || dt === 'police_clearance' || dt === 'background_check';
+            return false;
+        });
+        if (found) return found;
+
+        if (inquiry) {
+            if (docTypeKey === 'passport' && (inquiry.passport_file_name || inquiry.passport_url)) {
+                return {
+                    id: inquiry.id ? `inquiry_${inquiry.id}_passport` : 'inquiry_passport',
+                    document_type: 'passport',
+                    original_filename: inquiry.passport_file_name || 'Passport_Copy.pdf',
+                    storage_path: inquiry.passport_url || inquiry.passport_file_name,
+                    verification_status: inquiry.verification_status || 'pending',
+                    uploaded_at: inquiry.created_at,
+                    is_inquiry_fallback: true
+                };
+            }
+            if (docTypeKey === 'visa' && (inquiry.visa_file_name || inquiry.visa_url)) {
+                return {
+                    id: inquiry.id ? `inquiry_${inquiry.id}_visa` : 'inquiry_visa',
+                    document_type: 'visa',
+                    original_filename: inquiry.visa_file_name || 'Visa_Copy.pdf',
+                    storage_path: inquiry.visa_url || inquiry.visa_file_name,
+                    verification_status: inquiry.verification_status || 'pending',
+                    uploaded_at: inquiry.created_at,
+                    is_inquiry_fallback: true
+                };
+            }
+            if (docTypeKey === 'criminal_record' && (inquiry.police_clearance_file_name || inquiry.police_clearance_url)) {
+                return {
+                    id: inquiry.id ? `inquiry_${inquiry.id}_police` : 'inquiry_police',
+                    document_type: 'criminal_record',
+                    original_filename: inquiry.police_clearance_file_name || 'Police_Clearance.pdf',
+                    storage_path: inquiry.police_clearance_url || inquiry.police_clearance_file_name,
+                    verification_status: inquiry.verification_status || 'pending',
+                    uploaded_at: inquiry.created_at,
+                    is_inquiry_fallback: true
+                };
+            }
+        }
+
+        return null;
+    };
+
+    const renderDocumentsGrid = (docsList, inquiryFallback, contextTitle = 'Verification Documents') => {
+        return (
+            <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '28px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)', border: '1px solid #e2e8f0' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '15px', marginBottom: '22px' }}>
+                    <div>
+                        <h3 style={{ margin: '0 0 6px 0', fontSize: '1.2rem', fontWeight: '800', color: '#0f172a', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                            <i className="bi bi-shield-lock-fill" style={{ color: '#2563eb' }}></i> {contextTitle}
+                        </h3>
+                        <p style={{ margin: 0, fontSize: '0.85rem', color: '#64748b' }}>
+                            Encrypted, private volunteer files. Access is restricted to authorized administrators using temporary signed URLs (10 min expiry).
+                        </p>
+                    </div>
+                </div>
+
+                {/* Toast / Feedback Notice */}
+                {docMessage.text && (
+                    <div style={{ 
+                        marginBottom: '20px', 
+                        padding: '12px 18px', 
+                        borderRadius: '12px', 
+                        backgroundColor: docMessage.type === 'error' ? '#fef2f2' : '#f0fdf4',
+                        border: `1px solid ${docMessage.type === 'error' ? '#fecaca' : '#bbf7d0'}`,
+                        color: docMessage.type === 'error' ? '#991b1b' : '#166534',
+                        fontSize: '0.88rem',
+                        fontWeight: '600',
+                        display: 'flex',
+                        alignItems: 'center',
+                        gap: '10px'
+                    }}>
+                        <i className={docMessage.type === 'error' ? 'bi bi-exclamation-triangle-fill' : 'bi bi-check-circle-fill'}></i>
+                        <span>{docMessage.text}</span>
+                    </div>
+                )}
+
+                {/* 3 Document Cards Grid */}
+                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '20px' }}>
+                    {REQUIRED_DOC_TYPES.map(schema => {
+                        const doc = findDocRecord(schema.key, docsList, inquiryFallback);
+                        const isUploaded = !!doc && (!!doc.storage_path || !!doc.original_filename);
+                        const status = doc?.verification_status?.toLowerCase() || 'pending';
+                        const isActionPending = doc ? (docActionLoading[`${doc.id || doc.storage_path}_view`] || docActionLoading[`${doc.id || doc.storage_path}_dl`]) : false;
+                        const isStatusUpdating = doc?.id ? docStatusUpdating[doc.id] : false;
+
+                        return (
+                            <div 
+                                key={schema.key} 
+                                style={{ 
+                                    background: isUploaded ? '#ffffff' : '#fcfcfd', 
+                                    border: isUploaded ? '1px solid #e2e8f0' : '1px dashed #fca5a5', 
+                                    borderRadius: '16px', 
+                                    padding: '22px', 
+                                    display: 'flex', 
+                                    flexDirection: 'column', 
+                                    justifyContent: 'space-between',
+                                    gap: '18px',
+                                    boxShadow: isUploaded ? '0 2px 8px rgba(0,0,0,0.02)' : 'none',
+                                    position: 'relative'
+                                }}
+                            >
+                                <div>
+                                    {/* Card Header: Icon, Title, and Upload / Verification Badges */}
+                                    <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px', marginBottom: '14px' }}>
+                                        <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                                            <div style={{ 
+                                                width: '44px', height: '44px', borderRadius: '12px', 
+                                                background: schema.bgColor, border: `1px solid ${schema.borderColor}`,
+                                                color: schema.color, display: 'flex', alignItems: 'center', justifyContent: 'center', 
+                                                fontSize: '1.25rem', flexShrink: 0 
+                                            }}>
+                                                <i className={`bi ${schema.icon}`}></i>
+                                            </div>
+                                            <div>
+                                                <h4 style={{ margin: '0 0 3px 0', fontSize: '0.98rem', fontWeight: '800', color: '#0f172a' }}>
+                                                    {schema.title}
+                                                </h4>
+                                                <div style={{ fontSize: '0.75rem', color: '#64748b' }}>
+                                                    {schema.description}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Status Badges Row */}
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '16px' }}>
+                                        {/* Upload Status */}
+                                        {isUploaded ? (
+                                            <span style={{ 
+                                                display: 'inline-flex', alignItems: 'center', gap: '5px',
+                                                background: '#ecfdf5', color: '#065f46', border: '1px solid #a7f3d0',
+                                                fontSize: '0.74rem', fontWeight: '700', padding: '3px 8px', borderRadius: '20px', textTransform: 'uppercase'
+                                            }}>
+                                                <i className="bi bi-cloud-check-fill"></i> Uploaded
+                                            </span>
+                                        ) : (
+                                            <span style={{ 
+                                                display: 'inline-flex', alignItems: 'center', gap: '5px',
+                                                background: '#fef2f2', color: '#b91c1c', border: '1px solid #fecaca',
+                                                fontSize: '0.74rem', fontWeight: '700', padding: '3px 8px', borderRadius: '20px', textTransform: 'uppercase'
+                                            }}>
+                                                <i className="bi bi-exclamation-octagon-fill"></i> Missing
+                                            </span>
+                                        )}
+
+                                        {/* Verification Status (Only when uploaded) */}
+                                        {isUploaded && (
+                                            status === 'verified' ? (
+                                                <span style={{ 
+                                                    display: 'inline-flex', alignItems: 'center', gap: '5px',
+                                                    background: '#dcfce7', color: '#166534', border: '1px solid #86efac',
+                                                    fontSize: '0.74rem', fontWeight: '700', padding: '3px 9px', borderRadius: '20px', textTransform: 'uppercase'
+                                                }}>
+                                                    <i className="bi bi-patch-check-fill"></i> Verified
+                                                </span>
+                                            ) : status === 'rejected' ? (
+                                                <span style={{ 
+                                                    display: 'inline-flex', alignItems: 'center', gap: '5px',
+                                                    background: '#fee2e2', color: '#991b1b', border: '1px solid #fca5a5',
+                                                    fontSize: '0.74rem', fontWeight: '700', padding: '3px 9px', borderRadius: '20px', textTransform: 'uppercase'
+                                                }}>
+                                                    <i className="bi bi-x-circle-fill"></i> Rejected
+                                                </span>
+                                            ) : (
+                                                <span style={{ 
+                                                    display: 'inline-flex', alignItems: 'center', gap: '5px',
+                                                    background: '#fef3c7', color: '#92400e', border: '1px solid #fde68a',
+                                                    fontSize: '0.74rem', fontWeight: '700', padding: '3px 9px', borderRadius: '20px', textTransform: 'uppercase'
+                                                }}>
+                                                    <i className="bi bi-clock-history"></i> Pending Review
+                                                </span>
+                                            )
+                                        )}
+                                    </div>
+
+                                    {/* Document Metadata Details Box */}
+                                    {isUploaded ? (
+                                        <div style={{ background: '#f8fafc', borderRadius: '12px', padding: '12px 14px', border: '1px solid #f1f5f9', fontSize: '0.82rem', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                                                <span style={{ color: '#64748b' }}>File:</span>
+                                                <span style={{ fontWeight: '700', color: '#0f172a', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap', maxWidth: '180px' }} title={doc.original_filename}>
+                                                    {doc.original_filename || 'Uploaded Document'}
+                                                </span>
+                                            </div>
+                                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                                                <span style={{ color: '#64748b' }}>Uploaded:</span>
+                                                <span style={{ fontWeight: '600', color: '#334155' }}>
+                                                    {doc.uploaded_at ? new Date(doc.uploaded_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : 'Recently'}
+                                                </span>
+                                            </div>
+                                            {doc.file_size && (
+                                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+                                                    <span style={{ color: '#64748b' }}>Size:</span>
+                                                    <span style={{ fontWeight: '600', color: '#334155' }}>{formatFileSize(doc.file_size)}</span>
+                                                </div>
+                                            )}
+                                            {doc.reviewed_at && (
+                                                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', borderTop: '1px solid #e2e8f0', paddingTop: '6px', marginTop: '2px' }}>
+                                                    <span style={{ color: '#64748b' }}>Reviewed:</span>
+                                                    <span style={{ fontWeight: '600', color: '#334155' }}>{new Date(doc.reviewed_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}</span>
+                                                </div>
+                                            )}
+                                            {doc.rejection_reason && (
+                                                <div style={{ color: '#dc2626', fontSize: '0.78rem', marginTop: '4px', fontStyle: 'italic' }}>
+                                                    Reason: {doc.rejection_reason}
+                                                </div>
+                                            )}
+                                        </div>
+                                    ) : (
+                                        <div style={{ background: '#fff5f5', borderRadius: '12px', padding: '14px', border: '1px solid #fed7d7', fontSize: '0.82rem', color: '#991b1b', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                            <i className="bi bi-info-circle-fill" style={{ fontSize: '1.1rem', flexShrink: 0 }}></i>
+                                            <div>
+                                                <strong>Not uploaded by applicant yet.</strong>
+                                                <div style={{ fontSize: '0.75rem', marginTop: '2px', color: '#b91c1c' }}>Awaiting submission from volunteer.</div>
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Administrator Action Buttons */}
+                                <div style={{ borderTop: '1px solid #f1f5f9', paddingTop: '16px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                    {isUploaded ? (
+                                        <>
+                                            {/* Secure View and Download Buttons */}
+                                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleViewOrDownloadDocument(doc, false)}
+                                                    disabled={isActionPending}
+                                                    style={{
+                                                        padding: '8px 12px',
+                                                        borderRadius: '8px',
+                                                        border: '1px solid #e2e8f0',
+                                                        backgroundColor: '#f8fafc',
+                                                        color: '#0f172a',
+                                                        fontWeight: '600',
+                                                        fontSize: '0.82rem',
+                                                        cursor: isActionPending ? 'wait' : 'pointer',
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        gap: '6px',
+                                                        transition: 'all 0.15s ease'
+                                                    }}
+                                                    title="Securely view document with temporary signed URL"
+                                                >
+                                                    <i className="bi bi-eye"></i> View
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleViewOrDownloadDocument(doc, true)}
+                                                    disabled={isActionPending}
+                                                    style={{
+                                                        padding: '8px 12px',
+                                                        borderRadius: '8px',
+                                                        border: '1px solid #e2e8f0',
+                                                        backgroundColor: '#f8fafc',
+                                                        color: '#0f172a',
+                                                        fontWeight: '600',
+                                                        fontSize: '0.82rem',
+                                                        cursor: isActionPending ? 'wait' : 'pointer',
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        gap: '6px',
+                                                        transition: 'all 0.15s ease'
+                                                    }}
+                                                    title="Download document securely"
+                                                >
+                                                    <i className="bi bi-download"></i> Download
+                                                </button>
+                                            </div>
+
+                                            {/* Verification Status Actions (Verified / Rejected) */}
+                                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '8px' }}>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleUpdateDocumentStatus(doc, 'verified')}
+                                                    disabled={isStatusUpdating || status === 'verified'}
+                                                    style={{
+                                                        padding: '8px 10px',
+                                                        borderRadius: '8px',
+                                                        border: status === 'verified' ? '1px solid #86efac' : 'none',
+                                                        backgroundColor: status === 'verified' ? '#ecfdf5' : '#10b981',
+                                                        color: status === 'verified' ? '#166534' : '#ffffff',
+                                                        fontWeight: '700',
+                                                        fontSize: '0.8rem',
+                                                        cursor: (isStatusUpdating || status === 'verified') ? 'default' : 'pointer',
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        gap: '6px',
+                                                        opacity: (isStatusUpdating) ? 0.7 : 1
+                                                    }}
+                                                >
+                                                    <i className="bi bi-check-lg"></i> {status === 'verified' ? 'Verified' : 'Verify'}
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        const reason = prompt('Optional rejection note for applicant (leave empty for default):', doc.rejection_reason || '');
+                                                        if (reason !== null) {
+                                                            handleUpdateDocumentStatus(doc, 'rejected', reason);
+                                                        }
+                                                    }}
+                                                    disabled={isStatusUpdating || status === 'rejected'}
+                                                    style={{
+                                                        padding: '8px 10px',
+                                                        borderRadius: '8px',
+                                                        border: status === 'rejected' ? '1px solid #fca5a5' : 'none',
+                                                        backgroundColor: status === 'rejected' ? '#fee2e2' : '#ef4444',
+                                                        color: status === 'rejected' ? '#991b1b' : '#ffffff',
+                                                        fontWeight: '700',
+                                                        fontSize: '0.8rem',
+                                                        cursor: (isStatusUpdating || status === 'rejected') ? 'default' : 'pointer',
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        gap: '6px',
+                                                        opacity: (isStatusUpdating) ? 0.7 : 1
+                                                    }}
+                                                >
+                                                    <i className="bi bi-x-lg"></i> {status === 'rejected' ? 'Rejected' : 'Reject'}
+                                                </button>
+                                            </div>
+                                        </>
+                                    ) : (
+                                        <div style={{ textAlign: 'center', padding: '6px', fontSize: '0.78rem', color: '#94a3b8', fontStyle: 'italic' }}>
+                                            No actions available until applicant uploads document.
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        );
+                    })}
+                </div>
+            </div>
+        );
+    };
 
     const fetchCustomers = async () => {
         try {
@@ -116,6 +625,28 @@ const AdminCustomers = () => {
                 console.warn('Could not load volunteer_inquiries:', viErr);
             }
 
+            // Fetch dedicated volunteer_documents table
+            let volunteerDocsByBooking = {};
+            let volunteerDocsByUser = {};
+            try {
+                const { data: vdData } = await supabase
+                    .from('volunteer_documents')
+                    .select('*')
+                    .order('uploaded_at', { ascending: false });
+                (vdData || []).forEach(doc => {
+                    if (doc.booking_id) {
+                        if (!volunteerDocsByBooking[doc.booking_id]) volunteerDocsByBooking[doc.booking_id] = [];
+                        volunteerDocsByBooking[doc.booking_id].push(doc);
+                    }
+                    if (doc.volunteer_id) {
+                        if (!volunteerDocsByUser[doc.volunteer_id]) volunteerDocsByUser[doc.volunteer_id] = [];
+                        volunteerDocsByUser[doc.volunteer_id].push(doc);
+                    }
+                });
+            } catch (vdErr) {
+                console.warn('Could not load volunteer_documents:', vdErr);
+            }
+
             // Fetch profiles
             let profilesMap = {};
             try {
@@ -145,6 +676,7 @@ const AdminCustomers = () => {
                 
                 b.tour_inquiry = ti;
                 b.volunteer_inquiry = vi;
+                b.volunteer_documents = volunteerDocsByBooking[b.id] || (b.user_id ? volunteerDocsByUser[b.user_id] : []) || [];
 
                 // Parse this booking's notes to extract applicant/volunteer metadata
                 const { parsed } = parseBookingNotes(b.notes);
@@ -299,7 +831,7 @@ const AdminCustomers = () => {
                         
                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '15px' }}>
                             <div style={{ display: 'flex', gap: '22px' }}>
-                                {['Overview', 'Bookings', 'Payments'].map(tab => (
+                                {['Overview', 'Bookings', 'Payments', 'Documents'].map(tab => (
                                     <div 
                                         key={tab}
                                         onClick={() => setModalActiveTab(tab)}
@@ -582,6 +1114,16 @@ const AdminCustomers = () => {
                             </div>
                         )}
 
+                        {modalActiveTab === 'Documents' && (
+                            <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                                {renderDocumentsGrid(
+                                    selectedCustomer.bookings.flatMap(b => b.volunteer_documents || []),
+                                    selectedCustomer.bookings[0]?.volunteer_inquiry,
+                                    `${selectedCustomer.name}'s Volunteer Documents`
+                                )}
+                            </div>
+                        )}
+
                     </div>
 
                 </div>
@@ -669,7 +1211,8 @@ const AdminCustomers = () => {
                                     'Traveler Details',
                                     'Special Needs',
                                     'Emergency Contact',
-                                    'NDA & Compliance'
+                                    'NDA & Compliance',
+                                    'Documents'
                                 ];
 
                                 const subPills = [
@@ -677,7 +1220,8 @@ const AdminCustomers = () => {
                                     { id: 'Logistics', label: 'Logistics & Arrival', icon: 'bi-airplane' },
                                     { id: 'Rooms', label: 'Rooms & Travelers', icon: 'bi-door-closed' },
                                     { id: 'Emergency', label: 'Emergency Contact', icon: 'bi-shield-check' },
-                                    { id: 'NDA', label: 'DocuSign NDA', icon: 'bi-file-earmark-lock' }
+                                    { id: 'NDA', label: 'DocuSign NDA', icon: 'bi-file-earmark-lock' },
+                                    { id: 'Documents', label: 'Verification Documents', icon: 'bi-file-earmark-check' }
                                 ];
 
                                 return (
@@ -704,7 +1248,8 @@ const AdminCustomers = () => {
                                                     (activeSubTab === 'Rooms' && tab === 'Traveler Details') ||
                                                     (activeSubTab === 'Food & Dining' && tab === 'Special Needs') ||
                                                     (activeSubTab === 'Emergency' && tab === 'Emergency Contact') ||
-                                                    (activeSubTab === 'NDA' && tab === 'NDA & Compliance');
+                                                    (activeSubTab === 'NDA' && tab === 'NDA & Compliance') ||
+                                                    (activeSubTab === 'Documents' && tab === 'Documents');
                                                 return (
                                                     <div 
                                                         key={tab} 
@@ -1030,6 +1575,17 @@ const AdminCustomers = () => {
                                                             </div>
                                                         )}
                                                     </div>
+                                                </div>
+                                            )}
+
+                                            {/* VOLUNTEER VERIFICATION DOCUMENTS */}
+                                            {(activeSubTab === 'Documents' || activeSubTab === 'Verification Documents') && (
+                                                <div>
+                                                    {renderDocumentsGrid(
+                                                        booking.volunteer_documents || [],
+                                                        vi,
+                                                        `Booking Documents (${booking.booking_reference || booking.id.substring(0, 8)})`
+                                                    )}
                                                 </div>
                                             )}
                                         </div>
