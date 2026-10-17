@@ -232,59 +232,194 @@ const AdminCustomers = () => {
             color: '#059669',
             bgColor: '#ecfdf5',
             borderColor: '#a7f3d0'
+        },
+        {
+            key: 'travel_insurance',
+            title: 'Travel Insurance Policy',
+            description: 'Comprehensive travel or medical emergency insurance coverage document.',
+            icon: 'bi-heart-pulse-fill',
+            color: '#0284c7',
+            bgColor: '#f0f9ff',
+            borderColor: '#bae6fd'
         }
     ];
 
-    const findDocRecord = (docTypeKey, docsList, inquiry) => {
+    const findDocRecord = (docTypeKey, docsList, inquiry, bookingNotes) => {
         const found = (docsList || []).find(d => {
             const dt = (d.document_type || '').toLowerCase();
             if (docTypeKey === 'passport') return dt === 'passport';
             if (docTypeKey === 'visa') return dt === 'visa' || dt === 'eta';
-            if (docTypeKey === 'criminal_record') return dt === 'criminal_record' || dt === 'police_clearance' || dt === 'background_check';
+            if (docTypeKey === 'criminal_record') {
+                return dt === 'criminal_record' || 
+                       dt === 'criminal_background_check' || 
+                       dt === 'policeclearance' || 
+                       dt === 'police_clearance' || 
+                       dt === 'background_check';
+            }
+            if (docTypeKey === 'travel_insurance') {
+                return dt === 'travel_insurance' || 
+                       dt === 'insurance' || 
+                       dt === 'travelinsurance' || 
+                       dt === 'medical_insurance';
+            }
             return false;
         });
         if (found) return found;
 
         if (inquiry) {
-            if (docTypeKey === 'passport' && (inquiry.passport_file_name || inquiry.passport_url)) {
+            if (docTypeKey === 'passport' && (inquiry.passport_file_name || inquiry.passport_url || inquiry.passport_file_url)) {
                 return {
                     id: inquiry.id ? `inquiry_${inquiry.id}_passport` : 'inquiry_passport',
                     document_type: 'passport',
                     original_filename: inquiry.passport_file_name || 'Passport_Copy.pdf',
-                    storage_path: inquiry.passport_url || inquiry.passport_file_name,
+                    storage_path: inquiry.passport_file_url || inquiry.passport_url || inquiry.passport_file_name,
                     verification_status: inquiry.verification_status || 'pending',
                     uploaded_at: inquiry.created_at,
                     is_inquiry_fallback: true
                 };
             }
-            if (docTypeKey === 'visa' && (inquiry.visa_file_name || inquiry.visa_url)) {
+            if (docTypeKey === 'visa' && (inquiry.visa_file_name || inquiry.visa_url || inquiry.visa_file_url)) {
                 return {
                     id: inquiry.id ? `inquiry_${inquiry.id}_visa` : 'inquiry_visa',
                     document_type: 'visa',
                     original_filename: inquiry.visa_file_name || 'Visa_Copy.pdf',
-                    storage_path: inquiry.visa_url || inquiry.visa_file_name,
+                    storage_path: inquiry.visa_file_url || inquiry.visa_url || inquiry.visa_file_name,
                     verification_status: inquiry.verification_status || 'pending',
                     uploaded_at: inquiry.created_at,
                     is_inquiry_fallback: true
                 };
             }
-            if (docTypeKey === 'criminal_record' && (inquiry.police_clearance_file_name || inquiry.police_clearance_url)) {
+            if (docTypeKey === 'criminal_record' && (inquiry.police_clearance_file_name || inquiry.police_clearance_url || inquiry.police_clearance_file_url)) {
                 return {
                     id: inquiry.id ? `inquiry_${inquiry.id}_police` : 'inquiry_police',
                     document_type: 'criminal_record',
                     original_filename: inquiry.police_clearance_file_name || 'Police_Clearance.pdf',
-                    storage_path: inquiry.police_clearance_url || inquiry.police_clearance_file_name,
+                    storage_path: inquiry.police_clearance_file_url || inquiry.police_clearance_url || inquiry.police_clearance_file_name,
                     verification_status: inquiry.verification_status || 'pending',
                     uploaded_at: inquiry.created_at,
                     is_inquiry_fallback: true
                 };
+            }
+            if (docTypeKey === 'travel_insurance' && (inquiry.insurance_file_name || inquiry.insurance_file_url || inquiry.insurance_url)) {
+                return {
+                    id: inquiry.id ? `inquiry_${inquiry.id}_insurance` : 'inquiry_insurance',
+                    document_type: 'travel_insurance',
+                    original_filename: inquiry.insurance_file_name || 'Travel_Insurance.pdf',
+                    storage_path: inquiry.insurance_file_url || inquiry.insurance_url || inquiry.insurance_file_name,
+                    verification_status: inquiry.verification_status || 'pending',
+                    uploaded_at: inquiry.created_at,
+                    is_inquiry_fallback: true
+                };
+            }
+        }
+
+        // Additional fallback: Parse filename and path from booking notes if present
+        if (bookingNotes) {
+            const { parsed } = parseBookingNotes(bookingNotes);
+
+            // Helper to search across all parsed sections or raw notes
+            const getNoteVal = (keys) => {
+                for (const section of Object.values(parsed)) {
+                    for (const k of keys) {
+                        if (section[k] && section[k] !== 'N/A' && !section[k].toLowerCase().includes('not provided') && !section[k].toLowerCase().includes('pending later')) {
+                            return section[k];
+                        }
+                    }
+                }
+                // Raw line fallback
+                for (const k of keys) {
+                    const regex = new RegExp(`^\\s*${k}\\s*:\\s*(.+)`, 'im');
+                    const match = bookingNotes.match(regex);
+                    if (match && match[1]) {
+                        const val = match[1].trim();
+                        if (val && val !== 'N/A' && !val.toLowerCase().includes('not provided') && !val.toLowerCase().includes('pending later')) {
+                            return val;
+                        }
+                    }
+                }
+                return null;
+            };
+
+            const extractFileInfo = (rawVal, defaultName) => {
+                if (!rawVal) return null;
+                const pathMatch = rawVal.match(/\[Path:\s*([^\]]+)\]/);
+                const fileMatch = rawVal.match(/^([^([]+)/);
+                const storagePath = pathMatch ? pathMatch[1].trim() : (fileMatch ? fileMatch[1].trim() : null);
+                if (storagePath && storagePath !== 'N/A' && !storagePath.toLowerCase().includes('not provided')) {
+                    return {
+                        original_filename: fileMatch ? fileMatch[1].trim() : defaultName,
+                        storage_path: storagePath
+                    };
+                }
+                return null;
+            };
+            
+            if (docTypeKey === 'passport') {
+                const raw = getNoteVal(['Passport Copy', 'Passport', 'Passport Document', 'Passport (Photo Page)']);
+                const fileInfo = extractFileInfo(raw, 'Passport_Copy.pdf');
+                if (fileInfo) {
+                    return {
+                        id: 'notes_passport',
+                        document_type: 'passport',
+                        original_filename: fileInfo.original_filename,
+                        storage_path: fileInfo.storage_path,
+                        verification_status: 'pending',
+                        uploaded_at: new Date().toISOString(),
+                        is_inquiry_fallback: true
+                    };
+                }
+            }
+            if (docTypeKey === 'visa') {
+                const raw = getNoteVal(['Visa Copy', 'Visa', 'Visa Document', 'Sri Lanka ETA / Visa Copy', 'ETA']);
+                const fileInfo = extractFileInfo(raw, 'Visa_Copy.pdf');
+                if (fileInfo) {
+                    return {
+                        id: 'notes_visa',
+                        document_type: 'visa',
+                        original_filename: fileInfo.original_filename,
+                        storage_path: fileInfo.storage_path,
+                        verification_status: 'pending',
+                        uploaded_at: new Date().toISOString(),
+                        is_inquiry_fallback: true
+                    };
+                }
+            }
+            if (docTypeKey === 'criminal_record') {
+                const raw = getNoteVal(['Police Clearance', 'Police Clearance / Background Check', 'Criminal Background Check', 'Background Check', 'Police Clearance Certificate']);
+                const fileInfo = extractFileInfo(raw, 'Police_Clearance.pdf');
+                if (fileInfo) {
+                    return {
+                        id: 'notes_police',
+                        document_type: 'criminal_record',
+                        original_filename: fileInfo.original_filename,
+                        storage_path: fileInfo.storage_path,
+                        verification_status: 'pending',
+                        uploaded_at: new Date().toISOString(),
+                        is_inquiry_fallback: true
+                    };
+                }
+            }
+            if (docTypeKey === 'travel_insurance') {
+                const raw = getNoteVal(['Travel Insurance', 'Travel Insurance Policy', 'Insurance Policy', 'Insurance', 'Travel & Medical Insurance Copy', 'Travel / Medical Insurance']);
+                const fileInfo = extractFileInfo(raw, 'Travel_Insurance.pdf');
+                if (fileInfo) {
+                    return {
+                        id: 'notes_insurance',
+                        document_type: 'travel_insurance',
+                        original_filename: fileInfo.original_filename,
+                        storage_path: fileInfo.storage_path,
+                        verification_status: 'pending',
+                        uploaded_at: new Date().toISOString(),
+                        is_inquiry_fallback: true
+                    };
+                }
             }
         }
 
         return null;
     };
 
-    const renderDocumentsGrid = (docsList, inquiryFallback, contextTitle = 'Verification Documents') => {
+    const renderDocumentsGrid = (docsList, inquiryFallback, contextTitle = 'Verification Documents', notesFallback = '') => {
         return (
             <div style={{ backgroundColor: '#ffffff', borderRadius: '20px', padding: '28px', boxShadow: '0 4px 20px rgba(0,0,0,0.03)', border: '1px solid #e2e8f0' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '15px', marginBottom: '22px' }}>
@@ -321,7 +456,7 @@ const AdminCustomers = () => {
                 {/* 3 Document Cards Grid */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '20px' }}>
                     {REQUIRED_DOC_TYPES.map(schema => {
-                        const doc = findDocRecord(schema.key, docsList, inquiryFallback);
+                        const doc = findDocRecord(schema.key, docsList, inquiryFallback, notesFallback);
                         const isUploaded = !!doc && (!!doc.storage_path || !!doc.original_filename);
                         const status = doc?.verification_status?.toLowerCase() || 'pending';
                         const isActionPending = doc ? (docActionLoading[`${doc.id || doc.storage_path}_view`] || docActionLoading[`${doc.id || doc.storage_path}_dl`]) : false;
@@ -1118,8 +1253,9 @@ const AdminCustomers = () => {
                             <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                                 {renderDocumentsGrid(
                                     selectedCustomer.bookings.flatMap(b => b.volunteer_documents || []),
-                                    selectedCustomer.bookings[0]?.volunteer_inquiry,
-                                    `${selectedCustomer.name}'s Volunteer Documents`
+                                    selectedCustomer.bookings[0]?.volunteer_inquiry || selectedCustomer.bookings[0]?.tour_inquiry,
+                                    `${selectedCustomer.name}'s Verification Documents`,
+                                    selectedCustomer.bookings.map(b => b.notes || '').filter(Boolean).join('\n')
                                 )}
                             </div>
                         )}
@@ -1578,13 +1714,14 @@ const AdminCustomers = () => {
                                                 </div>
                                             )}
 
-                                            {/* VOLUNTEER VERIFICATION DOCUMENTS */}
+                                            {/* VERIFICATION DOCUMENTS (VOLUNTEER & TOUR) */}
                                             {(activeSubTab === 'Documents' || activeSubTab === 'Verification Documents') && (
                                                 <div>
                                                     {renderDocumentsGrid(
                                                         booking.volunteer_documents || [],
-                                                        vi,
-                                                        `Booking Documents (${booking.booking_reference || booking.id.substring(0, 8)})`
+                                                        ti || vi,
+                                                        `Booking Documents (${booking.booking_reference || booking.id.substring(0, 8)})`,
+                                                        booking.notes || ''
                                                     )}
                                                 </div>
                                             )}

@@ -7,6 +7,7 @@ import emailjs from '@emailjs/browser';
 import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import DocuSignModal from '../components/DocuSignModal';
+import DocumentUploadField, { validateFileClientSide, formatFileSize } from '../components/DocumentUploadField';
 
 
 const BookingInquiryPage = () => {
@@ -52,6 +53,181 @@ const BookingInquiryPage = () => {
         referral: ''
     });
     
+    // Comprehensive Tour Documents State (Passport, Visa, Travel Insurance, Background Check)
+    const [documents, setDocuments] = useState({
+        passport: {
+            file: null,
+            fileName: '',
+            fileSize: 0,
+            fileType: '',
+            fileUrl: '',
+            storagePath: '',
+            status: 'idle',
+            errorMessage: '',
+            previewUrl: null
+        },
+        visa: {
+            file: null,
+            fileName: '',
+            fileSize: 0,
+            fileType: '',
+            fileUrl: '',
+            storagePath: '',
+            status: 'idle',
+            errorMessage: '',
+            previewUrl: null
+        },
+        travelInsurance: {
+            file: null,
+            fileName: '',
+            fileSize: 0,
+            fileType: '',
+            fileUrl: '',
+            storagePath: '',
+            status: 'idle',
+            errorMessage: '',
+            previewUrl: null
+        },
+        policeClearance: {
+            file: null,
+            fileName: '',
+            fileSize: 0,
+            fileType: '',
+            fileUrl: '',
+            storagePath: '',
+            status: 'idle',
+            errorMessage: '',
+            previewUrl: null
+        }
+    });
+    const [docGlobalError, setDocGlobalError] = useState('');
+
+    const handleFileSelected = async (docId, file) => {
+        setDocGlobalError('');
+        const clientVal = validateFileClientSide(file);
+        if (!clientVal.isValid) {
+            setDocuments(prev => ({
+                ...prev,
+                [docId]: {
+                    ...prev[docId],
+                    file: null,
+                    fileName: file.name || '',
+                    fileSize: file.size || 0,
+                    fileType: file.type || '',
+                    status: 'error',
+                    errorMessage: clientVal.error,
+                    previewUrl: null
+                }
+            }));
+            return;
+        }
+
+        let preview = null;
+        if (file.type && file.type.startsWith('image/')) {
+            try { preview = URL.createObjectURL(file); } catch (e) {}
+        }
+
+        setDocuments(prev => ({
+            ...prev,
+            [docId]: {
+                ...prev[docId],
+                file,
+                fileName: file.name,
+                fileSize: file.size,
+                fileType: file.type || (file.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg'),
+                status: 'uploading',
+                errorMessage: '',
+                previewUrl: preview
+            }
+        }));
+
+        const reader = new FileReader();
+        reader.onloadend = async () => {
+            const base64Data = reader.result;
+            try {
+                const travelerId = user?.id || (formData.userEmail ? formData.userEmail.toLowerCase().trim().replace(/[^a-z0-9]/g, '_') : 'tour_guest');
+                const response = await fetch('/api/upload-document', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        docType: docId === 'policeClearance' ? 'criminal_background_check' : docId === 'travelInsurance' ? 'travel_insurance' : docId,
+                        fileName: file.name,
+                        fileType: file.type || (file.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg'),
+                        fileData: base64Data,
+                        volunteerId: travelerId
+                    })
+                });
+
+                const data = await response.json();
+                if (!response.ok || !data.success) {
+                    throw new Error(data.error || 'Server validation failed during upload.');
+                }
+
+                setDocuments(prev => ({
+                    ...prev,
+                    [docId]: {
+                        ...prev[docId],
+                        status: 'success',
+                        errorMessage: '',
+                        fileUrl: data.fileUrl,
+                        storagePath: data.storagePath || '',
+                        storageBucket: data.storageBucket || 'volunteer-documents',
+                        fileSize: data.fileSize,
+                        fileName: data.fileName,
+                        uploadedAt: data.uploadedAt
+                    }
+                }));
+            } catch (err) {
+                console.error(`Document upload error for ${docId}:`, err);
+                setDocuments(prev => ({
+                    ...prev,
+                    [docId]: {
+                        ...prev[docId],
+                        status: 'error',
+                        errorMessage: err.message || 'Upload failed. Please check your connection and retry.',
+                        fileUrl: ''
+                    }
+                }));
+            }
+        };
+
+        reader.onerror = () => {
+            setDocuments(prev => ({
+                ...prev,
+                [docId]: {
+                    ...prev[docId],
+                    status: 'error',
+                    errorMessage: 'Failed to read file from your device.',
+                    fileUrl: ''
+                }
+            }));
+        };
+
+        reader.readAsDataURL(file);
+    };
+
+    const handleRemoveFile = (docId) => {
+        setDocuments(prev => {
+            if (prev[docId]?.previewUrl) {
+                try { URL.revokeObjectURL(prev[docId].previewUrl); } catch (e) {}
+            }
+            return {
+                ...prev,
+                [docId]: {
+                    file: null,
+                    fileName: '',
+                    fileSize: 0,
+                    fileType: '',
+                    fileUrl: '',
+                    storagePath: '',
+                    status: 'idle',
+                    errorMessage: '',
+                    previewUrl: null
+                }
+            };
+        });
+    };
+
     const pkg = tourPackages.find(p => p.id === parseInt(id));
 
     const getPriceData = () => {
@@ -144,7 +320,7 @@ const BookingInquiryPage = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
-        if (currentStep < 4) {
+        if (currentStep < 5) {
             nextStep();
             return;
         }
@@ -230,6 +406,13 @@ DocuSign Envelope ID: ${ndaEnvelopeId}
 
             const cleanPrice = parseFloat(String(priceData.total).replace(/[^0-9.]/g, '')) || 0;
 
+            const formatDocNote = (doc) => {
+                if (doc && doc.fileName) {
+                    return `${doc.fileName} (${formatFileSize(doc.fileSize || 0)}) [Path: ${doc.storagePath || doc.fileUrl || 'Uploaded'}]`;
+                }
+                return 'Not provided / Pending later submission';
+            };
+
             // 1. SAVE TO DATABASE FIRST
             const { data: bookingData, error: bookingError } = await supabase
                 .from('bookings')
@@ -262,6 +445,12 @@ Adults: ${formData.adults}
 Kids (5-10 yrs): ${formData.kids || 0}
 Infants (1-5 yrs): ${formData.infants || 0}
 Room Preference: ${formData.roomPreference || 'Standard'}
+
+--- VERIFIED TRAVEL DOCUMENTS ---
+Passport Copy: ${formatDocNote(documents.passport)}
+Visa Copy: ${formatDocNote(documents.visa)}
+Travel Insurance: ${formatDocNote(documents.travelInsurance)}
+Police Clearance / Background Check: ${formatDocNote(documents.policeClearance)}
 
 --- REQUIREMENTS & PREFERENCES ---
 Dietary Preferences: ${formData.dietary || 'None specified'}
@@ -309,6 +498,14 @@ ${ndaManifest}`
                     wants_volunteering: formData.wantsVolunteering,
                     referral: formData.referral,
                     additional_info: formData.additionalInfo,
+                    passport_file_name: documents.passport.fileName || null,
+                    passport_file_url: documents.passport.fileUrl || null,
+                    visa_file_name: documents.visa.fileName || null,
+                    visa_file_url: documents.visa.fileUrl || null,
+                    insurance_file_name: documents.travelInsurance.fileName || null,
+                    insurance_file_url: documents.travelInsurance.fileUrl || null,
+                    police_clearance_file_name: documents.policeClearance.fileName || null,
+                    police_clearance_file_url: documents.policeClearance.fileUrl || null,
                     nda_signed: ndaDetails.signed,
                     nda_signer_name: ndaSignedName,
                     nda_envelope_id: ndaEnvelopeId,
@@ -318,6 +515,37 @@ ${ndaManifest}`
 
             if (tourInquiryErr) {
                 console.error("tour_inquiries Insert Error:", tourInquiryErr);
+            }
+
+            // 1c. SAVE ALL UPLOADED DOCUMENTS TO volunteer_documents TABLE
+            const docEntries = [
+                { key: 'passport', dbType: 'passport' },
+                { key: 'visa', dbType: 'visa' },
+                { key: 'travelInsurance', dbType: 'travel_insurance' },
+                { key: 'policeClearance', dbType: 'policeClearance' }
+            ];
+
+            for (const { key, dbType } of docEntries) {
+                const docItem = documents[key];
+                if (docItem && docItem.fileName && docItem.status === 'success') {
+                    try {
+                        await supabase
+                            .from('volunteer_documents')
+                            .insert([{
+                                volunteer_id: currentUserId,
+                                booking_id: bookingData?.id || null,
+                                document_type: dbType,
+                                storage_path: docItem.storagePath || `tour-documents/${currentUserId || 'guest'}/${dbType}/${docItem.fileName}`,
+                                original_filename: docItem.fileName,
+                                mime_type: docItem.fileType || 'application/pdf',
+                                file_size: docItem.fileSize || 0,
+                                verification_status: 'pending',
+                                uploaded_at: docItem.uploadedAt || new Date().toISOString()
+                            }]);
+                    } catch (docErr) {
+                        console.warn(`volunteer_documents insert error for ${dbType}:`, docErr);
+                    }
+                }
             }
 
             // 2. SEND EMAILJS NOTIFICATIONS (Do not block success if email fails)
@@ -344,7 +572,8 @@ ${ndaManifest}`
         { num: 1, label: 'Traveller details' },
         { num: 2, label: 'Logistics' },
         { num: 3, label: 'Group & Stay' },
-        { num: 4, label: 'Requirements' }
+        { num: 4, label: 'Documents' },
+        { num: 5, label: 'Requirements' }
     ];
 
     const renderStepIndicator = () => (
@@ -965,6 +1194,77 @@ ${ndaManifest}`
 
                                             {currentStep === 4 && (
                                                 <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
+                                                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '10px' }}>
+                                                        <div style={{ width: '40px', height: '40px', background: '#1ba352', color: 'white', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem' }}>
+                                                            <i className="bi bi-file-earmark-check"></i>
+                                                        </div>
+                                                        <div>
+                                                            <h3 style={{ margin: 0, fontWeight: 800, fontSize: '1.4rem', letterSpacing: '-0.03em' }}>Travel & Verification Documents</h3>
+                                                            <p style={{ margin: '4px 0 0 0', fontSize: '0.85rem', color: '#666' }}>Upload your travel documents now to fast-track your booking confirmation, or submit them closer to your departure.</p>
+                                                        </div>
+                                                    </div>
+
+                                                    <div style={{ padding: '14px 18px', background: '#f0fdf4', border: '1px solid #bbf7d0', borderRadius: '8px', fontSize: '0.85rem', color: '#166534', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                                        <i className="bi bi-shield-check" style={{ fontSize: '1.2rem', color: '#1ba352' }}></i>
+                                                        <span>All documents are securely encrypted and stored in our private compliance storage. Accepted formats: PDF, JPG, PNG (Max 5MB each).</span>
+                                                    </div>
+
+                                                    {docGlobalError && (
+                                                        <div style={{ padding: '12px', background: '#fef2f2', border: '1px solid #fecaca', borderRadius: '8px', color: '#991b1b', fontSize: '0.85rem' }}>
+                                                            {docGlobalError}
+                                                        </div>
+                                                    )}
+
+                                                    <div style={{ display: 'flex', flexDirection: 'column', gap: '18px' }}>
+                                                        <DocumentUploadField
+                                                            id="passport"
+                                                            label="Passport Copy (Photo Page)"
+                                                            subtitle="Clear copy or photo of your passport information page with at least 6 months validity."
+                                                            required={false}
+                                                            icon="fa-solid fa-passport"
+                                                            docState={documents.passport}
+                                                            onFileSelected={handleFileSelected}
+                                                            onRemoveFile={handleRemoveFile}
+                                                        />
+
+                                                        <DocumentUploadField
+                                                            id="visa"
+                                                            label="Sri Lanka ETA / Visa Copy"
+                                                            subtitle="Electronic Travel Authorization (ETA) approval or Sri Lanka entry visa copy (if already obtained)."
+                                                            required={false}
+                                                            icon="fa-solid fa-stamp"
+                                                            docState={documents.visa}
+                                                            onFileSelected={handleFileSelected}
+                                                            onRemoveFile={handleRemoveFile}
+                                                        />
+
+                                                        <DocumentUploadField
+                                                            id="travelInsurance"
+                                                            label="Travel & Medical Insurance Copy"
+                                                            subtitle="Proof of international travel and medical coverage valid for the duration of your trip."
+                                                            required={false}
+                                                            icon="fa-solid fa-heart-pulse"
+                                                            docState={documents.travelInsurance}
+                                                            onFileSelected={handleFileSelected}
+                                                            onRemoveFile={handleRemoveFile}
+                                                        />
+
+                                                        <DocumentUploadField
+                                                            id="policeClearance"
+                                                            label="Criminal Background Check / Police Clearance"
+                                                            subtitle="Official police clearance or background check certificate for safety verification."
+                                                            required={false}
+                                                            icon="fa-solid fa-shield-halved"
+                                                            docState={documents.policeClearance}
+                                                            onFileSelected={handleFileSelected}
+                                                            onRemoveFile={handleRemoveFile}
+                                                        />
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {currentStep === 5 && (
+                                                <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
                                                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '24px' }}>
                                                         <div style={{ width: '40px', height: '40px', background: '#121212', color: 'white', borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '1.2rem' }}>
                                                             <i className="bi bi-heart"></i>
@@ -1072,11 +1372,11 @@ ${ndaManifest}`
                                                 </button>
                                             )}
                                             <button type="submit" className="btn-modern btn-black" disabled={loading} style={{ flex: 2, padding: '14px' }}>
-                                                {loading ? 'Submitting...' : (currentStep === 4 ? 'Confirm & Send Detailed Inquiry' : 'Continue to Next Step')}
+                                                {loading ? 'Submitting...' : (currentStep === 5 ? 'Confirm & Send Detailed Inquiry' : 'Continue to Next Step')}
                                             </button>
                                         </div>
                                         <p style={{ fontSize: '0.75rem', color: '#999', textAlign: 'center', marginTop: '20px' }}>
-                                            {currentStep === 4 && 'By clicking "Confirm & Send Detailed Inquiry", you agree to be contacted by our travel team.'}
+                                            {currentStep === 5 && 'By clicking "Confirm & Send Detailed Inquiry", you agree to be contacted by our travel team.'}
                                         </p>
                                     </form>
                                 </>

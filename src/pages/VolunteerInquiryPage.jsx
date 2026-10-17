@@ -102,6 +102,16 @@ const VolunteerInquiryPage = () => {
             status: 'idle',
             errorMessage: '',
             previewUrl: null
+        },
+        travelInsurance: {
+            file: null,
+            fileName: '',
+            fileSize: 0,
+            fileType: '',
+            fileUrl: '',
+            status: 'idle',
+            errorMessage: '',
+            previewUrl: null
         }
     });
     const [docGlobalError, setDocGlobalError] = useState('');
@@ -110,7 +120,8 @@ const VolunteerInquiryPage = () => {
         const docLabels = {
             passport: 'Passport Copy',
             visa: 'Visa Copy',
-            policeClearance: 'Criminal Background Check / Police Clearance'
+            policeClearance: 'Criminal Background Check / Police Clearance',
+            travelInsurance: 'Travel Insurance Policy'
         };
 
         const missing = [];
@@ -141,7 +152,7 @@ const VolunteerInquiryPage = () => {
             if (failed.length > 0) issues.push(`Upload failed: ${failed.join(', ')}`);
             return {
                 isValid: false,
-                message: `All three required documents must be uploaded and successfully verified: ${issues.join(' | ')}.`
+                message: `All four required documents must be uploaded and successfully verified: ${issues.join(' | ')}.`
             };
         }
 
@@ -235,6 +246,9 @@ const VolunteerInquiryPage = () => {
                 // Auto-confirm background check declaration checkbox when police clearance is verified
                 if (docId === 'policeClearance') {
                     setFormData(f => ({ ...f, hasBackgroundCheck: true }));
+                }
+                if (docId === 'travelInsurance') {
+                    setFormData(f => ({ ...f, hasInsurance: true }));
                 }
             } catch (err) {
                 console.error(`Upload error for ${docId}:`, err);
@@ -549,6 +563,7 @@ Flight / Arrival Notes: ${formData.flightNotes || formData.overlandNotes || 'Non
 Passport Copy: ${documents.passport.fileName || 'N/A'} (${formatFileSize(documents.passport.fileSize)}) [Path: ${documents.passport.storagePath || documents.passport.fileUrl || 'Uploaded'}]
 Visa Copy: ${documents.visa.fileName || 'N/A'} (${formatFileSize(documents.visa.fileSize)}) [Path: ${documents.visa.storagePath || documents.visa.fileUrl || 'Uploaded'}]
 Police Clearance: ${documents.policeClearance.fileName || 'N/A'} (${formatFileSize(documents.policeClearance.fileSize)}) [Path: ${documents.policeClearance.storagePath || documents.policeClearance.fileUrl || 'Uploaded'}]
+Travel Insurance: ${documents.travelInsurance.fileName || 'N/A'} (${formatFileSize(documents.travelInsurance.fileSize)}) [Path: ${documents.travelInsurance.storagePath || documents.travelInsurance.fileUrl || 'Uploaded'}]
 
 --- HEALTH, DIET & REQUIREMENTS ---
 Dietary Preferences: ${formData.dietary || 'None'}
@@ -621,6 +636,8 @@ ${ndaManifest}`
                         visa_file_url: documents.visa.fileUrl || null,
                         police_clearance_file_name: documents.policeClearance.fileName || null,
                         police_clearance_file_url: documents.policeClearance.fileUrl || null,
+                        insurance_file_name: documents.travelInsurance.fileName || null,
+                        insurance_file_url: documents.travelInsurance.fileUrl || null,
                         documents_verified: true
                     })
                     .select('id')
@@ -640,7 +657,8 @@ ${ndaManifest}`
                 const docKeys = [
                     { key: 'passport', type: 'passport' },
                     { key: 'visa', type: 'visa' },
-                    { key: 'policeClearance', type: 'criminal_background_check' }
+                    { key: 'policeClearance', type: 'criminal_background_check' },
+                    { key: 'travelInsurance', type: 'travel_insurance' }
                 ];
 
                 for (const item of docKeys) {
@@ -1399,7 +1417,7 @@ ${ndaManifest}`
                                                     <i className="fa-solid fa-shield-halved"></i>
                                                 </div>
                                                 <div style={{ fontSize: '0.9rem', color: '#1e3a5f', lineHeight: 1.5 }}>
-                                                    <strong style={{ color: '#2d6ca4' }}>Vetting & Safety Compliance:</strong> All international volunteers must submit verified copies of their passport, valid visa/ETA, and criminal background check prior to placement approval. Supported formats: <strong>PDF, JPG, JPEG, PNG</strong> (max 5MB each).
+                                                    <strong style={{ color: '#2d6ca4' }}>Vetting & Safety Compliance:</strong> All international volunteers must submit verified copies of their passport, valid visa/ETA, criminal background check, and travel insurance policy prior to placement approval. Supported formats: <strong>PDF, JPG, JPEG, PNG</strong> (max 5MB each).
                                                 </div>
                                             </div>
 
@@ -1454,6 +1472,18 @@ ${ndaManifest}`
                                                     required={true}
                                                     icon="fa-solid fa-building-shield"
                                                     docState={documents.policeClearance}
+                                                    onFileSelected={handleFileSelected}
+                                                    onRemoveFile={handleRemoveFile}
+                                                />
+
+                                                {/* Document 4: Travel Insurance Policy */}
+                                                <DocumentUploadField
+                                                    id="travelInsurance"
+                                                    label="Travel & Medical Insurance Policy"
+                                                    subtitle="Upload your travel insurance certificate or emergency medical coverage policy covering your stay."
+                                                    required={true}
+                                                    icon="fa-solid fa-heart-pulse"
+                                                    docState={documents.travelInsurance}
                                                     onFileSelected={handleFileSelected}
                                                     onRemoveFile={handleRemoveFile}
                                                 />

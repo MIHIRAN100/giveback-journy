@@ -62,16 +62,18 @@ const Home = () => {
                     </h2>
                     <div style={{
                         marginTop: '30px',
-                        width: '140px',
-                        height: '2px',
-                        backgroundColor: 'rgba(0,0,0,0.08)',
-                        borderRadius: '2px',
+                        width: '160px',
+                        height: '4px',
+                        backgroundColor: 'rgba(45, 108, 164, 0.12)',
+                        borderRadius: '4px',
                         overflow: 'hidden'
                     }}>
                         <div style={{
                             width: '100%',
                             height: '100%',
-                            backgroundColor: '#007aff',
+                            background: 'linear-gradient(90deg, #2D6CA4, #3B7FBA)',
+                            borderRadius: '4px',
+                            boxShadow: '0 0 8px rgba(59, 127, 186, 0.4)',
                             transformOrigin: 'left',
                             animation: 'progress 1.5s cubic-bezier(0.65, 0, 0.35, 1) forwards'
                         }}></div>

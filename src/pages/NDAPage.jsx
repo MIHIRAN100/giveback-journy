@@ -57,7 +57,7 @@ const NDAPage = () => {
 
     // Download NDA transcript from page
     const downloadNDATranscript = () => {
-        const today = signedState.date;
+        const today = signedState.date || '16 October 2026';
         const htmlContent = `
 ================================================================================
           DOCUSIGN COMPLETED ENVELOPE: ELECTRONIC NDA RECEIPT
@@ -68,35 +68,45 @@ Signer: ${signedState.name}
 Status: SECURELY SIGNED & ENCRYPTED
 --------------------------------------------------------------------------------
 
-MUTUAL NON-DISCLOSURE AGREEMENT
+GIVE BACK JOURNEY (PVT) LTD.
+CONFIDENTIALITY AND NON-CIRCUMVENTION AGREEMENT
 
-This Mutual Non-Disclosure Agreement ("Agreement") is entered into by and between 
-Give Back Journey (Pvt) Ltd. ("Disclosing Party"), a travel design corporation, 
-and ${signedState.name} ("Receiving Party") as of ${today}.
+Last Updated: 16 October 2026
+Company: Give Back Journey (Pvt) Ltd.
+Effective Date: ${today}
 
-1. Confidential Information
----------------------------
-Confidential Information includes, but is not limited to:
-- Proprietary tour routes, logistical timings, and bespoke pricing matrices.
-- Direct contact lists, pricing agreements, and contracts of our Sri Lankan
-  homestay hosts, rural school/village leaders, private drivers, and expert guides.
-- Social impact allocation matrices, community donation formulas, and project selection algorithms.
-- Proprietary web platform source code, custom design scripts, and user profiles.
+PARTIES TO THE AGREEMENT
+This Confidentiality and Non-Circumvention Agreement ("Agreement") is entered into between:
+1. Give Back Journey (Pvt) Ltd., a company operating in Sri Lanka ("Company" or "Give Back Journey"); and
+2. Receiving Party: ${signedState.name} ("Receiving Party").
 
-2. Obligations of Receiving Party
----------------------------------
-The Receiving Party agrees to maintain the Confidential Information in strict
-confidence and shall not disclose, duplicate, distribute, or use it for any 
-commercial or competitive purposes. The Receiving Party specifically agrees 
-not to circumvent Give Back Journey (Pvt) Ltd. by directly booking or contracting 
-with the local guides, drivers, or village hosts introduced during the tour design 
-or booking process.
+1. PURPOSE OF THE AGREEMENT
+Give Back Journey (Pvt) Ltd. is a sustainable travel and tourism organization operating in Sri Lanka, specializing in customized travel experiences, community-based tourism, local partnerships, cultural experiences, and responsible wildlife and environmental activities.
+The Company invests substantial time and resources in identifying local destinations, establishing relationships with community hosts, coordinating private drivers and guides, negotiating commercial arrangements, and developing customized itineraries that benefit local communities.
+The purpose of this Agreement is to protect legitimate confidential business information, intellectual property, private commercial arrangements, and community relationships against unauthorized disclosure, misuse, or deliberate circumvention.
 
-3. Violation & Remedies
------------------------
-In the event of a breach of this Agreement, the Disclosing Party shall be entitled 
-to seek injunctive relief and liquidated damages in the amount of $50,000 USD, 
-along with reasonable legal fees.
+2. DEFINITION OF CONFIDENTIAL INFORMATION
+"Confidential Information" means non-public information disclosed by or on behalf of either Party, whether in written, electronic, verbal, photographic, or other form, that is identified as confidential or reasonably understood to be confidential:
+2.1. Proprietary Routes and Travel Designs (itineraries, sequences, scheduling, private arrangements).
+2.2. Local Host and Partner Networks (contact details, negotiated rates, partner introductions).
+2.3. Community Funding and Sustainability Models (financial models, margins, social enterprise allocations).
+2.4. Software and Intellectual Property (booking systems, code, customer records, pricing models).
+2.5. Customer and Personal Information (contacts, travel documents, emergency contacts, insurance records).
+
+3. EXCLUSIONS FROM CONFIDENTIAL INFORMATION
+Does not include information publicly available through no breach, lawfully known prior to disclosure, independently developed, or lawfully received from third parties without restriction.
+
+4. CONFIDENTIALITY OBLIGATIONS
+The Receiving Party agrees to use Confidential Information only for authorized purposes, take reasonable measures against unauthorized disclosure or loss, and not use it to obtain improper commercial advantage or interfere with business relationships.
+
+5. NON-CIRCUMVENTION
+For a period of thirty-six (36) months from the date a specific local partner is first introduced in writing by Give Back Journey in connection with a proposed or confirmed tour, the Receiving Party agrees not to knowingly use the Company's Confidential Information or the introduction to deliberately bypass the Company for the purpose of obtaining substantially the same privately arranged commercial services directly from that partner where doing so would improperly avoid an agreed commercial arrangement with the Company.
+
+6. INTELLECTUAL PROPERTY AND OWNERSHIP
+All Confidential Information remains the property of the Party that owns or lawfully controls it. No transfer of intellectual property, trademarks, software, copyrighted materials, or business methods is granted.
+
+7. DATA PROTECTION AND INFORMATION SECURITY
+Each Party shall comply with applicable data protection and privacy laws. Where personal data (passports, visas, insurance, booking details) is handled, technical safeguards must be maintained and any suspected breach promptly reported.
 
 --------------------------------------------------------------------------------
 ELECTRONIC SIGNATURE RECORD & SECURITY MANIFEST
@@ -126,17 +136,42 @@ Signed by: Mihiran G. (Managing Director)
 
     return (
         <div className="policy-page-wrapper">
-            <div className="policy-hero">
+            <div 
+                className="policy-hero"
+                style={{
+                    background: 'radial-gradient(circle at 15% 15%, rgba(59, 127, 186, 0.35) 0%, transparent 50%), radial-gradient(circle at 85% 85%, rgba(45, 108, 164, 0.28) 0%, transparent 50%), linear-gradient(135deg, #0f2b46 0%, #1e4a72 45%, #2D6CA4 75%, #183858 100%)',
+                    boxShadow: 'inset 0 -20px 40px rgba(0, 0, 0, 0.25)'
+                }}
+            >
                 <ScrollReveal>
                     <div className="policy-hero-content">
-                        <h1>Mutual Non-Disclosure Agreement (NDA)</h1>
-                        <p>Protecting proprietary Sri Lankan community routes, guide networks, and bespoke travel IP.</p>
+                        <h1>Confidentiality & Non-Circumvention Agreement</h1>
+                        <p>Protecting proprietary Sri Lankan community routes, local host networks, and sustainable travel intellectual property.</p>
                         <div className="policy-meta-row">
-                            <span className="policy-version-text">Version 4.01 (DocuSign Required)</span>
-                            <button className="policy-share-btn" onClick={() => {
-                                navigator.clipboard.writeText(window.location.href);
-                                alert('Link copied to clipboard!');
-                            }}>
+                            <span 
+                                className="policy-version-text"
+                                style={{
+                                    background: 'rgba(255, 255, 255, 0.15)',
+                                    borderColor: 'rgba(255, 255, 255, 0.35)',
+                                    color: '#ffffff',
+                                    WebkitTextFillColor: '#ffffff',
+                                    textShadow: '0 1px 3px rgba(0, 0, 0, 0.3)'
+                                }}
+                            >
+                                Official Agreement • Updated 16 October 2026 (DocuSign Required)
+                            </span>
+                            <button 
+                                className="policy-share-btn" 
+                                style={{
+                                    background: 'rgba(255, 255, 255, 0.15)',
+                                    borderColor: 'rgba(255, 255, 255, 0.3)',
+                                    color: '#ffffff'
+                                }}
+                                onClick={() => {
+                                    navigator.clipboard.writeText(window.location.href);
+                                    alert('Link copied to clipboard!');
+                                }}
+                            >
                                 <i className="bi bi-share"></i> Share
                             </button>
                         </div>
@@ -177,7 +212,7 @@ Signed by: Mihiran G. (Managing Director)
                                     </div>
                                     <h3 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#065f46', marginBottom: '10px' }}>Verified DocuSign Agreement Active</h3>
                                     <p style={{ fontSize: '0.95rem', color: '#047857', maxWidth: '600px', lineHeight: 1.6, margin: '0 auto 25px' }}>
-                                        Thank you, <strong>{signedState.name}</strong>. Your electronic signature is securely attached to our Mutual NDA. All booking and volunteering forms on this device will now automatically verify your agreement state.
+                                        Thank you, <strong>{signedState.name}</strong>. Your electronic signature is securely attached to our Confidentiality and Non-Circumvention Agreement. All tour and volunteer applications on this device will automatically reflect your verified agreement.
                                     </p>
                                     
                                     <div style={{ 
@@ -204,7 +239,7 @@ Signed by: Mihiran G. (Managing Director)
                                             style={{ padding: '12px 25px', background: '#0f172a', color: 'white', border: 'none', borderRadius: '100px', fontWeight: 800, cursor: 'pointer' }}
                                             onClick={downloadNDATranscript}
                                         >
-                                            <i className="fa-solid fa-file-arrow-down" style={{ marginRight: '8px' }}></i> Download NDA Receipt
+                                            <i className="fa-solid fa-file-arrow-down" style={{ marginRight: '8px' }}></i> Download Signed Agreement
                                         </button>
                                         <button 
                                             className="btn-modern" 
@@ -243,7 +278,7 @@ Signed by: Mihiran G. (Managing Director)
                                     </div>
                                     <h3 style={{ fontSize: '1.5rem', fontWeight: 900, color: '#78350f', marginBottom: '10px' }}>DocuSign Signature Required</h3>
                                     <p style={{ fontSize: '0.95rem', color: '#92400e', maxWidth: '600px', lineHeight: 1.6, margin: '0 auto 25px' }}>
-                                        To secure our specialized community networks and bespoke itineraries, you must sign our Mutual Non-Disclosure Agreement (NDA) using DocuSign before final bookings or volunteer approvals.
+                                        To protect our specialized community partnerships, independent driver/host networks, and bespoke itineraries, you must sign our Confidentiality and Non-Circumvention Agreement via DocuSign prior to final booking confirmation or volunteer placement.
                                     </p>
                                     <button 
                                         className="btn-modern btn-black" 
@@ -257,39 +292,96 @@ Signed by: Mihiran G. (Managing Director)
                         </div>
 
                         {/* LEGAL CONTENTS */}
+                        <div className="policy-block" style={{ background: '#f8fafc', padding: '24px', borderRadius: '16px', border: '1px solid #e2e8f0', marginBottom: '30px' }}>
+                            <p style={{ margin: 0, fontWeight: 700, color: '#0f172a' }}>
+                                <strong>Company:</strong> Give Back Journey (Pvt) Ltd. &nbsp;|&nbsp; 
+                                <strong>Effective Date:</strong> 16 October 2026 &nbsp;|&nbsp; 
+                                <strong>Jurisdiction:</strong> Sri Lanka
+                            </p>
+                            <p style={{ marginTop: '10px', marginBottom: 0, fontSize: '0.9rem', color: '#64748b' }}>
+                                <strong>Parties:</strong> This Agreement is entered into between Give Back Journey (Pvt) Ltd. ("Company") and the Receiving Party (traveler, applicant, or partner). Collectively referred to as the "Parties".
+                            </p>
+                        </div>
+
                         <div className="policy-block">
-                            <h2>1. Purpose of Agreement</h2>
-                            <p>Give Back Journey (Pvt) Ltd. is a custom, sustainable travel organization operating throughout Sri Lanka. We spend years discovering private locations, local hosts, and negotiating direct pricing benefits with villagers, private drivers, temple curators, and eco-conservationists. We share this proprietary, specialized network with our travelers to curate extraordinary journeys. This Mutual NDA ensures that these delicate community relations and custom travel designs remain confidential, avoiding exploitation or bypassing of our social enterprise model.</p>
+                            <h2>1. Purpose of the Agreement</h2>
+                            <p>Give Back Journey (Pvt) Ltd. is a sustainable travel and tourism organization operating in Sri Lanka, specializing in customized travel experiences, community-based tourism, local partnerships, cultural experiences, and responsible wildlife and environmental activities.</p>
+                            <p>The Company invests substantial time and resources in identifying local destinations, establishing relationships with community hosts, coordinating private drivers and guides, negotiating commercial arrangements, and developing customized itineraries that benefit local communities.</p>
+                            <p>The Company may disclose certain confidential business information to travelers, prospective customers, employees, contractors, consultants, and business partners in connection with itinerary planning, tour bookings, business operations, or other authorized activities.</p>
+                            <p>The purpose of this Agreement is to protect legitimate confidential business information, intellectual property, private commercial arrangements, and community relationships against unauthorized disclosure, misuse, or deliberate circumvention.</p>
+                            <p>Nothing in this Agreement is intended to prevent lawful independent travel, ordinary competition, or activities that cannot legally be restricted.</p>
                         </div>
 
                         <div className="policy-block">
                             <h2>2. Definition of Confidential Information</h2>
-                            <p>For the purposes of this Agreement, "Confidential Information" shall include all information or material that has or could have commercial value or other utility in the business in which Disclosing Party is engaged. This includes:</p>
+                            <p>"Confidential Information" means non-public information disclosed by or on behalf of either Party, whether in written, electronic, verbal, photographic, or other form, that is identified as confidential or that reasonably should be understood to be confidential given its nature and the circumstances of disclosure.</p>
+                            <p>For Give Back Journey, Confidential Information may include the following:</p>
                             <ul>
-                                <li><strong>Proprietary Route Formulations:</strong> Complete scheduling timelines, custom locations, sequence guides, and safety routes designed for the traveler.</li>
-                                <li><strong>Local Host and Driver Networks:</strong> Direct contact numbers, personal names, contracts, and financial rates of local partners, private drivers, and rural homestay families.</li>
-                                <li><strong>Community Funding Ratios:</strong> The exact sustainable mathematical formulas used to distribute profit margins directly to schools, reforestation efforts, and community hubs.</li>
-                                <li><strong>Software intellectual Property:</strong> Bespoke web widgets, reservation engines, and customer database logs.</li>
+                                <li><strong>2.1. Proprietary Routes and Travel Designs:</strong> Customized travel itineraries, route sequences, scheduling plans, privately arranged experiences, non-public access arrangements, safety procedures, and location-specific logistics.</li>
+                                <li><strong>2.2. Local Host and Partner Networks:</strong> Non-public contact details of local hosts, community representatives, guides, drivers, accommodation providers, private contracts, negotiated rates, commission arrangements, and confidential relationship introductions.</li>
+                                <li><strong>2.3. Community Funding and Sustainability Models:</strong> Confidential financial models, commercial margins, internal calculations used to allocate funds to community initiatives, and non-public funding arrangements for schools, environmental conservation, and reforestation.</li>
+                                <li><strong>2.4. Software and Intellectual Property:</strong> Proprietary website functionality, booking systems, software code, database structures, internal business tools, customer records, operational processes, and unpublished marketing plans.</li>
+                                <li><strong>2.5. Customer and Personal Information:</strong> Customer contact information, booking details, travel documents, emergency contacts, and personal data relating to employees, volunteers, or community partners.</li>
                             </ul>
                         </div>
 
                         <div className="policy-block">
-                            <h2>3. Non-Circumvention</h2>
-                            <p>The Receiving Party specifically agrees not to circumvent, bypass, or avoid Give Back Journey (Pvt) Ltd. by directly booking, contracting, or initiating commercial relations with any of the local guides, drivers, community hosts, or hotels introduced during the consultation, itinerary design, or tour booking process. Any direct booking attempts made independently within 36 months of introduction shall constitute a material breach of this Agreement.</p>
+                            <h2>3. Exclusions from Confidential Information</h2>
+                            <p>Confidential Information does not include information that the Receiving Party can reasonably demonstrate:</p>
+                            <ol type="a" style={{ paddingLeft: '20px', lineHeight: 1.8 }}>
+                                <li>Is or becomes publicly available through no breach of this Agreement or other duty of confidentiality.</li>
+                                <li>Was lawfully known to the Receiving Party before disclosure by the Disclosing Party.</li>
+                                <li>Is independently developed by the Receiving Party without using or relying on the Disclosing Party's Confidential Information.</li>
+                                <li>Is lawfully received from a third party who is not, to the Receiving Party's knowledge, under a duty preventing such disclosure.</li>
+                                <li>Is expressly approved for release in writing by the Disclosing Party.</li>
+                            </ol>
+                            <p>If disclosure is required by law, a valid court order, or a competent regulatory authority, the Receiving Party may disclose only the information legally required and, where lawful and reasonably practicable, shall provide prior notice to the Disclosing Party.</p>
                         </div>
 
                         <div className="policy-block">
-                            <h2>4. Violation Damages & Remedies</h2>
-                            <p>The Receiving Party acknowledges that any breach of this Agreement would cause immediate and irreparable harm. In the event of a breach, Give Back Journey (Pvt) Ltd. shall be entitled to seek injunctive relief to prevent unauthorized disclosures, along with **$50,000 USD** in liquidated damages per breach, plus the reimbursement of all legal fees incurred during the litigation process.</p>
+                            <h2>4. Confidentiality Obligations</h2>
+                            <p>The Receiving Party agrees to:</p>
+                            <ol type="a" style={{ paddingLeft: '20px', lineHeight: 1.8 }}>
+                                <li>Use Confidential Information only for the purpose for which it was disclosed or another purpose authorized in writing by the Disclosing Party.</li>
+                                <li>Not disclose, publish, distribute, sell, or otherwise make Confidential Information available to unauthorized persons.</li>
+                                <li>Take reasonable measures to prevent unauthorized access, copying, loss, misuse, or disclosure of Confidential Information.</li>
+                                <li>Limit access to Confidential Information to persons who require it for an authorized purpose and who are subject to appropriate confidentiality obligations.</li>
+                                <li>Not copy, reproduce, or retain Confidential Information beyond what is reasonably necessary for the authorized purpose or permitted by law.</li>
+                                <li>Promptly notify the Disclosing Party upon becoming aware of any unauthorized access, use, loss, or disclosure involving Confidential Information.</li>
+                                <li>Cooperate reasonably with the Disclosing Party in containing and addressing any confirmed unauthorized disclosure.</li>
+                            </ol>
+                            <p>The Receiving Party shall not use Confidential Information to obtain an improper commercial advantage, exploit confidential community arrangements, or interfere unlawfully with the Disclosing Party's business relationships.</p>
                         </div>
 
                         <div className="policy-block">
-                            <h2>5. Term & Termination</h2>
-                            <p>The non-disclosure provisions of this Agreement shall survive the termination of this Agreement and Receiving Party's duty to hold Confidential Information in confidence shall remain in effect for a period of three (3) years from the Effective Date, or until such time as Disclosing Party releases Receiving Party from such obligation in writing.</p>
+                            <h2>5. Non-Circumvention</h2>
+                            <p>For a period of thirty-six (36) months from the date a specific local partner is first introduced in writing by Give Back Journey in connection with a proposed or confirmed tour, the Receiving Party agrees not to knowingly use the Company's Confidential Information or the introduction to deliberately bypass the Company for the purpose of obtaining substantially the same privately arranged commercial services directly from that partner where doing so would improperly avoid an agreed commercial arrangement with the Company.</p>
+                            <p>This provision is intended to protect the Company's legitimate business interests, including confidential introductions, privately negotiated commercial terms, and arrangements established through its investment of time and resources.</p>
+                            <p>The restrictions in this section shall not apply to:</p>
+                            <ol type="a" style={{ paddingLeft: '20px', lineHeight: 1.8 }}>
+                                <li>Business or personal relationships demonstrably established before the Company's introduction.</li>
+                                <li>Relationships independently developed without using the Company's Confidential Information.</li>
+                                <li>Contacts obtained lawfully from public sources without using Confidential Information.</li>
+                                <li>Direct bookings or arrangements expressly authorized in writing by Give Back Journey.</li>
+                                <li>Activities or arrangements that cannot lawfully be restricted under applicable law.</li>
+                            </ol>
+                            <p>This section does not prevent lawful independent travel, the exercise of ordinary consumer choice, or the use of publicly available services.</p>
+                        </div>
+
+                        <div className="policy-block">
+                            <h2>6. Intellectual Property and Ownership</h2>
+                            <p>All Confidential Information remains the property of the Party that owns or lawfully controls it. Nothing in this Agreement transfers ownership of intellectual property, trademarks, software, copyrighted materials, databases, business methods, or other proprietary rights from one Party to the other.</p>
+                            <p>Unless expressly authorized in writing, the Receiving Party shall not copy, reproduce, modify, distribute, or commercially exploit the Disclosing Party's proprietary materials, represent them as its own, or use trademarks/branding without written consent.</p>
+                        </div>
+
+                        <div className="policy-block">
+                            <h2>7. Data Protection and Information Security</h2>
+                            <p>Each Party shall comply with applicable data protection and privacy laws in connection with any personal data processed under this Agreement.</p>
+                            <p>Where Give Back Journey provides customer information, passport copies, visa documents, emergency contacts, insurance records, booking details, or other personal data, the Receiving Party shall use it solely for the authorized purpose, apply appropriate technical safeguards, prevent unauthorized disclosure, and promptly notify the Company upon discovering any suspected or confirmed data breach.</p>
                         </div>
 
                         <div className="policy-last-updated">
-                            Last Updated: May 1, 2026
+                            Last Updated: 16 October 2026
                         </div>
                     </ScrollReveal>
                 </div>
