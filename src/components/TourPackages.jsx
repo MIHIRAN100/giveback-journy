@@ -255,6 +255,7 @@ const PromoCountdownBanner = () => {
     return (
         <div className="promo-countdown-banner" style={{
             background: 'linear-gradient(135deg, #3b7fba 0%, #24527a 100%)',
+            border: '1px solid rgba(186, 230, 253, 0.55)',
             borderRadius: '20px',
             padding: '16px 28px',
             color: 'white',
@@ -262,11 +263,18 @@ const PromoCountdownBanner = () => {
             justifyContent: 'space-between',
             alignItems: 'center',
             marginBottom: '30px',
-            boxShadow: '0 10px 30px rgba(59, 127, 186, 0.15)',
+            boxShadow: '0 10px 30px rgba(59, 127, 186, 0.15), inset 0 0 22px rgba(224, 242, 254, 0.22)',
             fontFamily: 'inherit',
             flexWrap: 'wrap',
-            gap: '15px'
+            gap: '15px',
+            position: 'relative',
+            overflow: 'hidden'
         }}>
+            {/* Left & Right Frost / Snow accents */}
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(224,242,254,0.75)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: 'absolute', left: '8px', top: '6px', pointerEvents: 'none' }}><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="rgba(224,242,254,0.55)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: 'absolute', left: '16px', bottom: '5px', pointerEvents: 'none' }}><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(224,242,254,0.75)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: 'absolute', right: '8px', top: '6px', pointerEvents: 'none' }}><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>
+            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="rgba(224,242,254,0.55)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: 'absolute', right: '16px', bottom: '5px', pointerEvents: 'none' }}><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>
             <style>
                 {`
                 @keyframes blink {
@@ -295,9 +303,14 @@ const PromoCountdownBanner = () => {
             
             {/* Left side: Heading */}
             <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-                <h2 style={{ margin: 0, fontSize: '1.45rem', fontWeight: 800, letterSpacing: '-0.3px', color: '#fff' }}>
-                    Ready, Save, <span style={{ color: '#8cd2ff' }}>GO!</span>
-                </h2>
+                    <h2 style={{ margin: 0, fontSize: '1.45rem', fontWeight: 800, letterSpacing: '-0.3px', color: '#fff', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" style={{ flexShrink: 0 }}>
+                            <path d="M5 17C5 11 9 5 14 4C16 3.5 18 5 19 7C17 7 15.5 8 15 10L17 17H5Z" fill="#dc2626"/>
+                            <rect x="4" y="16" width="14" height="3.5" rx="1.75" fill="#ffffff"/>
+                            <circle cx="19.5" cy="7.5" r="2" fill="#ffffff"/>
+                        </svg>
+                        <span>Merry, Save, <span style={{ color: '#8cd2ff' }}>GO!</span></span>
+                    </h2>
             </div>
 
             {/* Middle: Pill Countdown */}
@@ -364,7 +377,7 @@ const PromoCountdownBanner = () => {
 
             {/* Right side: Drop Info */}
             <div className="banner-right" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px', fontFamily: 'inherit' }}>
-                <span style={{ fontSize: '0.9rem', fontWeight: 800, color: '#fff', letterSpacing: '-0.1px' }}>Drop 1 Ends 15 Dec</span>
+                <span style={{ fontSize: '0.9rem', fontWeight: 800, color: '#fff', letterSpacing: '-0.1px' }}>Christmas Offer Ends 25 Dec</span>
                 <span style={{ fontSize: '0.62rem', fontWeight: 600, color: 'rgba(255,255,255,0.7)' }}>T&Cs apply.*</span>
             </div>
         </div>

@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import puppyImg from '../assets/dominican puppy.jpg';
 import effortImg from '../assets/IMG_5892.JPG.jpeg';
-import yukiImg from '../assets/IMG_4378.jpg';
 import impactJourneyImg from '../assets/WhatsApp Image 2026-05-20 at 11.50.00.jpeg';
 import VolunteerOpportunities from '../components/VolunteerOpportunities';
 import NewsletterSubscribeBanner from '../components/NewsletterSubscribeBanner';
@@ -186,47 +184,12 @@ const VolunteerPage = () => {
         prog.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
         prog.category?.toLowerCase().includes(searchQuery.toLowerCase())
     ).slice(0, 5); // limit to 5 suggestions
-    const testimonials = [
-        {
-            quote: "This wasn't just a trip; it was a transformation. Seeing the local communities thrive and being part of the wildlife conservation made me realize the power of small actions.",
-            author: "Emma Mitchell",
-            location: "Volunteer from London, UK",
-            initials: "EM",
-            image: puppyImg
-        },
-        {
-            quote: "This moment showed me that some efforts go beyond words. Seeing the tangible impact of our work was incredibly rewarding.",
-            author: "Elena Rossi",
-            location: "Volunteer from Rome, Italy",
-            initials: "ER",
-            image: effortImg
-        },
-        {
-            quote: "The connections I made with the local community will stay with me forever. Every smile made the hard work worth it.",
-            author: "Yuki Tanaka",
-            location: "Volunteer from Tokyo, Japan",
-            initials: "YT",
-            image: yukiImg
-        }
-    ];
 
-    const [currentIndex, setCurrentIndex] = useState(0);
-    const [isFading, setIsFading] = useState(false);
     const [zoomedMap, setZoomedMap] = useState(null);
 
     useEffect(() => {
         window.scrollTo(0, 0);
-        
-        const interval = setInterval(() => {
-            setIsFading(true);
-            setTimeout(() => {
-                setCurrentIndex((prev) => (prev + 1) % testimonials.length);
-                setIsFading(false);
-            }, 600);
-        }, 6000);
-
-        return () => clearInterval(interval);
-    }, [testimonials.length]);
+    }, []);
 
     return (
         <div className="volunteer-page">
@@ -2613,10 +2576,10 @@ const VolunteerPage = () => {
                             gap: '30px' 
                         }}>
                             {[
-                                { title: "Project Training", icon: "fa-chalkboard-user", desc: "Comprehensive orientation and hands-on skill training before you start.", color: "#3b82f6", bg: "#eff6ff" },
-                                { title: "Local Coordinator", icon: "fa-user-group", desc: "24/7 dedicated support from our experienced on-site leaders.", color: "#10b981", bg: "#ecfdf5" },
-                                { title: "Shared Living", icon: "fa-house-chimney", desc: "Safe, comfortable accommodation in volunteer houses or host families.", color: "#f59e0b", bg: "#fffbeb" },
-                                { title: "Impact Certificate", icon: "fa-certificate", desc: "Official recognition of your volunteer hours and community contributions.", color: "#8b5cf6", bg: "#f5f3ff" }
+                                { title: "Project Training", icon: "fa-chalkboard-user", desc: "Comprehensive orientation and hands-on skill training before you start.", color: "#3B7FBA", bg: "rgba(59, 127, 186, 0.12)" },
+                                { title: "Local Coordinator", icon: "fa-user-group", desc: "24/7 dedicated support from our experienced on-site leaders.", color: "#3B7FBA", bg: "rgba(59, 127, 186, 0.12)" },
+                                { title: "Shared Living", icon: "fa-house-chimney", desc: "Safe, comfortable accommodation in volunteer houses or host families.", color: "#3B7FBA", bg: "rgba(59, 127, 186, 0.12)" },
+                                { title: "Impact Certificate", icon: "fa-certificate", desc: "Official recognition of your volunteer hours and community contributions.", color: "#3B7FBA", bg: "rgba(59, 127, 186, 0.12)" }
                             ].map((item, i) => (
                                 <div key={i} style={{
                                     background: '#fff',
@@ -3049,45 +3012,18 @@ const VolunteerPage = () => {
             </div>
             </div>
 
-            {/* Section 8: Testimonial Slider */}
-            <div className="volunteer-section-wrapper bg-soft-green">
-                <div className="volunteer-container" style={{ paddingBottom: 0 }}>
-                    {/* Testimonial Slider */}
-                    <section className="testimonial-slider">
-                    <div 
-                        className="testimonial-img"
-                        style={{ 
-                            background: `url(${testimonials[currentIndex].image})`,
-                            opacity: isFading ? 0.7 : 1,
-                            transform: isFading ? 'scale(1.05)' : 'scale(1)'
-                        }}
-                    ></div>
-                    <div className="testimonial-content">
-                        <div style={{ transition: '0.6s ease', opacity: isFading ? 0 : 1 }}>
-                            <i className="fa-solid fa-quote-left" style={{ fontSize: '2.5rem', opacity: 0.3, marginBottom: '20px' }}></i>
-                            <h3 style={{ fontSize: '1.8rem', fontWeight: 900, marginBottom: '30px', lineHeight: 1.4 }}>"{testimonials[currentIndex].quote}"</h3>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: '15px' }}>
-                                <div style={{ textAlign: 'left' }}>
-                                    <p style={{ fontWeight: 800, margin: 0 }}>{testimonials[currentIndex].author}</p>
-                                    <p style={{ opacity: 0.7, margin: 0 }}>{testimonials[currentIndex].location}</p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-            </div>
-            </div>
+
 
             {/* Final CTA Card */}
             <section className="volunteer-final-cta" style={{
-                background: 'linear-gradient(135deg, #111 0%, #061f11 100%)',
+                background: 'linear-gradient(135deg, #0f1c2e 0%, #173859 50%, #1e4a77 100%)',
                 borderRadius: '0px',
                 padding: '100px 5%',
                 textAlign: 'center',
                 position: 'relative',
                 overflow: 'hidden',
-                borderTop: '1px solid rgba(255, 255, 255, 0.05)',
-                borderBottom: '1px solid rgba(255, 255, 255, 0.05)',
+                borderTop: '1px solid rgba(255, 255, 255, 0.08)',
+                borderBottom: '1px solid rgba(255, 255, 255, 0.08)',
             }}>
                 {/* Glowing background bubble */}
                 <div style={{
@@ -3096,7 +3032,7 @@ const VolunteerPage = () => {
                     left: '-50%',
                     width: '200%',
                     height: '200%',
-                    background: 'radial-gradient(circle, rgba(27, 163, 82, 0.08) 0%, transparent 60%)',
+                    background: 'radial-gradient(circle, rgba(59, 127, 186, 0.2) 0%, transparent 60%)',
                     pointerEvents: 'none',
                     zIndex: 0
                 }}></div>

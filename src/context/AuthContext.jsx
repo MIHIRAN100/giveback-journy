@@ -16,7 +16,11 @@ export const AuthProvider = ({ children }) => {
     const [isAuthModalOpen, setAuthModalOpen] = useState(true);
     const [authModalView, setAuthModalView] = useState('login'); // 'login' or 'signup'
 
-    const fetchProfile = async (userId) => {
+    const ADMIN_EMAILS = [
+        'dhammikedissanayake@gmail.com'
+    ];
+
+    const fetchProfile = async (userId, userEmail) => {
         if (!userId) {
             setProfile(null);
             setIsAdmin(false);
@@ -25,9 +29,15 @@ export const AuthProvider = ({ children }) => {
         try {
             const { data } = await supabase.from('profiles').select('*').eq('id', userId).single();
             setProfile(data);
-            setIsAdmin(data?.is_admin || false);
+            const isEmailAdmin = userEmail && ADMIN_EMAILS.includes(userEmail.toLowerCase().trim());
+            const profileEmailAdmin = data?.email && ADMIN_EMAILS.includes(data.email.toLowerCase().trim());
+            setIsAdmin(data?.is_admin || isEmailAdmin || profileEmailAdmin || false);
         } catch (error) {
             console.error("Error fetching profile:", error);
+            const isEmailAdmin = userEmail && ADMIN_EMAILS.includes(userEmail.toLowerCase().trim());
+            if (isEmailAdmin) {
+                setIsAdmin(true);
+            }
         }
     };
 
@@ -36,14 +46,14 @@ export const AuthProvider = ({ children }) => {
         supabase.auth.getSession().then(({ data: { session } }) => {
             setSession(session);
             setUser(session?.user ?? null);
-            fetchProfile(session?.user?.id).then(() => setLoading(false));
+            fetchProfile(session?.user?.id, session?.user?.email).then(() => setLoading(false));
         });
 
         // Listen for auth changes
         const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
             setSession(session);
             setUser(session?.user ?? null);
-            fetchProfile(session?.user?.id).then(() => setLoading(false));
+            fetchProfile(session?.user?.id, session?.user?.email).then(() => setLoading(false));
         });
 
         return () => subscription.unsubscribe();

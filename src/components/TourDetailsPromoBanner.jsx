@@ -3,8 +3,8 @@ import { useCurrency } from '../context/CurrencyContext';
 
 const TourDetailsPromoBanner = () => {
     const { formatPrice } = useCurrency();
-    // Target date: December 15, 2026
-    const targetDate = new Date('2026-12-15T23:59:59').getTime();
+    // Target date: December 25, 2026
+    const targetDate = new Date('2026-12-25T23:59:59').getTime();
     const [timeLeft, setTimeLeft] = useState({ days: '00', hours: '00', minutes: '00', seconds: '00' });
 
     useEffect(() => {
@@ -47,23 +47,35 @@ const TourDetailsPromoBanner = () => {
         }}>
             <div style={{
                 background: 'linear-gradient(90deg, #24527a 0%, #3b7fba 50%, #24527a 100%)', // Brand blue gradient
-                border: '1px solid rgba(59, 127, 186, 0.25)', 
+                border: '1px solid rgba(186, 230, 253, 0.55)',
                 borderRadius: '16px',
                 padding: '10px 24px',
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
                 color: 'white',
-                boxShadow: '0 8px 32px rgba(59, 127, 186, 0.1)',
+                boxShadow: '0 8px 32px rgba(59, 127, 186, 0.15), inset 0 0 18px rgba(224, 242, 254, 0.22)',
                 flexWrap: 'wrap',
                 gap: '16px',
-                fontFamily: "'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif"
+                fontFamily: "'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif",
+                position: 'relative',
+                overflow: 'hidden'
             }} className="tour-promo-banner-inner">
-                
+                {/* Left & Right Frost / Snow accents */}
+                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(224,242,254,0.75)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: 'absolute', left: '6px', top: '4px', pointerEvents: 'none' }}><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>
+                <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="rgba(224,242,254,0.55)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: 'absolute', left: '14px', bottom: '3px', pointerEvents: 'none' }}><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>
+                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(224,242,254,0.75)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: 'absolute', right: '6px', top: '4px', pointerEvents: 'none' }}><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>
+                <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="rgba(224,242,254,0.55)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: 'absolute', right: '14px', bottom: '3px', pointerEvents: 'none' }}><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>
+
                 {/* Left Text Callout */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                    <span style={{ fontSize: '1.25rem', fontWeight: 900, letterSpacing: '-0.02em' }}>
-                        Ready, Save, <span style={{ color: '#8cd2ff', fontWeight: 900 }}>GO!</span>
+                    <span style={{ fontSize: '1.25rem', fontWeight: 900, letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                        <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" style={{ flexShrink: 0 }}>
+                            <path d="M5 17C5 11 9 5 14 4C16 3.5 18 5 19 7C17 7 15.5 8 15 10L17 17H5Z" fill="#dc2626"/>
+                            <rect x="4" y="16" width="14" height="3.5" rx="1.75" fill="#ffffff"/>
+                            <circle cx="19.5" cy="7.5" r="2" fill="#ffffff"/>
+                        </svg>
+                        <span>Merry, Save, <span style={{ color: '#8cd2ff', fontWeight: 900 }}>GO!</span></span>
                     </span>
                 </div>
 
@@ -138,7 +150,7 @@ const TourDetailsPromoBanner = () => {
 
                 {/* Right Terms Block */}
                 <div style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.9)', textAlign: 'right', lineHeight: 1.3 }}>
-                    <div style={{ fontWeight: 800 }}>Drop 1 Ends 15 Dec</div>
+                    <div style={{ fontWeight: 800 }}>Christmas Offer Ends 25 Dec</div>
                     <div style={{ opacity: 0.8, fontSize: '0.65rem' }}>T&Cs apply.*</div>
                 </div>
 

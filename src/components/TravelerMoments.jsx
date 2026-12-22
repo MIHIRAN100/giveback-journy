@@ -133,8 +133,8 @@ const TravelerMoments = () => {
             avatar: "fa-solid fa-hand-holding-heart",
             image: Volunteer1,
             video: TravelerVideo4,
-            title: "Special Need Care Volunteer",
-            overlayTitle: "PROTECTING THE SMALLEST CREATURES",
+            title: "Elderly Care Volunteer",
+            overlayTitle: "CARING FOR OUR ELDERS WITH LOVE",
             description: "Every child deserves a chance. Working at the special needs center was the most fulfilling month of my life.",
             rating: "5.0"
         },
