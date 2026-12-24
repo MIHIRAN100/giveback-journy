@@ -141,7 +141,8 @@ const AdminCustomers = () => {
     const handleUpdateDocumentStatus = async (doc, newStatus, rejectionReason = '') => {
         if (!doc) return;
         const docId = doc.id;
-        setDocStatusUpdating(prev => ({ ...prev, [docId]: true }));
+        const docKey = docId || doc.document_type;
+        setDocStatusUpdating(prev => ({ ...prev, [docKey]: true }));
         setDocMessage({ text: '', type: '' });
 
         try {
@@ -166,24 +167,36 @@ const AdminCustomers = () => {
             setSelectedCustomer(prevCustomer => {
                 if (!prevCustomer) return prevCustomer;
                 const updatedBookings = prevCustomer.bookings.map(b => {
-                    const updatedDocs = (b.volunteer_documents || []).map(d => {
-                        if (d.id === docId || d.document_type === doc.document_type) {
-                            return {
-                                ...d,
+                    const existingDocs = b.volunteer_documents || [];
+                    const hasMatch = existingDocs.some(d => d.id === docId || d.document_type === doc.document_type);
+                    const updatedDocs = hasMatch
+                        ? existingDocs.map(d => {
+                            if (d.id === docId || d.document_type === doc.document_type) {
+                                return {
+                                    ...d,
+                                    verification_status: newStatus,
+                                    reviewed_at: now,
+                                    rejection_reason: newStatus === 'rejected' ? rejectionReason : null
+                                };
+                            }
+                            return d;
+                        })
+                        : [
+                            ...existingDocs,
+                            {
+                                ...doc,
                                 verification_status: newStatus,
                                 reviewed_at: now,
                                 rejection_reason: newStatus === 'rejected' ? rejectionReason : null
-                            };
-                        }
-                        return d;
-                    });
+                            }
+                        ];
                     return { ...b, volunteer_documents: updatedDocs };
                 });
                 return { ...prevCustomer, bookings: updatedBookings };
             });
 
-            // Refresh full list in background
-            fetchCustomers();
+            // Refresh full list in background when persisted in volunteer_documents
+            if (docId) fetchCustomers();
             setDocMessage({ 
                 text: `${doc.original_filename || 'Document'} marked as ${newStatus.toUpperCase()}.`, 
                 type: 'success' 
@@ -193,7 +206,7 @@ const AdminCustomers = () => {
             console.error('Error updating document status:', err);
             setDocMessage({ text: 'Failed to update document status: ' + err.message, type: 'error' });
         } finally {
-            setDocStatusUpdating(prev => ({ ...prev, [docId]: false }));
+            setDocStatusUpdating(prev => ({ ...prev, [docKey]: false }));
         }
     };
 
@@ -460,7 +473,7 @@ const AdminCustomers = () => {
                         const isUploaded = !!doc && (!!doc.storage_path || !!doc.original_filename);
                         const status = doc?.verification_status?.toLowerCase() || 'pending';
                         const isActionPending = doc ? (docActionLoading[`${doc.id || doc.storage_path}_view`] || docActionLoading[`${doc.id || doc.storage_path}_dl`]) : false;
-                        const isStatusUpdating = doc?.id ? docStatusUpdating[doc.id] : false;
+                        const isStatusUpdating = doc ? docStatusUpdating[doc.id || doc.document_type] : false;
 
                         return (
                             <div 
@@ -1299,8 +1312,8 @@ const AdminCustomers = () => {
                                 const joiningPoint = ti?.joining_point || vi?.arrival_method || getParsedVal(['Joining Point', 'joining_point', 'Arrival Method', 'Meeting Point']) || 'Bandaranaike International Airport (CMB)';
                                 const transport = ti?.transport || getParsedVal(['Transport', 'transport', 'Transport Choice', 'Transport:']);
 
-                                const adults = ti?.adults || getParsedVal(['Adults', 'adults', 'Adult']) || booking.participants || 1;
-                                const kids = ti?.kids || getParsedVal(['Kids', 'Children', 'kids', 'children']) || 0;
+                                const adults = Number(ti?.adults ?? getParsedVal(['Adults', 'adults', 'Adult']) ?? booking.participants ?? 1) || 1;
+                                const kids = Number(ti?.kids ?? getParsedVal(['Kids', 'Children', 'kids', 'children']) ?? 0) || 0;
                                 const roomPref = ti?.room_preference || getParsedVal(['Room Preference', 'room_preference', 'Room', 'Accommodation']);
 
                                 const dietary = ti?.dietary || vi?.dietary || selectedCustomer.dietary || getParsedVal(['Dietary', 'Diet', 'dietary', 'Dietary Preferences', 'Dietary Requirements']);

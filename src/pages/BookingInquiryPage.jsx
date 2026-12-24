@@ -425,7 +425,7 @@ DocuSign Envelope ID: ${ndaEnvelopeId}
                     legacy_product_name: pkg.name,
                     legacy_product_type: 'tour',
                     booking_date: formData.arrivalDate || new Date().toISOString().split('T')[0],
-                    participants: parseInt(formData.adults) + parseInt(formData.children || 0),
+                    participants: (parseInt(formData.adults, 10) || 0) + (parseInt(formData.kids, 10) || 0) + (parseInt(formData.infants, 10) || 0),
                     amount_due: cleanPrice,
                     amount_received: 0,
                     currency: 'USD',

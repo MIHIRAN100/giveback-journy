@@ -214,17 +214,32 @@ const Footer = () => {
                 .gb-social-icons {
                     display: flex;
                     align-items: center;
-                    gap: 18px;
+                    gap: 12px;
                     padding-top: 4px;
                 }
                 .gb-social-icons a {
-                    color: #475569;
-                    font-size: 18px;
-                    transition: color 0.15s ease, transform 0.15s ease;
+                    width: 38px;
+                    height: 38px;
+                    border-radius: 50%;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    background: rgba(255, 255, 255, 0.6);
+                    backdrop-filter: blur(12px) saturate(180%);
+                    -webkit-backdrop-filter: blur(12px) saturate(180%);
+                    border: 1px solid rgba(15, 23, 42, 0.1);
+                    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+                    color: #334155;
+                    font-size: 15px;
+                    text-decoration: none;
+                    transition: all 0.2s ease;
                 }
                 .gb-social-icons a:hover {
-                    color: #1ba352;
+                    background: rgba(255, 255, 255, 0.9);
+                    color: #3B7FBA;
+                    border-color: rgba(59, 127, 186, 0.35);
                     transform: translateY(-2px);
+                    box-shadow: 0 6px 16px rgba(59, 127, 186, 0.18);
                 }
                 .gb-payment-grid {
                     display: flex;
@@ -425,8 +440,8 @@ const Footer = () => {
                                 <a href="https://facebook.com" target="_blank" rel="noreferrer" aria-label="Facebook">
                                     <i className="fa-brands fa-facebook-f"></i>
                                 </a>
-                                <a href="https://x.com" target="_blank" rel="noreferrer" aria-label="X">
-                                    <i className="fa-brands fa-x-twitter"></i>
+                                <a href="https://www.tiktok.com" target="_blank" rel="noreferrer" aria-label="TikTok">
+                                    <i className="fa-brands fa-tiktok"></i>
                                 </a>
                                 <a href="https://www.instagram.com/giveback_journey?igsh=b3J1ZzJkN2t5aG1l" target="_blank" rel="noreferrer" aria-label="Instagram">
                                     <i className="fa-brands fa-instagram"></i>

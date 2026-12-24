@@ -7,7 +7,7 @@ const AdminArrivals = () => {
     const [arrivals, setArrivals] = useState([]);
     const [loading, setLoading] = useState(true);
     const [searchTerm, setSearchTerm] = useState('');
-    const [dateFilter, setDateFilter] = useState('today'); // 'today', 'upcoming', 'all'
+    const [dateFilter, setDateFilter] = useState('all'); // 'today', 'upcoming', 'all'
 
     // Payment Modal State
     const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
@@ -20,20 +20,36 @@ const AdminArrivals = () => {
             const { data, error } = await supabase
                 .from('bookings')
                 .select(`
-                    id, payment_status, amount_due, amount_received, currency,
+                    id, booking_date, legacy_product_name, notes, booking_status, payment_status, amount_due, amount_received, currency,
                     products ( name ),
                     customer_name, customer_phone, customer_email,
                     volunteer_details (
                         id, arrival_date, arrival_flight, airport_pickup, accommodation_req, volunteer_status
                     )
                 `)
-                .not('volunteer_details', 'is', null)
                 .order('created_at', { ascending: false });
 
             if (error) throw error;
-            
-            // Filter out those without volunteer details
-            const validArrivals = (data || []).filter(b => b.volunteer_details);
+
+            const validArrivals = (data || [])
+                .map(b => {
+                    const vd = Array.isArray(b.volunteer_details) ? b.volunteer_details[0] : b.volunteer_details;
+                    if (!vd && !b.booking_date) return null;
+                    const flightMatch = b.notes?.match(/Flight Number:\s*([^\n]+)/i);
+                    const joinMatch = b.notes?.match(/Joining Point:\s*([^\n]+)/i);
+                    return {
+                        ...b,
+                        volunteer_details: vd || {
+                            id: null,
+                            arrival_date: b.booking_date,
+                            arrival_flight: flightMatch ? flightMatch[1].trim() : 'Not provided',
+                            airport_pickup: true,
+                            accommodation_req: joinMatch ? joinMatch[1].trim() : 'Airport Pickup',
+                            volunteer_status: b.booking_status === 'confirmed' ? 'scheduled' : 'pending'
+                        }
+                    };
+                })
+                .filter(Boolean);
             
             // Sort by arrival date or booking date
             validArrivals.sort((a, b) => {
@@ -54,23 +70,31 @@ const AdminArrivals = () => {
         fetchArrivals();
     }, []);
 
-    const handleUpdateStatus = async (volunteerDetailsId, newStatus) => {
+    const handleUpdateStatus = async (booking, newStatus) => {
         try {
-            const { error } = await supabase
-                .from('volunteer_details')
-                .update({ volunteer_status: newStatus })
-                .eq('id', volunteerDetailsId);
-            
-            if (error) throw error;
-            
+            const volunteerDetailsId = booking?.volunteer_details?.id;
+            if (volunteerDetailsId) {
+                const { error } = await supabase
+                    .from('volunteer_details')
+                    .update({ volunteer_status: newStatus })
+                    .eq('id', volunteerDetailsId);
+                if (error) throw error;
+            } else if (booking?.id) {
+                const mappedBookingStatus = newStatus === 'pickup_completed' ? 'completed' : 'confirmed';
+                const { error } = await supabase
+                    .from('bookings')
+                    .update({ booking_status: mappedBookingStatus })
+                    .eq('id', booking.id);
+                if (error) throw error;
+            }
+
             // Update local state for immediate feedback
             setArrivals(arrivals.map(a => {
-                if (a.volunteer_details.id === volunteerDetailsId) {
+                if (a.id === booking.id) {
                     return { ...a, volunteer_details: { ...a.volunteer_details, volunteer_status: newStatus } };
                 }
                 return a;
             }));
-            
         } catch (err) {
             alert('Failed to update status.');
             console.error(err);
@@ -220,13 +244,13 @@ const AdminArrivals = () => {
                                     )}
                                     
                                     {vol.volunteer_status !== 'arrived' && vol.volunteer_status !== 'pickup_completed' && (
-                                        <button onClick={() => handleUpdateStatus(vol.id, 'arrived')} style={{ flex: '1 1 120px', padding: '10px', background: '#1565c0', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}>
+                                        <button onClick={() => handleUpdateStatus(b, 'arrived')} style={{ flex: '1 1 120px', padding: '10px', background: '#1565c0', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}>
                                             Mark Arrived
                                         </button>
                                     )}
 
                                     {vol.airport_pickup && vol.volunteer_status !== 'pickup_completed' && (
-                                        <button onClick={() => handleUpdateStatus(vol.id, 'pickup_completed')} style={{ flex: '1 1 120px', padding: '10px', background: '#111', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}>
+                                        <button onClick={() => handleUpdateStatus(b, 'pickup_completed')} style={{ flex: '1 1 120px', padding: '10px', background: '#111', color: 'white', border: 'none', borderRadius: '8px', fontWeight: 'bold', cursor: 'pointer' }}>
                                             Complete Pickup
                                         </button>
                                     )}
