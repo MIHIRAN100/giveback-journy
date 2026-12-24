@@ -35,7 +35,7 @@ const FAQSection = () => {
             <div className="faq-container">
                 <div className="faq-header">
                     <span className="about-tag">Your Guide</span>
-                    <h2>Commonly Asked <br/> Questions.</h2>
+                    <h2>Commonly Asked Questions.</h2>
                     <p>We've answered everything to help you plan the perfect journey.</p>
                 </div>
 

@@ -33,7 +33,7 @@ const PackagesPage = () => {
                             style={{ height: '110px', width: 'auto', display: 'block', objectFit: 'contain', filter: 'drop-shadow(0 4px 14px rgba(0,0,0,0.5))' }} 
                         />
                     </div>
-                    <h1>Our Curated Collections.</h1>
+                    <h1>Our Curated Collections<span style={{ color: 'var(--primary-green)' }}>.</span></h1>
                     <p>Discover every corner of the island with our signature tour plans.</p>
                 </div>
             </div>

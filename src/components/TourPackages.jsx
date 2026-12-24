@@ -3,6 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { tourPackages as staticTourPackages } from '../data/tours';
 import { useCurrency } from '../context/CurrencyContext';
 import { useProducts } from '../hooks/useProducts';
+import BannerSnowfall from './BannerSnowfall';
 import cardLogo from '../assets/WhatsApp_Image_2026-07-27_at_11.04.19-removebg-preview.png';
 
 export const TourCard = ({ pkg, isExactMatch, isRecommendation }) => {
@@ -270,11 +271,8 @@ const PromoCountdownBanner = () => {
             position: 'relative',
             overflow: 'hidden'
         }}>
-            {/* Left & Right Frost / Snow accents */}
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(224,242,254,0.75)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: 'absolute', left: '8px', top: '6px', pointerEvents: 'none' }}><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>
-            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="rgba(224,242,254,0.55)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: 'absolute', left: '16px', bottom: '5px', pointerEvents: 'none' }}><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>
-            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(224,242,254,0.75)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: 'absolute', right: '8px', top: '6px', pointerEvents: 'none' }}><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>
-            <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="rgba(224,242,254,0.55)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: 'absolute', right: '16px', bottom: '5px', pointerEvents: 'none' }}><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>
+            {/* Falling snow animation */}
+            <BannerSnowfall />
             <style>
                 {`
                 @keyframes blink {
@@ -302,7 +300,7 @@ const PromoCountdownBanner = () => {
             </style>
             
             {/* Left side: Heading */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', position: 'relative', zIndex: 1 }}>
                     <h2 style={{ margin: 0, fontSize: '1.45rem', fontWeight: 800, letterSpacing: '-0.3px', color: '#fff', display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" style={{ flexShrink: 0 }}>
                             <path d="M5 17C5 11 9 5 14 4C16 3.5 18 5 19 7C17 7 15.5 8 15 10L17 17H5Z" fill="#dc2626"/>
@@ -322,7 +320,9 @@ const PromoCountdownBanner = () => {
                 alignItems: 'center',
                 gap: '20px',
                 color: '#111',
-                boxShadow: '0 4px 15px rgba(0,0,0,0.06)'
+                boxShadow: '0 4px 15px rgba(0,0,0,0.06)',
+                position: 'relative',
+                zIndex: 1
             }}>
                 {/* Save info */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -376,7 +376,7 @@ const PromoCountdownBanner = () => {
             </div>
 
             {/* Right side: Drop Info */}
-            <div className="banner-right" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px', fontFamily: 'inherit' }}>
+            <div className="banner-right" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px', fontFamily: 'inherit', position: 'relative', zIndex: 1 }}>
                 <span style={{ fontSize: '0.9rem', fontWeight: 800, color: '#fff', letterSpacing: '-0.1px' }}>Christmas Offer Ends 25 Dec</span>
                 <span style={{ fontSize: '0.62rem', fontWeight: 600, color: 'rgba(255,255,255,0.7)' }}>T&Cs apply.*</span>
             </div>
@@ -531,15 +531,6 @@ const TourPackages = ({ searchTerm }) => {
                     margin-top: 15px;
                     margin-bottom: 35px;
                 }
-                .premium-filter-header h1::after {
-                    content: '';
-                    display: block;
-                    width: 140px;
-                    height: 4px;
-                    background: #3b7fba;
-                    border-radius: 4px;
-                    margin: 14px auto 0 auto;
-                }
                 .tours-page-layout {
                     display: grid;
                     grid-template-columns: 280px 1fr;
@@ -590,6 +581,10 @@ const TourPackages = ({ searchTerm }) => {
             </style>
             <div className="premium-filter-header">
                 <h1>All Sri Lanka Tours & Meaningful Experiences in 2026</h1>
+                <p style={{ color: '#64748b', fontSize: '1.05rem', maxWidth: '640px', margin: '0 auto', lineHeight: 1.6 }}>
+                    Discover handcrafted journeys across Sri Lanka, from wildlife safaris and misty tea hills to cultural heritage and coastal escapes.
+                </p>
+                <div style={{ width: '140px', height: '4px', background: '#3b7fba', borderRadius: '4px', margin: '14px auto 0' }} />
             </div>
 
             {/* Results Meta Info */}

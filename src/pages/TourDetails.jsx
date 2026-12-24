@@ -20,6 +20,7 @@ import southernSlide4 from '../assets/1f8f75930498b2c5d3372acb2b1846b7.jpg';
 import southernSlide5 from '../assets/a735dcb73a82a89825015f4d36176403.jpg';
 import southernSlide6 from '../assets/054ff48fcfa601cd27a05ae96c945843.jpg';
 import NewsletterSubscribeBanner from '../components/NewsletterSubscribeBanner';
+import WhatTravelersLoved from '../components/WhatTravelersLoved';
 import PromotedExperiences from '../components/PromotedExperiences';
 import { useCompare } from '../context/CompareContext';
 import { jsPDF } from 'jspdf';
@@ -344,6 +345,30 @@ const TourDetails = () => {
         (pkg?.id === 13) ? sigiriyaEscapeSlide5 : ((pkg?.id === 12) ? sigiriyaSlide5 : ((pkg?.id === 8) ? kandySlide5 : (pkg?.id === 11 ? kitulgalaSlide5 : (pkg?.id === 2 ? southernSlide2 : (pkg?.id === 3 ? highlandsSlide5 : (pkg?.id === 4 ? mistSlide5 : (pkg?.id === 6 ? galleSlide5 : (pkg?.id === 10 ? adamsPeakSlide5 : gallerySlide5)))))))), 
         (pkg?.id === 13) ? sigiriyaEscapeSlide6 : ((pkg?.id === 12) ? sigiriyaSlide6 : ((pkg?.id === 8) ? kandySlide6 : (pkg?.id === 11 ? kitulgalaSlide6 : (pkg?.id === 2 ? southernSlide6 : (pkg?.id === 3 ? highlandsSlide6 : (pkg?.id === 4 ? mistSlide6 : (pkg?.id === 6 ? galleSlide6 : (pkg?.id === 10 ? adamsPeakSlide6 : gallerySlide6))))))))
     ];
+    const getSlideFact = (index) => {
+        const cleanText = (str = '') =>
+            str.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+        const shorten = (str, max = 140) => {
+            if (str.length <= max) return str;
+            const firstSentence = str.split(/(?<=[.!?])\s+/)[0];
+            if (firstSentence && firstSentence.length <= max + 20) return firstSentence;
+            return `${str.slice(0, max).trim()}...`;
+        };
+        const itinerary = pkg?.itinerary || [];
+        if (itinerary.length > 0) {
+            const stop = itinerary[index % itinerary.length];
+            const desc = cleanText(stop?.desc || stop?.description || '');
+            return {
+                title: stop?.title || pkg?.name || 'Sri Lanka Highlight',
+                fact: shorten(desc || cleanText(pkg?.description || pkg?.shortDescription || ''))
+            };
+        }
+        return {
+            title: pkg?.name || 'Sri Lanka Highlight',
+            fact: shorten(cleanText(pkg?.description || pkg?.shortDescription || 'Discover iconic landscapes, local culture, and unforgettable stops across Sri Lanka.'))
+        };
+    };
+    const activeSlideFact = getSlideFact(activeImageIndex);
     const sliderRef = React.useRef(null);
     
     // Auto-slide effect - resets on activeImageIndex change (manual or auto)
@@ -521,6 +546,10 @@ const TourDetails = () => {
                     margin-bottom: 60px;
                     align-items: start;
                 }
+                .details-grid.hero-grid {
+                    grid-template-columns: 2fr 1fr;
+                    gap: 28px;
+                }
                 .summary-card-container {
                     position: sticky;
                     top: 100px;
@@ -533,14 +562,47 @@ const TourDetails = () => {
                     flex-direction: column;
                     width: 100%;
                 }
+                .tour-gallery-hero-layout {
+                    display: grid;
+                    grid-template-columns: 1.5fr 1fr;
+                    gap: 10px;
+                    margin-bottom: 20px;
+                    align-items: stretch;
+                }
                 .main-gallery-slider {
                     position: relative;
-                    border-radius: 24px;
+                    border-radius: 16px;
                     overflow: hidden;
                     height: 500px;
-                    margin-bottom: 20px;
                     box-shadow: 0 10px 30px rgba(0,0,0,0.1);
                     background: #f0f0f0;
+                    min-width: 0;
+                }
+                .gallery-side-stack {
+                    display: grid;
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                    grid-template-rows: repeat(2, minmax(0, 1fr));
+                    gap: 10px;
+                    height: 500px;
+                    min-width: 0;
+                }
+                .gallery-side-thumb {
+                    border-radius: 12px;
+                    overflow: hidden;
+                    cursor: pointer;
+                    position: relative;
+                    background: #f0f0f0;
+                    box-shadow: 0 6px 18px rgba(0,0,0,0.08);
+                }
+                .gallery-side-thumb img {
+                    width: 100%;
+                    height: 100%;
+                    object-fit: cover;
+                    display: block;
+                    transition: transform 0.35s ease;
+                }
+                .gallery-side-thumb:hover img {
+                    transform: scale(1.06);
                 }
                 .gallery-slide {
                     position: absolute;
@@ -901,6 +963,13 @@ const TourDetails = () => {
                         width: auto !important;
                         padding: 0 !important;
                         margin: 0 15px 15px 15px !important;
+                    }
+                    .tour-gallery-hero-layout {
+                        display: block !important;
+                        margin-bottom: 0 !important;
+                    }
+                    .gallery-side-stack {
+                        display: none !important;
                     }
                     .main-gallery-slider {
                         display: flex !important;
@@ -1387,9 +1456,9 @@ const TourDetails = () => {
                     display: none;
                 }
                 .tour-card-mini {
-                    flex: 0 0 320px;
+                    flex: 0 0 260px;
                     background: white;
-                    border-radius: 16px;
+                    border-radius: 14px;
                     border: 1px solid #eee;
                     overflow: hidden;
                     transition: transform 0.3s, box-shadow 0.3s;
@@ -1404,7 +1473,7 @@ const TourDetails = () => {
                 }
                 .card-image-wrapper {
                     position: relative;
-                    height: 200px;
+                    height: 160px;
                 }
                 .card-image-wrapper img {
                     width: 100%;
@@ -1413,10 +1482,10 @@ const TourDetails = () => {
                 }
                 .heart-icon {
                     position: absolute;
-                    top: 12px;
-                    right: 12px;
-                    width: 34px;
-                    height: 34px;
+                    top: 10px;
+                    right: 10px;
+                    width: 30px;
+                    height: 30px;
                     background: white;
                     border-radius: 50%;
                     display: flex;
@@ -1424,7 +1493,7 @@ const TourDetails = () => {
                     justify-content: center;
                     box-shadow: 0 4px 12px rgba(0,0,0,0.12);
                     color: #666;
-                    font-size: 0.95rem;
+                    font-size: 0.85rem;
                 }
                 .category-tag {
                     position: absolute;
@@ -1440,7 +1509,7 @@ const TourDetails = () => {
                     letter-spacing: 0.3px;
                 }
                 .card-content {
-                    padding: 18px;
+                    padding: 14px;
                     flex: 1;
                     display: flex;
                     flex-direction: column;
@@ -1537,22 +1606,57 @@ const TourDetails = () => {
             )}
 
             <div className="tour-details-section" style={{ background: '#ffffff', padding: '40px 0 60px 0' }}>
-                <div className="details-main-content" style={{ maxWidth: '1300px', margin: '0 auto', padding: '0 5%' }}>
-                    {/* Header: Title & Sale Badge */}
-                <div className="tour-details-header">
-                    <h1 className="tour-title" style={{ fontSize: 'clamp(2rem, 4vw, 3.5rem)', fontWeight: 900, color: '#111', margin: 0 }}>
-                        {pkg.name}
-                    </h1>
-                    <span className="sale-badge" style={{ 
-                        background: '#107c41', 
-                        color: 'white', 
-                        padding: '8px 20px', 
-                        borderRadius: '50px', 
-                        fontSize: '0.75rem', 
-                        fontWeight: 800, 
-                        textTransform: pkg.id === 6 ? 'none' : 'lowercase',
-                        boxShadow: '0 4px 12px rgba(16, 124, 65, 0.2)'
-                    }}>{pkg.id === 6 ? 'Sale now on tuk tuk 220usd' : 'Sale now on'}</span>
+                <div className="details-main-content" style={{ maxWidth: '1480px', margin: '0 auto', padding: '0 3%' }}>
+                <div className="tour-details-header" style={{ flexDirection: 'column', gap: '10px', alignItems: 'stretch' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
+                        <h1 className="tour-title" style={{ fontSize: 'clamp(2rem, 4vw, 3.5rem)', fontWeight: 900, color: '#111', margin: 0, lineHeight: 1.1 }}>
+                            {pkg.name}
+                        </h1>
+                        <span className="sale-badge" style={{ 
+                            background: '#107c41', 
+                            color: 'white', 
+                            padding: '8px 20px', 
+                            borderRadius: '50px', 
+                            fontSize: '0.75rem', 
+                            fontWeight: 800, 
+                            textTransform: pkg.id === 6 ? 'none' : 'lowercase',
+                            boxShadow: '0 4px 12px rgba(16, 124, 65, 0.2)',
+                            flexShrink: 0
+                        }}>{pkg.id === 6 ? 'Sale now on tuk tuk 220usd' : 'Sale now on'}</span>
+                    </div>
+                    <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px', fontSize: '0.92rem' }}>
+                        <span style={{
+                            background: 'var(--primary-green)',
+                            color: '#fff',
+                            padding: '4px 10px',
+                            borderRadius: '6px',
+                            fontSize: '0.75rem',
+                            fontWeight: 800,
+                            letterSpacing: '0.2px',
+                            lineHeight: 1.2
+                        }}>
+                            Top rated
+                        </span>
+                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', fontWeight: 800, color: '#0f172a' }}>
+                            <i className="bi bi-star-fill" style={{ color: 'var(--primary-green)', fontSize: '0.9rem' }}></i>
+                            {pkg.rating || '4.9'}
+                        </span>
+                        <a
+                            href="#reviews"
+                            style={{
+                                color: '#0f172a',
+                                fontWeight: 700,
+                                textDecoration: 'underline',
+                                textUnderlineOffset: '3px'
+                            }}
+                        >
+                            {reviews.length} reviews
+                        </a>
+                        <span style={{ color: '#64748b' }}>•</span>
+                        <span style={{ color: '#64748b', fontWeight: 500 }}>
+                            Activity provider: Giveback Journey
+                        </span>
+                    </div>
                 </div>
 
                 {/* Gallery & Summary Card Grid */}
@@ -1560,47 +1664,92 @@ const TourDetails = () => {
                     
                     {/* Gallery Section */}
                     <div className="tour-gallery-container">
-                        <div className="main-gallery-slider" ref={sliderRef}>
-                            {galleryImages.map((img, i) => (
-                                <div 
-                                    key={i} 
-                                    className={`gallery-slide ${activeImageIndex === i ? 'active' : ''}`}
-                                    onClick={() => setActiveImageIndex(i)}
-                                >
-                                    <img src={img} alt={`${pkg.name} ${i + 1}`} />
-                                </div>
-                            ))}
-                            
-                            {/* Navigation Arrows for Laptop */}
-                            <button 
-                                className="gallery-nav-btn gallery-nav-prev"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    setActiveImageIndex((prev) => (prev - 1 + galleryImages.length) % galleryImages.length);
-                                }}
-                            >
-                                <i className="bi bi-chevron-left"></i>
-                            </button>
-                            <button 
-                                className="gallery-nav-btn gallery-nav-next"
-                                onClick={(e) => {
-                                    e.stopPropagation();
-                                    setActiveImageIndex((prev) => (prev + 1) % galleryImages.length);
-                                }}
-                            >
-                                <i className="bi bi-chevron-right"></i>
-                            </button>
-
-                            {/* Sliding Dots Indicator */}
-                            <div className="slider-dots">
-                                {galleryImages.map((_, i) => (
+                        <div className="tour-gallery-hero-layout">
+                            <div className="main-gallery-slider" ref={sliderRef}>
+                                {galleryImages.map((img, i) => (
                                     <div 
                                         key={i} 
-                                        className={`dot ${activeImageIndex === i ? 'active' : ''}`}
+                                        className={`gallery-slide ${activeImageIndex === i ? 'active' : ''}`}
                                         onClick={() => setActiveImageIndex(i)}
-                                    ></div>
+                                    >
+                                        <img src={img} alt={`${pkg.name} ${i + 1}`} />
+                                    </div>
                                 ))}
+                                
+                                {/* Navigation Arrows for Laptop */}
+                                <button 
+                                    className="gallery-nav-btn gallery-nav-prev"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        setActiveImageIndex((prev) => (prev - 1 + galleryImages.length) % galleryImages.length);
+                                    }}
+                                >
+                                    <i className="bi bi-chevron-left"></i>
+                                </button>
+                                <button 
+                                    className="gallery-nav-btn gallery-nav-next"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        setActiveImageIndex((prev) => (prev + 1) % galleryImages.length);
+                                    }}
+                                >
+                                    <i className="bi bi-chevron-right"></i>
+                                </button>
+
+                                {/* Bottom Description / Place Fact Overlay */}
+                                <div style={{
+                                    position: 'absolute',
+                                    left: 0,
+                                    right: 0,
+                                    bottom: 0,
+                                    padding: '56px 22px 66px 22px',
+                                    background: 'linear-gradient(to top, rgba(0,0,0,0.82) 0%, rgba(0,0,0,0.45) 55%, rgba(0,0,0,0) 100%)',
+                                    color: '#fff',
+                                    zIndex: 12,
+                                    pointerEvents: 'none',
+                                    display: 'flex',
+                                    flexDirection: 'column',
+                                    gap: '4px'
+                                }}>
+                                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '0.72rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.8px', color: '#86efac' }}>
+                                        <i className="bi bi-geo-alt-fill"></i>
+                                        <span>{activeSlideFact.title}</span>
+                                    </div>
+                                    <p style={{ margin: 0, fontSize: '0.88rem', lineHeight: 1.45, color: 'rgba(255,255,255,0.94)', maxWidth: '92%', fontWeight: 500 }}>
+                                        {activeSlideFact.fact}
+                                    </p>
+                                </div>
+
+                                {/* Sliding Dots Indicator */}
+                                <div className="slider-dots">
+                                    {galleryImages.map((_, i) => (
+                                        <div 
+                                            key={i} 
+                                            className={`dot ${activeImageIndex === i ? 'active' : ''}`}
+                                            onClick={() => setActiveImageIndex(i)}
+                                        ></div>
+                                    ))}
+                                </div>
                             </div>
+
+                            {/* 4 Small Side Images in 2x2 Grid */}
+                            {galleryImages.length > 1 && (
+                                <div className="gallery-side-stack">
+                                    {[1, 2, 3, 4].slice(0, galleryImages.length - 1).map((offset) => {
+                                        const imgIndex = (activeImageIndex + offset) % galleryImages.length;
+                                        return (
+                                            <div
+                                                key={`${offset}-${imgIndex}`}
+                                                className="gallery-side-thumb"
+                                                onClick={() => setActiveImageIndex(imgIndex)}
+                                                title={`View photo ${imgIndex + 1}`}
+                                            >
+                                                <img src={galleryImages[imgIndex]} alt={`${pkg.name} preview ${imgIndex + 1}`} />
+                                            </div>
+                                        );
+                                    })}
+                                </div>
+                            )}
                         </div>
                         
                         {/* Desktop Thumbnails */}
@@ -1679,6 +1828,68 @@ const TourDetails = () => {
                                 >
                                     Explore Programs <i className="bi bi-arrow-right"></i>
                                 </a>
+                            </div>
+                        </div>
+
+                        {/* Free Cancellation & Reserve Now Section */}
+                        <div style={{
+                            marginTop: '20px',
+                            display: 'flex',
+                            flexDirection: 'column',
+                            gap: '16px',
+                            padding: '4px 2px'
+                        }}>
+                            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+                                <span style={{
+                                    width: '24px',
+                                    height: '24px',
+                                    borderRadius: '50%',
+                                    border: '2px solid #047857',
+                                    color: '#047857',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    flexShrink: 0,
+                                    marginTop: '1px',
+                                    fontSize: '0.85rem'
+                                }}>
+                                    <i className="bi bi-check-lg" style={{ WebkitTextStroke: '0.6px #047857' }}></i>
+                                </span>
+                                <div>
+                                    <div style={{ fontSize: '0.96rem', fontWeight: 800, color: '#0f172a', marginBottom: '2px' }}>
+                                        Free cancellation
+                                    </div>
+                                    <div style={{ fontSize: '0.9rem', color: '#475569', lineHeight: 1.45 }}>
+                                        Cancel up to 24 hours in advance for a full refund
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px' }}>
+                                <span style={{
+                                    width: '24px',
+                                    height: '24px',
+                                    borderRadius: '50%',
+                                    border: '2px solid #047857',
+                                    color: '#047857',
+                                    display: 'inline-flex',
+                                    alignItems: 'center',
+                                    justifyContent: 'center',
+                                    flexShrink: 0,
+                                    marginTop: '1px',
+                                    fontSize: '0.85rem'
+                                }}>
+                                    <i className="bi bi-check-lg" style={{ WebkitTextStroke: '0.6px #047857' }}></i>
+                                </span>
+                                <div>
+                                    <div style={{ fontSize: '0.96rem', fontWeight: 800, color: '#0f172a', marginBottom: '2px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                                        <span>Reserve now &amp; pay later</span>
+                                        <i className="bi bi-info-circle" title="Lock in your spot today and pay later when your plans are confirmed." style={{ color: '#64748b', fontSize: '0.85rem', cursor: 'help' }}></i>
+                                    </div>
+                                    <div style={{ fontSize: '0.9rem', color: '#475569', lineHeight: 1.45 }}>
+                                        Keep your travel plans flexible — book your spot and pay nothing today
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -2271,6 +2482,8 @@ const TourDetails = () => {
                             </p>
                         </div>
                         
+                        <WhatTravelersLoved reviews={reviews} />
+
                         <PromotedExperiences />
                     </div>
                 </div>

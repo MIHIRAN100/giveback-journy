@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useCurrency } from '../context/CurrencyContext';
+import BannerSnowfall from './BannerSnowfall';
 
 const TourDetailsPromoBanner = () => {
     const { formatPrice } = useCurrency();
@@ -61,14 +62,11 @@ const TourDetailsPromoBanner = () => {
                 position: 'relative',
                 overflow: 'hidden'
             }} className="tour-promo-banner-inner">
-                {/* Left & Right Frost / Snow accents */}
-                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(224,242,254,0.75)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: 'absolute', left: '6px', top: '4px', pointerEvents: 'none' }}><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>
-                <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="rgba(224,242,254,0.55)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: 'absolute', left: '14px', bottom: '3px', pointerEvents: 'none' }}><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>
-                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(224,242,254,0.75)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: 'absolute', right: '6px', top: '4px', pointerEvents: 'none' }}><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>
-                <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="rgba(224,242,254,0.55)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: 'absolute', right: '14px', bottom: '3px', pointerEvents: 'none' }}><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>
+                {/* Falling snow animation */}
+                <BannerSnowfall />
 
                 {/* Left Text Callout */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '8px', position: 'relative', zIndex: 1 }}>
                     <span style={{ fontSize: '1.25rem', fontWeight: 900, letterSpacing: '-0.02em', display: 'flex', alignItems: 'center', gap: '8px' }}>
                         <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" style={{ flexShrink: 0 }}>
                             <path d="M5 17C5 11 9 5 14 4C16 3.5 18 5 19 7C17 7 15.5 8 15 10L17 17H5Z" fill="#dc2626"/>
@@ -89,7 +87,9 @@ const TourDetailsPromoBanner = () => {
                     gap: '20px',
                     boxShadow: '0 4px 20px rgba(0, 0, 0, 0.08)',
                     color: '#1d1d1f',
-                    flexWrap: 'wrap'
+                    flexWrap: 'wrap',
+                    position: 'relative',
+                    zIndex: 1
                 }}>
                     {/* Discount Value */}
                     <div style={{ display: 'flex', alignItems: 'baseline', gap: '4px' }}>
@@ -149,7 +149,7 @@ const TourDetailsPromoBanner = () => {
                 </div>
 
                 {/* Right Terms Block */}
-                <div style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.9)', textAlign: 'right', lineHeight: 1.3 }}>
+                <div style={{ fontSize: '0.72rem', color: 'rgba(255,255,255,0.9)', textAlign: 'right', lineHeight: 1.3, position: 'relative', zIndex: 1 }}>
                     <div style={{ fontWeight: 800 }}>Christmas Offer Ends 25 Dec</div>
                     <div style={{ opacity: 0.8, fontSize: '0.65rem' }}>T&Cs apply.*</div>
                 </div>

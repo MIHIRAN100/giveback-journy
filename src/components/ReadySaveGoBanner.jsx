@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useCurrency } from '../context/CurrencyContext';
+import BannerSnowfall from './BannerSnowfall';
 
 const ReadySaveGoBanner = () => {
     const { formatPrice } = useCurrency();
@@ -53,14 +54,11 @@ const ReadySaveGoBanner = () => {
                 position: 'relative',
                 overflow: 'hidden'
             }}>
-                {/* Left & Right Frost / Snow accents */}
-                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(224,242,254,0.75)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: 'absolute', left: '6px', top: '4px', pointerEvents: 'none' }}><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>
-                <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="rgba(224,242,254,0.55)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: 'absolute', left: '14px', bottom: '3px', pointerEvents: 'none' }}><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>
-                <svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="rgba(224,242,254,0.75)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: 'absolute', right: '6px', top: '4px', pointerEvents: 'none' }}><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>
-                <svg aria-hidden="true" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="rgba(224,242,254,0.55)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ position: 'absolute', right: '14px', bottom: '3px', pointerEvents: 'none' }}><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>
+                {/* Falling snow animation */}
+                <BannerSnowfall />
 
                 {/* Left Title */}
-                <div style={{ fontSize: '1.15rem', fontWeight: 900, color: '#ffffff', letterSpacing: '-0.3px', display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <div style={{ fontSize: '1.15rem', fontWeight: 900, color: '#ffffff', letterSpacing: '-0.3px', display: 'flex', alignItems: 'center', gap: '8px', position: 'relative', zIndex: 1 }}>
                     <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" style={{ flexShrink: 0 }}>
                         <path d="M5 17C5 11 9 5 14 4C16 3.5 18 5 19 7C17 7 15.5 8 15 10L17 17H5Z" fill="#dc2626"/>
                         <rect x="4" y="16" width="14" height="3.5" rx="1.75" fill="#ffffff"/>
@@ -80,7 +78,9 @@ const ReadySaveGoBanner = () => {
                     color: '#0f172a',
                     boxShadow: '0 4px 14px rgba(0,0,0,0.08)',
                     flexWrap: 'wrap',
-                    justifyContent: 'center'
+                    justifyContent: 'center',
+                    position: 'relative',
+                    zIndex: 1
                 }}>
                     {/* Discount Part */}
                     <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -139,7 +139,7 @@ const ReadySaveGoBanner = () => {
                 </div>
 
                 {/* Right Text */}
-                <div style={{ textAlign: 'right' }}>
+                <div style={{ textAlign: 'right', position: 'relative', zIndex: 1 }}>
                     <div style={{ fontSize: '0.85rem', fontWeight: 900, color: '#ffffff' }}>Christmas Offer Ends 25 Dec</div>
                     <div style={{ fontSize: '0.58rem', color: 'rgba(255,255,255,0.8)', fontWeight: 600, marginTop: '1px' }}>T&Cs apply.*</div>
                 </div>

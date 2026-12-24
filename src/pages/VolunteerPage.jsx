@@ -1917,6 +1917,7 @@ const VolunteerPage = () => {
 
             <div className="volunteer-section-wrapper bg-white" style={{ padding: '40px 0 20px' }}>
                 <div className="volunteer-container" style={{ paddingBottom: 0 }}>
+                    <hr style={{ border: 'none', borderTop: '1px solid #e2e8f0', maxWidth: '1200px', margin: '0 auto 56px' }} />
                     {/* Expectations & Travel Philosophy Style Section */}
                     <section className="philosophy-section" style={{ maxWidth: '1200px', margin: '0 auto', padding: '0' }}>
                     <div className="philosophy-layout">

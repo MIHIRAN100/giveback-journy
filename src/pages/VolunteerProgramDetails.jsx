@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { volunteerPrograms } from '../data/volunteerPrograms';
@@ -25,6 +25,30 @@ const VolunteerProgramDetails = () => {
     const [showHolidaysModal, setShowHolidaysModal] = useState(false);
     const [showGalleryModal, setShowGalleryModal] = useState(false);
     const [activeGalleryIdx, setActiveGalleryIdx] = useState(0);
+    const [showHeroVideo, setShowHeroVideo] = useState(false);
+    const heroVideoRef = useRef(null);
+
+    useEffect(() => {
+        setShowHeroVideo(false);
+        if (!program?.heroVideo) return;
+
+        const interval = setInterval(() => {
+            setShowHeroVideo(prev => !prev);
+        }, 5000);
+
+        return () => clearInterval(interval);
+    }, [id, program?.heroVideo]);
+
+    useEffect(() => {
+        const video = heroVideoRef.current;
+        if (!video) return;
+        if (showHeroVideo) {
+            video.currentTime = 0;
+            video.play().catch(() => {});
+        } else {
+            video.pause();
+        }
+    }, [showHeroVideo]);
 
     useEffect(() => {
         if (showHolidaysModal || showGalleryModal) {
@@ -93,6 +117,37 @@ const VolunteerProgramDetails = () => {
                 color: 'white',
                 overflow: 'hidden'
             }}>
+                {program.heroVideo && (
+                    <>
+                        <motion.video
+                            ref={heroVideoRef}
+                            src={program.heroVideo}
+                            autoPlay
+                            loop
+                            muted
+                            playsInline
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: showHeroVideo ? 1 : 0 }}
+                            transition={{ duration: 1.2, ease: 'easeInOut' }}
+                            style={{
+                                position: 'absolute',
+                                inset: 0,
+                                width: '100%',
+                                height: '100%',
+                                objectFit: 'cover',
+                                zIndex: 0,
+                                pointerEvents: 'none'
+                            }}
+                        />
+                        <div style={{
+                            position: 'absolute',
+                            inset: 0,
+                            background: 'linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(0,0,0,0.65))',
+                            zIndex: 1,
+                            pointerEvents: 'none'
+                        }} />
+                    </>
+                )}
                 <div style={{ maxWidth: '1000px', margin: '0 auto', width: '100%', padding: '0 5%', position: 'relative', zIndex: 2 }}>
                     <span style={{ 
                         background: 'rgba(255, 255, 255, 0.2)',

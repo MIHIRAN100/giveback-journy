@@ -53,10 +53,12 @@ import elephantImg from '../assets/elephant_wildlife.png';
 import mirissaImg from '../assets/mirissa_beach.png';
 import teaPlantation from '../assets/tea_plantation.png';
 import teachingVideo from '../assets/IMG_5768 (2).MOV';
+import teachingVideo2 from '../assets/teaching volunteers/IMG_6185.MOV';
 import img4412 from '../assets/IMG_4412.jpg';
 import newImg6 from '../assets/teaching volunteers/IMG-20241203-WA0044.jpg';
 import newImg8 from '../assets/teaching volunteers/6f5f5865-bf9d-4547-a1a7-eb130c2bce35.jpg';
 import womensEmpowermentImg from '../assets/WhatsApp Image 2026-07-31 at 13.55.45.jpeg';
+import womensEmpowermentHeroImg from '../assets/Gemini_Generated_Image_aeecd9ad9c8a8d09.jpeg';
 import womanGallery2 from '../assets/woman/3a035335-4a5f-48b1-9c9e-78e5ab89b972.jpg';
 
 export const volunteerPrograms = [
@@ -194,6 +196,7 @@ export const volunteerPrograms = [
         price: "175",
         wasPrice: "240",
         image: teachingImg,
+        heroVideo: teachingVideo2,
         minAge: "18+",
         pickup: "Included",
         meals: "3 Daily",
@@ -940,6 +943,7 @@ export const volunteerPrograms = [
         price: "175",
         wasPrice: "240",
         image: womensEmpowermentImg,
+        coverImage: womensEmpowermentHeroImg,
         minAge: "18+",
         pickup: "Included",
         meals: "3 Daily",
@@ -958,7 +962,8 @@ export const volunteerPrograms = [
             "Share practical skills in sewing, jewelry, beauty, food production, and sustainable crafts",
             "Teach practical business knowledge including pricing, budgeting, and digital marketing",
             "Base your placement in Kandy or Galle while experiencing authentic Sri Lankan village life",
-            "Promote entrepreneurship, encourage creativity, and help build sustainable livelihoods"
+            "Promote entrepreneurship, encourage creativity, and help build sustainable livelihoods",
+            "Build lasting cross-cultural connections while mentoring local women's groups"
         ],
         sections: [
             {

@@ -1,19 +1,27 @@
-import React, { useRef } from 'react';
+import React, { useState } from 'react';
 import { tourPackages } from '../data/tours';
 import { useNavigate } from 'react-router-dom';
 
-const PromotedExperiences = () => {
-    const scrollContainerRef = useRef(null);
-    const navigate = useNavigate();
+const VISIBLE_COUNT = 3;
 
-    const scrollRight = () => {
-        if (scrollContainerRef.current) {
-            scrollContainerRef.current.scrollBy({ left: 180, behavior: 'smooth' });
-        }
+const PromotedExperiences = () => {
+    const navigate = useNavigate();
+    const [startIndex, setStartIndex] = useState(0);
+
+    const promotedTours = tourPackages.slice(2);
+    const maxStartIndex = Math.max(0, promotedTours.length - VISIBLE_COUNT);
+    const canScrollLeft = startIndex > 0;
+    const canScrollRight = startIndex < maxStartIndex;
+
+    const handlePrev = () => {
+        setStartIndex((prev) => Math.max(0, prev - 1));
     };
 
-    // Grab exactly 3 tours to promote
-    const promotedTours = tourPackages.slice(2, 5);
+    const handleNext = () => {
+        setStartIndex((prev) => Math.min(maxStartIndex, prev + 1));
+    };
+
+    const visibleTours = promotedTours.slice(startIndex, startIndex + VISIBLE_COUNT);
 
     return (
         <div style={{ marginTop: '20px', width: '100%', minWidth: 0, boxSizing: 'border-box' }}>
@@ -23,24 +31,21 @@ const PromotedExperiences = () => {
             
             <div style={{ position: 'relative', width: '100%', minWidth: 0 }}>
                 <div 
-                    ref={scrollContainerRef}
                     style={{
-                        display: 'flex',
+                        display: 'grid',
+                        gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
                         gap: '10px',
-                        overflowX: 'auto',
                         paddingBottom: '12px',
-                        scrollbarWidth: 'none', // Firefox
-                        msOverflowStyle: 'none', // IE/Edge
-                        width: '100%'
+                        width: '100%',
+                        overflow: 'hidden'
                     }}
-                    className="no-scrollbar"
                 >
-                    {promotedTours.map((tour) => (
+                    {visibleTours.map((tour) => (
                         <div 
                             key={tour.id} 
                             onClick={() => navigate(`/tour/${tour.id}`)}
                             style={{
-                            flex: '0 0 170px',
+                            minWidth: 0,
                             background: '#fff',
                             borderRadius: '10px',
                             border: '1px solid #e2e8f0',
@@ -115,29 +120,61 @@ const PromotedExperiences = () => {
                     ))}
                 </div>
 
+                {/* Left Arrow Button */}
+                {canScrollLeft && (
+                    <button 
+                        type="button"
+                        onClick={handlePrev}
+                        aria-label="Previous experiences"
+                        style={{
+                            position: 'absolute',
+                            left: '2px',
+                            top: '50%',
+                            transform: 'translateY(-50%)',
+                            width: '28px',
+                            height: '28px',
+                            borderRadius: '50%',
+                            background: '#fff',
+                            border: '1px solid #e2e8f0',
+                            boxShadow: '0 2px 10px rgba(0,0,0,0.15)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: 'pointer',
+                            zIndex: 2
+                        }}
+                    >
+                        <i className="bi bi-chevron-left" style={{ color: '#111', fontWeight: 'bold', fontSize: '0.8rem' }}></i>
+                    </button>
+                )}
+
                 {/* Right Arrow Button */}
-                <button 
-                    onClick={scrollRight}
-                    style={{
-                        position: 'absolute',
-                        right: '2px',
-                        top: '50%',
-                        transform: 'translateY(-50%)',
-                        width: '28px',
-                        height: '28px',
-                        borderRadius: '50%',
-                        background: '#fff',
-                        border: '1px solid #e2e8f0',
-                        boxShadow: '0 2px 10px rgba(0,0,0,0.15)',
-                        display: 'flex',
-                        alignItems: 'center',
-                        justifyContent: 'center',
-                        cursor: 'pointer',
-                        zIndex: 2
-                    }}
-                >
-                    <i className="bi bi-chevron-right" style={{ color: '#111', fontWeight: 'bold', fontSize: '0.8rem' }}></i>
-                </button>
+                {canScrollRight && (
+                    <button 
+                        type="button"
+                        onClick={handleNext}
+                        aria-label="Next experiences"
+                        style={{
+                            position: 'absolute',
+                            right: '2px',
+                            top: '50%',
+                            transform: 'translateY(-50%)',
+                            width: '28px',
+                            height: '28px',
+                            borderRadius: '50%',
+                            background: '#fff',
+                            border: '1px solid #e2e8f0',
+                            boxShadow: '0 2px 10px rgba(0,0,0,0.15)',
+                            display: 'flex',
+                            alignItems: 'center',
+                            justifyContent: 'center',
+                            cursor: 'pointer',
+                            zIndex: 2
+                        }}
+                    >
+                        <i className="bi bi-chevron-right" style={{ color: '#111', fontWeight: 'bold', fontSize: '0.8rem' }}></i>
+                    </button>
+                )}
             </div>
             
             {/* CSS to hide scrollbar */}
