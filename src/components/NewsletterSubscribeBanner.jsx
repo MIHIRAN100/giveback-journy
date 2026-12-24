@@ -18,153 +18,208 @@ const NewsletterSubscribeBanner = ({ bgImage = medicalBgImage }) => {
         try {
             const doc = new jsPDF('p', 'pt', 'a4');
             const pageWidth = doc.internal.pageSize.getWidth();
+            const pageHeight = doc.internal.pageSize.getHeight();
 
-            // Page 1 Header
-            doc.setFillColor(27, 163, 82); // Primary Green
-            doc.rect(0, 0, pageWidth, 90, 'F');
+            // Website Blue Palette
+            const brandBlue = [11, 79, 158];      // #0B4F9E
+            const accentBlue = [37, 99, 235];    // #2563EB
+            const softBlueBg = [239, 246, 255];  // #EFF6FF
+            const borderBlue = [191, 219, 254];  // #BFDBFE
+            const darkSlate = [15, 23, 42];      // #0F172A
+            const mutedSlate = [71, 85, 105];    // #475569
+            const lightSlate = [100, 116, 139];  // #64748B
+
+            // Modern Header Banner
+            doc.setFillColor(...brandBlue);
+            doc.rect(0, 0, pageWidth, 88, 'F');
+            doc.setFillColor(...accentBlue);
+            doc.rect(0, 84, pageWidth, 4, 'F');
 
             doc.setTextColor(255, 255, 255);
             doc.setFontSize(20);
             doc.setFont('helvetica', 'bold');
-            doc.text('GIVEBACK JOURNEY - SRI LANKA', 40, 42);
+            doc.text('GIVEBACK JOURNEY — SRI LANKA', 40, 40);
 
-            doc.setFontSize(11);
+            doc.setFontSize(10.5);
             doc.setFont('helvetica', 'normal');
-            doc.text('Official Volunteer Programs & Pricing Breakdown 2026', 40, 65);
+            doc.setTextColor(219, 234, 254);
+            doc.text('Official Volunteer Programs & Pricing Guide 2026', 40, 62);
 
-            // Metadata Bar
-            doc.setTextColor(100, 116, 139);
-            doc.setFontSize(9);
+            // Metadata Strip
+            doc.setFillColor(248, 250, 252);
+            doc.rect(40, 102, pageWidth - 80, 26, 'F');
+            doc.setTextColor(...lightSlate);
+            doc.setFontSize(8.5);
             const userRef = email ? email : 'Valued Volunteer';
-            doc.text(`Requested by: ${userRef}`, 40, 110);
-            doc.text(`Date: ${new Date().toLocaleDateString()}`, pageWidth - 140, 110);
+            doc.text(`Prepared for: ${userRef}`, 52, 118);
+            doc.text(`Updated: ${new Date().toLocaleDateString()}`, pageWidth - 140, 118);
 
-            doc.setDrawColor(226, 232, 240);
-            doc.setLineWidth(1);
-            doc.line(40, 120, pageWidth - 40, 120);
-
-            // Intro Text
-            doc.setTextColor(30, 41, 59);
+            // Section Title with Blue Accent Bar
+            doc.setFillColor(...accentBlue);
+            doc.rect(40, 144, 4, 16, 'F');
+            doc.setTextColor(...darkSlate);
             doc.setFontSize(13);
             doc.setFont('helvetica', 'bold');
-            doc.text('Official Volunteer Project Pricing Matrix', 40, 142);
+            doc.text('Available Volunteer Projects & Official Pricing', 52, 156);
 
-            doc.setFontSize(9.5);
+            doc.setFontSize(9);
             doc.setFont('helvetica', 'normal');
-            doc.setTextColor(71, 85, 105);
-            doc.text('All prices are in USD ($) and reflect direct website rates. Programs include 3 daily meals, lodging, airport pickup, and 24/7 dedicated support.', 40, 158, { maxWidth: pageWidth - 80 });
+            doc.setTextColor(...mutedSlate);
+            doc.text(
+                'All prices are in USD ($) and reflect current website rates. Every placement includes 3 daily meals, accommodation, airport pickup, and 24/7 local support.',
+                40,
+                174,
+                { maxWidth: pageWidth - 80 }
+            );
 
-            let y = 185;
+            let y = 202;
 
             const programs = [
                 {
                     title: "Medical Elective Project",
-                    location: "Kandy District (Teaching Hospital Placement)",
-                    desc: "Shadow senior Sri Lankan doctors in surgery, pediatrics, OB-GYN, and emergency medicine.",
+                    location: "Kandy District",
+                    duration: "1–4 Weeks",
+                    desc: "Shadow senior Sri Lankan doctors in surgery, pediatrics, OB-GYN, and emergency medicine at Kandy Teaching Hospital.",
                     pricing: "1 Wk: $240  |  2 Wks: $410  |  3 Wks: $580  |  4 Wks: $750  (+$170/extra wk)"
                 },
                 {
                     title: "Teaching Volunteer Program",
-                    location: "Kandy District (Local Primary Schools)",
-                    desc: "Teach conversational English, IT, and creative arts in rural community centers.",
+                    location: "Galle & Kandy Districts",
+                    duration: "1–24 Weeks",
+                    desc: "Teach conversational English, IT, and creative arts in local primary schools, temples, and rural community centers.",
                     pricing: "1 Wk: $175  |  2 Wks: $225  |  3 Wks: $275  |  4 Wks: $325  (+$50/extra wk)"
                 },
                 {
-                    title: "Village School Construction & Renovation",
+                    title: "Special Needs Support",
                     location: "Kandy District",
-                    desc: "Build and restore classrooms, playgrounds, and community facilities alongside locals.",
+                    duration: "1–8 Weeks",
+                    desc: "Provide compassionate care, physical therapy support, and creative activities for children with special needs.",
                     pricing: "1 Wk: $175  |  2 Wks: $225  |  3 Wks: $275  |  4 Wks: $325  (+$50/extra wk)"
                 },
                 {
-                    title: "Special Needs Support Program",
-                    location: "Kandy District",
-                    desc: "Provide care, physical therapy support, and creative activities for children with special needs.",
+                    title: "Construction & Renovation",
+                    location: "Galle & Kandy Districts",
+                    duration: "1–4 Weeks",
+                    desc: "Build and restore village school classrooms, playgrounds, and community facilities alongside local craftsmen.",
                     pricing: "1 Wk: $175  |  2 Wks: $225  |  3 Wks: $275  |  4 Wks: $325  (+$50/extra wk)"
                 },
                 {
-                    title: "Body & Mind Wellness Week",
-                    location: "Hikkaduwa, Southern Coast",
-                    desc: "Temple yoga, meditation sessions, beach wellness, and cultural immersion.",
-                    pricing: "1 Wk: $175  |  2 Wks: $225  (+$50/extra wk)"
+                    title: "Women's Skills & Livelihoods",
+                    location: "Kandy & Galle",
+                    duration: "1–12 Weeks",
+                    desc: "Empower local women through vocational training, entrepreneurship workshops, English, and digital literacy.",
+                    pricing: "1 Wk: $175  |  2 Wks: $225  |  3 Wks: $275  |  4 Wks: $325  (+$50/extra wk)"
                 },
                 {
-                    title: "Breathe Sri Lanka (The Real Experience)",
-                    location: "Kandy & Southern Coast",
-                    desc: "27-Day full immersion across wildlife, medical, teaching, and heritage projects.",
-                    pricing: "Fixed 27 Days (4 Weeks): $1,400 USD Complete Package"
+                    title: "Breathe Sri Lanka",
+                    location: "Kandy & Coast",
+                    duration: "27 Days",
+                    desc: "Complete 27-day immersion combining wildlife conservation, medical/teaching outreach, coastal living, and heritage tours.",
+                    pricing: "Fixed 27-Day Package: $1,400 USD (All-Inclusive)"
+                },
+                {
+                    title: "Professional Impact Program",
+                    location: "Customized Locations",
+                    duration: "Customized",
+                    desc: "Tailored high-impact placements for skilled professionals, corporate teams, and specialists across Sri Lanka.",
+                    pricing: "Custom Pricing — Tailored to your skills, group size & duration"
                 }
             ];
 
             programs.forEach((prog) => {
-                doc.setFillColor(248, 250, 252);
-                doc.setDrawColor(226, 232, 240);
-                doc.roundedRect(40, y, pageWidth - 80, 68, 6, 6, 'FD');
+                if (y + 78 > pageHeight - 50) {
+                    doc.addPage();
+                    y = 44;
+                }
 
-                doc.setTextColor(27, 163, 82);
+                // Card container
+                doc.setFillColor(255, 255, 255);
+                doc.setDrawColor(226, 232, 240);
+                doc.setLineWidth(1);
+                doc.roundedRect(40, y, pageWidth - 80, 72, 6, 6, 'FD');
+
+                // Left blue accent stripe
+                doc.setFillColor(...accentBlue);
+                doc.rect(40, y + 8, 3.5, 56, 'F');
+
+                // Title
+                doc.setTextColor(...brandBlue);
                 doc.setFontSize(11);
                 doc.setFont('helvetica', 'bold');
-                doc.text(prog.title, 52, y + 20);
+                doc.text(prog.title, 54, y + 19);
 
-                doc.setTextColor(100, 116, 139);
+                // Location & Duration right-aligned
+                doc.setTextColor(...lightSlate);
                 doc.setFontSize(8.5);
                 doc.setFont('helvetica', 'normal');
-                doc.text(`Location: ${prog.location}`, pageWidth - 260, y + 20);
+                doc.text(`${prog.location}  •  ${prog.duration}`, pageWidth - 52, y + 19, { align: 'right' });
 
-                doc.setTextColor(71, 85, 105);
-                doc.setFontSize(9);
-                doc.text(prog.desc, 52, y + 36, { maxWidth: pageWidth - 104 });
+                // Description
+                doc.setTextColor(...mutedSlate);
+                doc.setFontSize(8.5);
+                doc.text(prog.desc, 54, y + 34, { maxWidth: pageWidth - 108 });
 
-                doc.setTextColor(15, 23, 42);
-                doc.setFontSize(9.5);
+                // Pricing pill bar
+                doc.setFillColor(...softBlueBg);
+                doc.roundedRect(52, y + 48, pageWidth - 104, 18, 4, 4, 'F');
+                doc.setTextColor(...darkSlate);
+                doc.setFontSize(8.5);
                 doc.setFont('helvetica', 'bold');
-                doc.text(`Official Pricing: ${prog.pricing}`, 52, y + 54);
+                doc.text(`Pricing: ${prog.pricing}`, 60, y + 60);
 
-                y += 76;
+                y += 80;
             });
 
             // What's Included Section
-            y += 10;
-            doc.setTextColor(30, 41, 59);
-            doc.setFontSize(12);
-            doc.setFont('helvetica', 'bold');
-            doc.text('What Is Included in All Volunteer Programs:', 40, y);
+            if (y + 130 > pageHeight - 40) {
+                doc.addPage();
+                y = 44;
+            } else {
+                y += 8;
+            }
 
-            y += 16;
+            doc.setFillColor(...accentBlue);
+            doc.rect(40, y, 4, 14, 'F');
+            doc.setTextColor(...darkSlate);
+            doc.setFontSize(11.5);
+            doc.setFont('helvetica', 'bold');
+            doc.text('What Is Included in All Volunteer Programs', 52, y + 11);
+
+            y += 26;
             const inclusions = [
-                '✔ Airport Pick-up & Transport to Housing',
-                '✔ Clean Accommodation in Locally Owned Hostels',
-                '✔ 3 Daily Sri Lankan Meals (Breakfast, Lunch & Dinner)',
-                '✔ In-Country Orientation & Cultural Training',
-                '✔ 24/7 Dedicated Emergency & Program Support',
-                '✔ Official Certificate of Completion & Work Letter'
+                '• Airport Pick-up & Transport to Housing',
+                '• Clean Accommodation in Locally Owned Hostels',
+                '• 3 Daily Sri Lankan Meals (Breakfast, Lunch & Dinner)',
+                '• In-Country Orientation & Cultural Training',
+                '• 24/7 Dedicated Emergency & Program Support',
+                '• Official Certificate of Completion & Work Letter'
             ];
 
             doc.setFontSize(8.5);
             doc.setFont('helvetica', 'normal');
-            doc.setTextColor(51, 65, 85);
-            
-            // Render inclusions in 2 columns
+            doc.setTextColor(...mutedSlate);
+
             inclusions.forEach((item, index) => {
-                const colX = index % 2 === 0 ? 45 : 300;
+                const colX = index % 2 === 0 ? 44 : 300;
                 const rowY = y + Math.floor(index / 2) * 16;
                 doc.text(item, colX, rowY);
             });
 
             // Contact Footer Box
             y += 56;
-            doc.setFillColor(240, 253, 244);
-            doc.setDrawColor(27, 163, 82);
+            doc.setFillColor(...softBlueBg);
+            doc.setDrawColor(...borderBlue);
             doc.roundedRect(40, y, pageWidth - 80, 44, 6, 6, 'FD');
 
-            doc.setTextColor(27, 163, 82);
+            doc.setTextColor(...brandBlue);
             doc.setFontSize(10);
             doc.setFont('helvetica', 'bold');
-            doc.text('Questions or Ready to Book Your Placement?', 52, y + 18);
+            doc.text('Questions or Ready to Book Your Placement?', 54, y + 18);
 
-            doc.setTextColor(51, 65, 85);
+            doc.setTextColor(...mutedSlate);
             doc.setFontSize(8.5);
             doc.setFont('helvetica', 'normal');
-            doc.text('Email: Hello@givebackjourney.com  |  WhatsApp / Call: +94 77 494 4909', 52, y + 32);
+            doc.text('Email: Hello@givebackjourney.com  |  WhatsApp / Call: +94 77 494 4909', 54, y + 32);
 
             // Save PDF immediately
             doc.save('GiveBack_Journey_Volunteer_Pricing_Guide_2026.pdf');

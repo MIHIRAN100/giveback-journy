@@ -61,6 +61,22 @@ const AuthModal = () => {
 
     return (
         <div style={styles.overlay} onClick={() => setAuthModalOpen(false)}>
+            <style>{`
+                @keyframes authOverlayFadeIn {
+                    from { opacity: 0; }
+                    to { opacity: 1; }
+                }
+                @keyframes authModalSlideUp {
+                    from {
+                        opacity: 0;
+                        transform: translateY(100%);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                }
+            `}</style>
             <div style={styles.modal} onClick={(e) => e.stopPropagation()}>
 
 
@@ -243,7 +259,8 @@ const styles = {
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
-        fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif'
+        fontFamily: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif',
+        animation: 'authOverlayFadeIn 0.25s ease-out forwards'
     },
     modal: {
         backgroundColor: '#FFFFFF',
@@ -254,7 +271,8 @@ const styles = {
         display: 'flex',
         overflow: 'hidden',
         position: 'relative',
-        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)'
+        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)',
+        animation: 'authModalSlideUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards'
     },
     leftSide: {
         flex: 1,
