@@ -27,7 +27,7 @@ const Navbar = () => {
 
     useEffect(() => {
         const handleClickOutside = (e) => {
-            if (profileMenuRef.current && !profileMenuRef.current.contains(e.target)) {
+            if (!e.target.closest?.('.profile-menu-root')) {
                 setIsProfileOpen(false);
             }
         };
@@ -355,7 +355,7 @@ const Navbar = () => {
                         )}
                         
                         {user ? (
-                            <div ref={profileMenuRef} style={{ position: 'relative' }}>
+                            <div ref={profileMenuRef} className="profile-menu-root" style={{ position: 'relative' }}>
                                 <button
                                     type="button"
                                     onClick={() => setIsProfileOpen((prev) => !prev)}
@@ -575,116 +575,289 @@ const Navbar = () => {
                     </div>
 
                     <div className="mobile-right-actions">
-                        {isAdmin && (
-                            <Link to="/admin" className="mobile-compare-btn" style={{ position: 'relative', display: 'inline-flex', alignItems: 'center', justifyContent: 'center' }} title="Admin Dashboard">
-                                <i className="bi bi-shield-lock" style={{ fontSize: '1.2rem', color: 'var(--pitch-black)' }}></i>
-                                {unseenBookingsCount > 0 && (
-                                    <span 
-                                        style={{
-                                            position: 'absolute',
-                                            top: '-6px',
-                                            right: '-6px',
-                                            backgroundColor: '#10b981',
-                                            color: '#ffffff',
-                                            fontSize: '0.62rem',
-                                            fontWeight: '800',
-                                            minWidth: '17px',
-                                            height: '17px',
-                                            borderRadius: '999px',
-                                            display: 'flex',
-                                            alignItems: 'center',
-                                            justifyContent: 'center',
-                                            border: 'none',
-                                            padding: '0 4px',
-                                            boxShadow: '0 2px 8px rgba(16, 185, 129, 0.45)',
-                                            lineHeight: 1,
-                                            zIndex: 10
-                                        }}
-                                    >
-                                        {unseenBookingsCount > 99 ? '99+' : unseenBookingsCount}
-                                    </span>
-                                )}
-                            </Link>
-                        )}
-
                         <Link to="/compare" className="mobile-compare-btn">
                             <i className={compareList.length > 0 ? "bi bi-heart-fill" : "bi bi-heart"}></i>
                             {compareList.length > 0 && <span className="compare-badge">{compareList.length}</span>}
                         </Link>
-                        
-                        {/* Mobile Currency Selector */}
-                        <div className="mobile-currency-selector" style={{ position: 'relative' }}>
-                            <div 
-                                onClick={(e) => { e.stopPropagation(); setIsCurrencyOpen(!isCurrencyOpen); }}
-                                style={{
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    gap: '4px',
-                                    padding: '6px 10px',
-                                    background: 'rgba(0,0,0,0.05)',
-                                    borderRadius: '50px',
-                                    cursor: 'pointer',
-                                    color: 'var(--pitch-black)',
-                                    fontSize: '0.75rem',
-                                    fontWeight: 800,
-                                    border: '1px solid rgba(0,0,0,0.05)'
-                                }}
-                            >
-                                <span>{currencies[currency].icon}</span>
-                                <span>{currency}</span>
-                                <i className={`bi bi-chevron-down`} style={{ fontSize: '0.55rem', transition: 'transform 0.3s ease', transform: isCurrencyOpen ? 'rotate(180deg)' : 'rotate(0)' }}></i>
-                            </div>
 
-                            <AnimatePresence>
-                                {isCurrencyOpen && (
-                                    <motion.div 
-                                        initial={{ opacity: 0, y: 10, scale: 0.95 }}
-                                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                                        exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                                        transition={{ duration: 0.2, ease: "easeOut" }}
-                                        style={{
-                                            position: 'absolute',
-                                            top: '120%',
-                                            right: 0,
-                                            background: 'rgba(255, 255, 255, 0.95)',
-                                            backdropFilter: 'blur(15px)',
-                                            WebkitBackdropFilter: 'blur(15px)',
-                                            borderRadius: '16px',
-                                            boxShadow: '0 10px 25px rgba(0,0,0,0.15)',
-                                            padding: '6px',
-                                            minWidth: '130px',
-                                            zIndex: 1000,
-                                            border: '1px solid rgba(0,0,0,0.05)'
-                                        }}
-                                    >
-                                        {Object.values(currencies).map(c => (
-                                            <div 
-                                                key={c.label}
-                                                onClick={() => { setCurrency(c.label); setIsCurrencyOpen(false); }}
+                        {/* Mobile Log In / Profile Dropdown Button */}
+                        {user ? (
+                            <div className="profile-menu-root" style={{ position: 'relative' }}>
+                                <button
+                                    type="button"
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        setIsProfileOpen((prev) => !prev);
+                                    }}
+                                    title="Account"
+                                    aria-label="Account menu"
+                                    aria-expanded={isProfileOpen}
+                                    style={{
+                                        position: 'relative',
+                                        width: '36px',
+                                        height: '36px',
+                                        borderRadius: '50%',
+                                        backgroundColor: '#2F3F4C',
+                                        border: isProfileOpen ? '2px solid #3b7fba' : '1.5px solid #cbd5e1',
+                                        boxShadow: isProfileOpen
+                                            ? '0 0 0 3px rgba(59, 127, 186, 0.2), 0 4px 12px rgba(47, 63, 76, 0.25)'
+                                            : '0 2px 8px rgba(47, 63, 76, 0.2)',
+                                        color: '#ffffff',
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        cursor: 'pointer',
+                                        padding: 0,
+                                        flexShrink: 0,
+                                        transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)'
+                                    }}
+                                >
+                                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                        <circle cx="12" cy="7" r="4" />
+                                    </svg>
+                                    {isAdmin && unseenBookingsCount > 0 && (
+                                        <span
+                                            aria-hidden="true"
+                                            style={{
+                                                position: 'absolute',
+                                                top: '-2px',
+                                                right: '-2px',
+                                                width: '10px',
+                                                height: '10px',
+                                                borderRadius: '50%',
+                                                backgroundColor: '#3b7fba',
+                                                border: '1.5px solid #ffffff',
+                                                boxShadow: '0 0 0 2px rgba(59, 127, 186, 0.28)'
+                                            }}
+                                        />
+                                    )}
+                                </button>
+
+                                <AnimatePresence>
+                                    {isProfileOpen && (
+                                        <motion.div
+                                            initial={{ opacity: 0, y: -8, scale: 0.96 }}
+                                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                                            exit={{ opacity: 0, y: -6, scale: 0.96 }}
+                                            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                                            style={{
+                                                position: 'absolute',
+                                                top: 'calc(100% + 10px)',
+                                                right: '-38px',
+                                                width: '240px',
+                                                maxWidth: 'calc(100vw - 24px)',
+                                                backgroundColor: 'rgba(255, 255, 255, 0.98)',
+                                                backdropFilter: 'blur(16px)',
+                                                WebkitBackdropFilter: 'blur(16px)',
+                                                borderRadius: '16px',
+                                                border: '1px solid rgba(15, 23, 42, 0.08)',
+                                                boxShadow: '0 20px 44px -10px rgba(15, 23, 42, 0.24), 0 4px 12px rgba(15, 23, 42, 0.06)',
+                                                padding: '8px',
+                                                zIndex: 2500,
+                                                transformOrigin: 'top right'
+                                            }}
+                                        >
+                                            {/* User Identity Header */}
+                                            <div
                                                 style={{
                                                     display: 'flex',
                                                     alignItems: 'center',
-                                                    gap: '8px',
-                                                    padding: '8px 12px',
-                                                    borderRadius: '8px',
-                                                    cursor: 'pointer',
-                                                    transition: 'all 0.2s ease',
-                                                    background: currency === c.label ? 'rgba(27, 163, 82, 0.1)' : 'transparent',
-                                                    color: currency === c.label ? 'var(--primary-green)' : '#333',
-                                                    fontSize: '0.8rem',
-                                                    fontWeight: currency === c.label ? 800 : 600
+                                                    gap: '10px',
+                                                    padding: '8px 10px 10px',
+                                                    marginBottom: '6px',
+                                                    borderBottom: '1px solid #f1f5f9'
                                                 }}
                                             >
-                                                <span style={{ fontSize: '1rem' }}>{c.icon}</span>
-                                                <span>{c.label}</span>
+                                                <div
+                                                    style={{
+                                                        width: '34px',
+                                                        height: '34px',
+                                                        borderRadius: '50%',
+                                                        backgroundColor: '#2F3F4C',
+                                                        color: '#ffffff',
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        fontWeight: 700,
+                                                        fontSize: '0.82rem',
+                                                        flexShrink: 0
+                                                    }}
+                                                >
+                                                    {(user?.user_metadata?.full_name || user?.email || 'U').charAt(0).toUpperCase()}
+                                                </div>
+                                                <div style={{ minWidth: 0, flex: 1 }}>
+                                                    <div style={{ fontSize: '0.84rem', fontWeight: 700, color: '#0f172a', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                                        {user?.user_metadata?.full_name || 'Traveler'}
+                                                    </div>
+                                                    <div style={{ fontSize: '0.72rem', color: '#64748b', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                                                        {user?.email || 'Signed in'}
+                                                    </div>
+                                                </div>
                                             </div>
-                                        ))}
-                                    </motion.div>
-                                )}
-                            </AnimatePresence>
-                        </div>
 
-                        <div className="mobile-menu-btn" onClick={toggleMenu}>
+                                            {/* Actions */}
+                                            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                                {isAdmin && (
+                                                    <Link
+                                                        to="/admin"
+                                                        onClick={() => setIsProfileOpen(false)}
+                                                        style={{
+                                                            display: 'flex',
+                                                            alignItems: 'center',
+                                                            justifyContent: 'space-between',
+                                                            padding: '8px 10px',
+                                                            borderRadius: '11px',
+                                                            backgroundColor: 'rgba(59, 127, 186, 0.08)',
+                                                            color: '#1e4b75',
+                                                            textDecoration: 'none',
+                                                            fontSize: '0.86rem',
+                                                            fontWeight: 700
+                                                        }}
+                                                    >
+                                                        <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                                            <span
+                                                                style={{
+                                                                    width: '30px',
+                                                                    height: '30px',
+                                                                    borderRadius: '9px',
+                                                                    backgroundColor: '#3b7fba',
+                                                                    color: '#ffffff',
+                                                                    display: 'inline-flex',
+                                                                    alignItems: 'center',
+                                                                    justifyContent: 'center',
+                                                                    fontSize: '0.88rem'
+                                                                }}
+                                                            >
+                                                                <i className="bi bi-grid-1x2-fill" aria-hidden="true"></i>
+                                                            </span>
+                                                            <span>Dashboard</span>
+                                                        </span>
+                                                        {unseenBookingsCount > 0 ? (
+                                                            <span
+                                                                style={{
+                                                                    backgroundColor: '#3b7fba',
+                                                                    color: '#ffffff',
+                                                                    fontSize: '0.68rem',
+                                                                    fontWeight: 800,
+                                                                    minWidth: '20px',
+                                                                    height: '20px',
+                                                                    borderRadius: '999px',
+                                                                    display: 'inline-flex',
+                                                                    alignItems: 'center',
+                                                                    justifyContent: 'center',
+                                                                    padding: '0 6px'
+                                                                }}
+                                                            >
+                                                                {unseenBookingsCount > 99 ? '99+' : unseenBookingsCount}
+                                                            </span>
+                                                        ) : (
+                                                            <i className="bi bi-chevron-right" style={{ fontSize: '0.72rem', color: '#3b7fba' }} aria-hidden="true"></i>
+                                                        )}
+                                                    </Link>
+                                                )}
+
+                                                <Link
+                                                    to="/account"
+                                                    onClick={() => setIsProfileOpen(false)}
+                                                    style={{
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'space-between',
+                                                        padding: '8px 10px',
+                                                        borderRadius: '11px',
+                                                        color: '#0f172a',
+                                                        textDecoration: 'none',
+                                                        fontSize: '0.86rem',
+                                                        fontWeight: 600
+                                                    }}
+                                                >
+                                                    <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                                        <span
+                                                            style={{
+                                                                width: '30px',
+                                                                height: '30px',
+                                                                borderRadius: '9px',
+                                                                backgroundColor: '#f1f5f9',
+                                                                color: '#2F3F4C',
+                                                                display: 'inline-flex',
+                                                                alignItems: 'center',
+                                                                justifyContent: 'center',
+                                                                fontSize: '0.92rem'
+                                                            }}
+                                                        >
+                                                            <i className="bi bi-person" aria-hidden="true"></i>
+                                                        </span>
+                                                        <span>View Profile</span>
+                                                    </span>
+                                                    <i className="bi bi-chevron-right" style={{ fontSize: '0.72rem', color: '#94a3b8' }} aria-hidden="true"></i>
+                                                </Link>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={handleLogout}
+                                                    style={{
+                                                        width: '100%',
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'space-between',
+                                                        padding: '8px 10px',
+                                                        borderRadius: '11px',
+                                                        border: 'none',
+                                                        backgroundColor: 'transparent',
+                                                        color: '#dc2626',
+                                                        fontSize: '0.86rem',
+                                                        fontWeight: 600,
+                                                        cursor: 'pointer',
+                                                        textAlign: 'left'
+                                                    }}
+                                                >
+                                                    <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                                        <span
+                                                            style={{
+                                                                width: '30px',
+                                                                height: '30px',
+                                                                borderRadius: '9px',
+                                                                backgroundColor: '#fef2f2',
+                                                                color: '#dc2626',
+                                                                display: 'inline-flex',
+                                                                alignItems: 'center',
+                                                                justifyContent: 'center',
+                                                                fontSize: '0.92rem'
+                                                            }}
+                                                        >
+                                                            <i className="bi bi-box-arrow-right" aria-hidden="true"></i>
+                                                        </span>
+                                                        <span>Log Out</span>
+                                                    </span>
+                                                </button>
+                                            </div>
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
+                            </div>
+                        ) : (
+                            <button
+                                type="button"
+                                onClick={() => { setAuthModalView('login'); setAuthModalOpen(true); }}
+                                style={{
+                                    padding: '7px 14px',
+                                    borderRadius: '999px',
+                                    backgroundColor: '#121212',
+                                    color: '#ffffff',
+                                    border: 'none',
+                                    fontSize: '0.76rem',
+                                    fontWeight: 700,
+                                    cursor: 'pointer',
+                                    whiteSpace: 'nowrap',
+                                    boxShadow: '0 2px 8px rgba(0, 0, 0, 0.14)'
+                                }}
+                            >
+                                Log In
+                            </button>
+                        )}
+
+                        <div className="mobile-menu-btn" onClick={toggleMenu} style={{ position: 'relative' }}>
                             <i className={isMenuOpen ? "fa-solid fa-xmark" : "fa-solid fa-bars"}></i>
                         </div>
                     </div>
@@ -741,6 +914,51 @@ const Navbar = () => {
                     </div>
                 ))}
                 
+                {isAdmin && (
+                    <div className="mobile-nav-group">
+                        <Link
+                            to="/admin"
+                            className="nav-item mobile"
+                            onClick={toggleMenu}
+                            style={{
+                                display: 'flex',
+                                alignItems: 'center',
+                                justifyContent: 'space-between',
+                                gap: '10px',
+                                padding: '12px 14px',
+                                borderRadius: '14px',
+                                backgroundColor: 'rgba(59, 127, 186, 0.1)',
+                                border: '1px solid rgba(59, 127, 186, 0.22)',
+                                color: '#245a8d'
+                            }}
+                        >
+                            <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                <i className="bi bi-grid-1x2-fill" style={{ color: '#3b7fba', fontSize: '1.1rem' }}></i>
+                                <span style={{ fontWeight: 700 }}>Admin Dashboard</span>
+                            </span>
+                            {unseenBookingsCount > 0 && (
+                                <span
+                                    style={{
+                                        backgroundColor: '#3b7fba',
+                                        color: '#ffffff',
+                                        fontSize: '0.72rem',
+                                        fontWeight: 800,
+                                        minWidth: '22px',
+                                        height: '22px',
+                                        borderRadius: '999px',
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        padding: '0 6px'
+                                    }}
+                                >
+                                    {unseenBookingsCount > 99 ? '99+' : unseenBookingsCount}
+                                </span>
+                            )}
+                        </Link>
+                    </div>
+                )}
+
                 <div className="mobile-nav-group">
                     {user ? (
                         <Link to="/account" className="nav-item mobile" onClick={toggleMenu} style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>

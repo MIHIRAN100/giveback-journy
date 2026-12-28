@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,700;0,9..40,800;0,9..40,900;1,9..40,400&display=swap');
+/* DM Sans loaded via <link> in index.html for non-blocking font delivery */
 
 html {
     scroll-behavior: smooth;
@@ -368,6 +368,10 @@ h1, h2, h3, .logo-text {
     color: #fff;
 }
 
+.banner-cta-mobile-check {
+    display: none;
+}
+
 .banner-right-group {
     display: flex;
     align-items: center;
@@ -457,6 +461,13 @@ h1, h2, h3, .logo-text {
     .banner-cta {
         font-size: 0.65rem;
     }
+    .banner-cta-mobile-check {
+        display: inline-block;
+        color: #1DB954;
+        font-size: 0.78rem;
+        margin-right: 6px;
+        flex-shrink: 0;
+    }
 }
 /* Modern Ticker Banner (Full-Width Bottom) */
 .bottom-ad-banner {
@@ -540,20 +551,55 @@ h1, h2, h3, .logo-text {
     to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes mobileBottomAdGlide {
+    0%, 12% {
+        transform: translateX(0);
+    }
+    72%, 84% {
+        transform: translateX(min(0px, calc(100vw - 100% - 28px)));
+    }
+    100% {
+        transform: translateX(0);
+    }
+}
+
 @media (max-width: 768px) {
     .bottom-ad-banner {
         display: block !important;
     }
     .bottom-ad-inner {
-        padding: 12px 15px;
-        padding-bottom: 12px;
+        padding: 10px 14px !important;
+        overflow: hidden !important;
+        justify-content: flex-start !important;
+    }
+    .bottom-ad-content {
+        display: inline-flex !important;
+        align-items: center !important;
+        flex-wrap: nowrap !important;
+        white-space: nowrap !important;
+        gap: 10px !important;
+        min-width: max-content !important;
+        animation: mobileBottomAdGlide 12s ease-in-out infinite !important;
+        will-change: transform;
+    }
+    .bottom-ad-content:hover,
+    .bottom-ad-content:active {
+        animation-play-state: paused !important;
     }
     .bottom-ad-text {
-        font-size: 0.75rem;
+        margin: 0 !important;
+        font-size: 0.75rem !important;
+        line-height: 1.2 !important;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
     }
     .bottom-ad-tag {
-        font-size: 0.6rem;
-        margin-right: 5px;
+        font-size: 0.6rem !important;
+        line-height: 1 !important;
+        padding: 4px 8px !important;
+        margin: 0 !important;
+        white-space: nowrap !important;
+        flex-shrink: 0 !important;
     }
 }
 
@@ -6449,19 +6495,41 @@ video.hero-video {
         display: block !important;
     }
 
+    .hero-content .reveal {
+        width: 100% !important;
+        max-width: 100% !important;
+        box-sizing: border-box !important;
+    }
+
     .hero-support-ticker {
+        display: flex !important;
         margin: 10px auto 0 !important;
-        height: 28px !important;
-        padding: 0 14px !important;
+        width: calc(100% - 32px) !important;
+        max-width: 348px !important;
+        height: 30px !important;
+        padding: 0 12px !important;
         font-size: 0.72rem !important;
-        max-width: 90% !important;
         border-radius: 30px !important;
+        box-sizing: border-box !important;
+        overflow: hidden !important;
     }
     .support-ticker-item {
         gap: 6px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
     }
     .support-ticker-item i {
         font-size: 0.75rem !important;
+        flex-shrink: 0 !important;
+    }
+    .support-ticker-item span {
+        display: block !important;
+        min-width: 0 !important;
+        overflow: hidden !important;
+        text-overflow: ellipsis !important;
+        white-space: nowrap !important;
     }
     .support-ticker-item.exiting {
         transform: translateY(-18px) !important;
@@ -6502,10 +6570,11 @@ video.hero-video {
         }
         .hero-support-ticker {
             margin: 8px auto 0 !important;
-            height: 25px !important;
+            width: calc(100% - 20px) !important;
+            max-width: 300px !important;
+            height: 28px !important;
             padding: 0 10px !important;
             font-size: 0.65rem !important;
-            max-width: 92% !important;
         }
         .support-ticker-item {
             gap: 5px !important;

@@ -1,8 +1,27 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { supabase } from '../lib/supabase';
 
-const AuthContext = createContext();
+const ADMIN_EMAILS = ['dhammikedissanayake@gmail.com'];
 
+const AuthContext = createContext({
+    session: null,
+    user: null,
+    profile: null,
+    isAdmin: false,
+    loading: true,
+    signUp: async () => ({}),
+    logIn: async () => ({}),
+    logInWithProvider: async () => ({}),
+    logOut: async () => ({}),
+    resetPassword: async () => ({}),
+    updatePassword: async () => ({}),
+    isAuthModalOpen: false,
+    setAuthModalOpen: () => {},
+    authModalView: 'login',
+    setAuthModalView: () => {},
+});
+
+// eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
     return useContext(AuthContext);
 };
@@ -16,11 +35,7 @@ export const AuthProvider = ({ children }) => {
     const [isAuthModalOpen, setAuthModalOpen] = useState(true);
     const [authModalView, setAuthModalView] = useState('login'); // 'login' or 'signup'
 
-    const ADMIN_EMAILS = [
-        'dhammikedissanayake@gmail.com'
-    ];
-
-    const fetchProfile = async (userId, userEmail) => {
+    const fetchProfile = useCallback(async (userId, userEmail) => {
         if (!userId) {
             setProfile(null);
             setIsAdmin(false);
@@ -39,25 +54,51 @@ export const AuthProvider = ({ children }) => {
                 setIsAdmin(true);
             }
         }
-    };
+    }, []);
 
     useEffect(() => {
+        let mounted = true;
+
+        // Safety fallback so auth state never hangs indefinitely if network is slow
+        const fallbackTimer = setTimeout(() => {
+            if (mounted) setLoading(false);
+        }, 4000);
+
         // Get initial session
-        supabase.auth.getSession().then(({ data: { session } }) => {
-            setSession(session);
-            setUser(session?.user ?? null);
-            fetchProfile(session?.user?.id, session?.user?.email).then(() => setLoading(false));
-        });
+        supabase.auth
+            .getSession()
+            .then(({ data: { session } }) => {
+                if (!mounted) return;
+                setSession(session);
+                setUser(session?.user ?? null);
+                return fetchProfile(session?.user?.id, session?.user?.email);
+            })
+            .catch((err) => {
+                console.error('Error getting session:', err);
+            })
+            .finally(() => {
+                clearTimeout(fallbackTimer);
+                if (mounted) setLoading(false);
+            });
 
         // Listen for auth changes
         const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+            if (!mounted) return;
             setSession(session);
             setUser(session?.user ?? null);
-            fetchProfile(session?.user?.id, session?.user?.email).then(() => setLoading(false));
+            fetchProfile(session?.user?.id, session?.user?.email)
+                .catch(() => {})
+                .finally(() => {
+                    if (mounted) setLoading(false);
+                });
         });
 
-        return () => subscription.unsubscribe();
-    }, []);
+        return () => {
+            mounted = false;
+            clearTimeout(fallbackTimer);
+            subscription.unsubscribe();
+        };
+    }, [fetchProfile]);
 
     // Signup function
     const signUp = async (email, password, fullName, nationality, phone) => {
@@ -115,6 +156,7 @@ export const AuthProvider = ({ children }) => {
         user,
         profile,
         isAdmin,
+        loading,
         signUp,
         logIn,
         logInWithProvider,
@@ -129,7 +171,7 @@ export const AuthProvider = ({ children }) => {
 
     return (
         <AuthContext.Provider value={value}>
-            {!loading && children}
+            {children}
         </AuthContext.Provider>
     );
 };

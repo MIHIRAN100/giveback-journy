@@ -63,10 +63,10 @@ const PageTransitionLoader = () => {
                     isLoaded
                     label={pageMeta.label}
                     completeLabel={pageMeta.completeLabel}
-                    spinDuration={routeState.isFirst ? 0.68 : 0.52}
-                    morphDuration={routeState.isFirst ? 0.58 : 0.46}
-                    crossbarDuration={routeState.isFirst ? 0.3 : 0.25}
-                    holdDuration={routeState.isFirst ? 340 : 260}
+                    spinDuration={routeState.isFirst ? 0.54 : 0.42}
+                    morphDuration={routeState.isFirst ? 0.44 : 0.36}
+                    crossbarDuration={routeState.isFirst ? 0.24 : 0.2}
+                    holdDuration={routeState.isFirst ? 240 : 180}
                     onComplete={() =>
                         setRouteState((prev) => ({ ...prev, dismissed: true }))
                     }

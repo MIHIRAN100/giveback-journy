@@ -12,6 +12,7 @@ const AdBanner = () => {
                         <span>1000+ travelers since 2019</span>
                     </div>
                     <Link to="/volunteer" className="banner-cta">
+                        <i className="fa-solid fa-circle-check banner-cta-mobile-check" aria-hidden="true"></i>
                         Trusted volunteer programs + flexible booking! Apply today <i className="fa-solid fa-chevron-right" style={{ fontSize: '0.55rem', marginLeft: '5px' }}></i>
                     </Link>
                 </div>
