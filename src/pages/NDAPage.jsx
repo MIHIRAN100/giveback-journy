@@ -139,7 +139,8 @@ Signed by: Mihiran G. (Managing Director)
             <div 
                 className="policy-hero"
                 style={{
-                    background: 'radial-gradient(circle at 15% 15%, rgba(59, 127, 186, 0.35) 0%, transparent 50%), radial-gradient(circle at 85% 85%, rgba(45, 108, 164, 0.28) 0%, transparent 50%), linear-gradient(135deg, #0f2b46 0%, #1e4a72 45%, #2D6CA4 75%, #183858 100%)',
+                    background: 'radial-gradient(circle at 15% 15%, rgba(20, 184, 166, 0.28) 0%, transparent 50%), radial-gradient(circle at 85% 85%, rgba(14, 116, 144, 0.25) 0%, transparent 50%), linear-gradient(135deg, #071e26 0%, #0f3642 50%, #0a252e 100%)',
+                    borderBottom: '1px solid rgba(20, 184, 166, 0.25)',
                     boxShadow: 'inset 0 -20px 40px rgba(0, 0, 0, 0.25)'
                 }}
             >

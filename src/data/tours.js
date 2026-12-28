@@ -11,7 +11,7 @@ import adamsPeakImg from '../assets/download (5).jpg';
 import raftingImg from '../assets/Rafting.jpg';
 import grandLoopImg from '../assets/Sri lanka 🇱🇰 @lilychvt.jpg';
 import islandCrossoverCover from '../assets/island_crossover_cover.png';
-import breatheSriLankaImg from '../assets/WhatsApp Image 2026-05-26 at 15.13.22.jpeg';
+import breatheSriLankaImg from '../assets/f60e45b2-b97c-4817-8ce3-903aad9819e5.jpg';
 import sigiriyaSafariCover from '../assets/b7f8179e-7e30-41bb-bb99-477f25c24d60.jpg';
 import sigiriyaEscapeCover from '../assets/WhatsApp Image 2026-06-01 at 15.37.23.jpeg';
 import routeMapSigiriyaEscape from '../assets/route_map_sigiriya_escape.png';
@@ -46,8 +46,9 @@ import routeMapSouthern7Day from '../assets/route_map_southern_7day_new.png';
 import routeMapHighlandsPremium from '../assets/route_map_highlands_premium.png';
 import routeMapKandyPinnawalaPremium from '../assets/route_map_kandy_pinnawala_premium.png';
 import routeMapAdamsPeakPremium from '../assets/route_map_adams_peak_premium.png';
-import routeMapKandyPremium from '../assets/route_map_kandy_premium.png';
+import routeMapKandyHighlights from '../assets/route_map_kandy_highlights.jpg';
 import routeMapKitulgalaPremium from '../assets/route_map_kitulgala_premium.png';
+import routeMapBreatheSriLanka from '../assets/route_map_breathe_sri_lanka.jpg';
 import budgetPromoImg from '../assets/rajiv-perera-b1jeQiJwYQI-unsplash.jpg';
 
 // --- UNIQUE REVIEW GENERATOR SYSTEM ---
@@ -1002,7 +1003,7 @@ export const tourPackages = [
             "Guide services",
             "Personal expenses"
         ],
-        routeMap: routeMapKandyPremium,
+        routeMap: routeMapKandyHighlights,
         reviews: kandyHighlightsReviews,
         rating: 4.6,
         ratingLabel: "Excellent",
@@ -1187,6 +1188,7 @@ export const tourPackages = [
             "Return airport transfer"
         ],
         reviews: breatheSriLankaReviews,
+        routeMap: routeMapBreatheSriLanka,
         importantNotes: COMMON_NOTES
     },
     {

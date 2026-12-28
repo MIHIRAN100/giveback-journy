@@ -1,6 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
 
-const AVATAR_COLORS = ['#4c1d95', '#6366f1', '#0f766e', '#1d4ed8', '#047857', '#7c3aed'];
+const AVATAR_STYLES = [
+    { bg: '#ede9fe', color: '#5b21b6' },
+    { bg: '#e0e7ff', color: '#3730a3' },
+    { bg: '#ccfbf1', color: '#0f766e' },
+    { bg: '#dbeafe', color: '#1d4ed8' },
+    { bg: '#d1fae5', color: '#047857' },
+    { bg: '#f3e8ff', color: '#6d28d9' },
+];
 const VISIBLE_COUNT = 2;
 
 const WhatTravelersLoved = ({ reviews = [] }) => {
@@ -121,7 +128,7 @@ const WhatTravelersLoved = ({ reviews = [] }) => {
                     {visibleReviews.map((review, idx) => {
                         const actualIdx = startIndex + idx;
                         const initial = (review.name || 'T').trim().charAt(0).toUpperCase();
-                        const avatarColor = AVATAR_COLORS[actualIdx % AVATAR_COLORS.length];
+                        const avatarStyle = AVATAR_STYLES[actualIdx % AVATAR_STYLES.length];
                         const rating = review.rating || 5;
                         const comment = review.comment || '';
                         const isLong = comment.length > 130;
@@ -163,8 +170,8 @@ const WhatTravelersLoved = ({ reviews = [] }) => {
                                             width: '36px',
                                             height: '36px',
                                             borderRadius: '50%',
-                                            background: avatarColor,
-                                            color: '#ffffff',
+                                            background: avatarStyle.bg,
+                                            color: avatarStyle.color,
                                             display: 'flex',
                                             alignItems: 'center',
                                             justifyContent: 'center',

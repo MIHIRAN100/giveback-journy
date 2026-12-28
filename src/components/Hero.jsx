@@ -10,8 +10,12 @@ import heroVideo1 from '../assets/hero/IMG_8432.MOV';
 import heroVideo2 from '../assets/hero/IMG_8436.MOV';
 import heroVideo3 from '../assets/hero/IMG_8433.MOV';
 import heroVideo4 from '../assets/hero/IMG_8437.MOV';
+import heroVideo5 from '../assets/construction volunteer/IMG_6077.MOV';
+import heroVideo6 from '../assets/IMG_5769.MOV';
+import heroVideo7 from '../assets/14932551-hd_1920_1080_60fps.mp4';
+import heroVideo8 from '../assets/dji_mimo_20261211_111200_20261211111200_1798164568074_video.mp4';
 
-const heroVideos = [heroVideo1, heroVideo2, heroVideo3, heroVideo4];
+const heroVideos = [heroVideo1, heroVideo2, heroVideo3, heroVideo4, heroVideo5, heroVideo6, heroVideo7, heroVideo8];
 
 const mobileImages = tourPackages.map(pkg => ({
     image: pkg.image,

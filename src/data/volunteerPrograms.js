@@ -1,4 +1,11 @@
-import breatheSriLankaImg from '../assets/WhatsApp Image 2026-05-26 at 15.13.22.jpeg';
+import breatheSriLankaImg from '../assets/f60e45b2-b97c-4817-8ce3-903aad9819e5.jpg';
+import gyImg from '../assets/gy.jpg';
+import caveTempleImg from '../assets/IMG_3131.jpg';
+import mirissaBeachDogsImg from '../assets/mirissa_beach_dogs.jpg';
+import communityWorkImg from '../assets/IMG-20241111-WA0002.jpg';
+import wildlifeExpImg from '../assets/dominican puppy.jpg';
+import volunteerTeamNewImg from '../assets/df96c62c290b0f7cb51288e1a6cdbb25.jpg';
+import routeMapBreatheSriLanka from '../assets/route_map_breathe_sri_lanka.jpg';
 import ceylonSkillOdysseyImg from '../assets/IMG_3131.jpg';
 import childcareImg from '../assets/WhatsApp Image 2026-05-20 at 11.50.01.jpeg';
 import dogImg from '../assets/sri_lanka_dog_volunteer_1778937417628.png';
@@ -71,6 +78,7 @@ export const volunteerPrograms = [
         price: "1400",
         wasPrice: "1600",
         image: breatheSriLankaImg,
+        routeMap: routeMapBreatheSriLanka,
         minAge: "18+",
         pickup: "Included",
         meals: "3 Daily",
@@ -78,13 +86,14 @@ export const volunteerPrograms = [
         description: "This 27-day journey is designed for travelers who want to experience the real Sri Lanka while also contributing to meaningful grassroots volunteer projects. The first half of the trip focuses on culture, nature, history, mountains, beaches, and local experiences across Sri Lanka. The final 14 days are based in Hikkaduwa, where participants will join community and volunteer projects. The itinerary is designed to be affordable, realistic, and culturally immersive while balancing travel, relaxation, and volunteering.",
         color: "#1ba352",
         galleryImages: [
+            { src: gyImg, caption: "Breathe Sri Lanka" },
             { src: kandyTrain, caption: "Scenic Train Journey" },
-            { src: ellaImg, caption: "Little Adam's Peak" },
-            { src: mirissaImg, caption: "Mirissa Beach" },
+            { src: caveTempleImg, caption: "Ancient Cave Exploration" },
+            { src: mirissaBeachDogsImg, caption: "Mirissa Beach" },
             { src: galleImg, caption: "Galle Fort" },
-            { src: volunteerCommunity, caption: "Community Impact" },
-            { src: volunteerWildlife, caption: "Wildlife Experience" },
-            { src: volunteer1, caption: "Volunteer Team" },
+            { src: communityWorkImg, caption: "Community Impact" },
+            { src: wildlifeExpImg, caption: "Wildlife Experience" },
+            { src: volunteerTeamNewImg, caption: "Volunteer Team" },
             { src: cultureExp, caption: "Cultural Exchange" },
             { src: elephantImg, caption: "Elephant Safari" }
         ],

@@ -8,7 +8,14 @@ const PrivacyPolicy = () => {
 
     return (
         <div className="policy-page-wrapper">
-            <div className="policy-hero">
+            <div 
+                className="policy-hero"
+                style={{
+                    background: 'radial-gradient(circle at 15% 15%, rgba(20, 184, 166, 0.28) 0%, transparent 50%), radial-gradient(circle at 85% 85%, rgba(14, 116, 144, 0.25) 0%, transparent 50%), linear-gradient(135deg, #071e26 0%, #0f3642 50%, #0a252e 100%)',
+                    borderBottom: '1px solid rgba(20, 184, 166, 0.25)',
+                    boxShadow: 'inset 0 -20px 40px rgba(0, 0, 0, 0.25)'
+                }}
+            >
                 <ScrollReveal>
                     <div className="policy-hero-content">
                         <h1>Privacy Policy</h1>

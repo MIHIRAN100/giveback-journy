@@ -67,7 +67,7 @@ import sigiriyaEscapeSlide5 from '../assets/f98be6281003c7c7e80fcf331faa3e1a.jpg
 import sigiriyaEscapeSlide6 from '../assets/e5a6a83faee0d03f0e2aae72baabba0c.jpg';
 import medicalVolunteersCardBg from '../assets/medical_gallery_new_1.jpg';
 
-const ItineraryDay = ({ step, index, forceOpen, isLastDay, isSingleDayTour }) => {
+const ItineraryDay = ({ step, index, forceOpen, isLastDay, isSingleDayTour, usePinTimeline }) => {
     const [isOpen, setIsOpen] = useState(index === 0);
     const [showOptional, setShowOptional] = useState(false);
 
@@ -75,30 +75,79 @@ const ItineraryDay = ({ step, index, forceOpen, isLastDay, isSingleDayTour }) =>
         setIsOpen(forceOpen);
     }, [forceOpen]);
 
+    const renderPinSvg = (strokeColor) => (
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={strokeColor} strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z" />
+        </svg>
+    );
+
     return (
         <div style={{ 
             position: 'relative', 
-            paddingLeft: '35px', 
+            paddingLeft: usePinTimeline ? '42px' : '35px', 
             paddingRight: '10px',
-            borderLeft: '3px solid var(--primary-green)',
+            borderLeft: usePinTimeline ? 'none' : '3px solid var(--primary-green)',
             marginLeft: '15px',
             borderBottom: '1px solid #f4f4f4',
             background: isOpen ? 'rgba(27, 163, 82, 0.02)' : 'transparent',
             transition: 'background 0.3s ease'
         }}>
-            {/* Timeline Node Dot */}
-            <div style={{
-                position: 'absolute',
-                left: '-9px',
-                top: '30px',
-                width: '15px',
-                height: '15px',
-                borderRadius: '50%',
-                background: isOpen ? 'var(--primary-green)' : '#fff',
-                border: '3px solid var(--primary-green)',
-                boxShadow: isOpen ? '0 0 0 4px rgba(27, 163, 82, 0.2)' : 'none',
-                transition: 'all 0.3s ease'
-            }} />
+            {/* Dotted Coral Connector for Pin Timeline */}
+            {usePinTimeline && !isLastDay && (
+                <div
+                    aria-hidden="true"
+                    style={{
+                        position: 'absolute',
+                        left: '-3px',
+                        top: '46px',
+                        bottom: '-14px',
+                        width: '6px',
+                        backgroundImage: 'radial-gradient(circle, #1ba352 2.5px, transparent 3px)',
+                        backgroundSize: '6px 12px',
+                        backgroundRepeat: 'repeat-y',
+                        zIndex: 1
+                    }}
+                />
+            )}
+
+            {/* Timeline Node Dot / Pin */}
+            {usePinTimeline ? (
+                <div style={{
+                    position: 'absolute',
+                    left: '-14px',
+                    top: '16px',
+                    width: '28px',
+                    height: '28px',
+                    borderRadius: '50%',
+                    background: index === 0 ? '#1ba352' : isLastDay ? '#0b1228' : '#ffffff',
+                    border: index === 0 || isLastDay ? '2px solid #ffffff' : '1px solid #e2e8f0',
+                    boxShadow: index === 0
+                        ? '0 2px 8px rgba(27, 163, 82, 0.35)'
+                        : isLastDay
+                            ? '0 2px 8px rgba(11, 18, 40, 0.25)'
+                            : '0 2px 8px rgba(15, 23, 42, 0.14)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    zIndex: 2,
+                    transition: 'all 0.3s ease'
+                }}>
+                    {renderPinSvg(index === 0 || isLastDay ? '#ffffff' : '#0b1228')}
+                </div>
+            ) : (
+                <div style={{
+                    position: 'absolute',
+                    left: '-9px',
+                    top: '30px',
+                    width: '15px',
+                    height: '15px',
+                    borderRadius: '50%',
+                    background: isOpen ? 'var(--primary-green)' : '#fff',
+                    border: '3px solid var(--primary-green)',
+                    boxShadow: isOpen ? '0 0 0 4px rgba(27, 163, 82, 0.2)' : 'none',
+                    transition: 'all 0.3s ease'
+                }} />
+            )}
 
             <div 
                 onClick={() => setIsOpen(!isOpen)}
@@ -734,7 +783,7 @@ const TourDetails = () => {
                     background: #ffffff;
                     backdrop-filter: none;
                     -webkit-backdrop-filter: none;
-                    padding: 15px 5%;
+                    padding: 9px 5%;
                     box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08);
                     z-index: 10000;
                     border-top: 1px solid rgba(0, 0, 0, 0.08);
@@ -767,10 +816,10 @@ const TourDetails = () => {
                 .sticky-book-btn {
                     background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%) !important;
                     color: #ffffff !important;
-                    padding: 12px 28px !important;
+                    padding: 9px 22px !important;
                     border-radius: 50px !important;
                     font-weight: 700 !important;
-                    font-size: 0.92rem !important;
+                    font-size: 0.85rem !important;
                     border: 1px solid rgba(255, 255, 255, 0.1) !important;
                     box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.25) !important;
                     transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1) !important;
@@ -901,7 +950,7 @@ const TourDetails = () => {
                     }
                     .tour-details-page {
                         padding-top: 0 !important;
-                        overflow-x: hidden !important;
+                        overflow-x: clip !important;
                     }
                     .details-main-content {
                         padding: 0 10px !important;
@@ -1105,7 +1154,7 @@ const TourDetails = () => {
                         background: #ffffff !important;
                         backdrop-filter: none !important;
                         -webkit-backdrop-filter: none !important;
-                        padding: 15px 5% !important;
+                        padding: 9px 5% !important;
                         box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.08) !important;
                         z-index: 10000 !important;
                         border-top: 1px solid rgba(0, 0, 0, 0.08) !important;
@@ -1132,13 +1181,13 @@ const TourDetails = () => {
                         font-weight: 800 !important;
                     }
                     .price-amount {
-                        font-size: 1.2rem !important;
+                        font-size: 1.1rem !important;
                         font-weight: 900 !important;
                         color: #111 !important;
                     }
                     .sticky-book-btn {
-                        padding: 10px 20px !important;
-                        font-size: 0.82rem !important;
+                        padding: 8px 16px !important;
+                        font-size: 0.8rem !important;
                         border-radius: 50px !important;
                         gap: 8px !important;
                     }
@@ -2591,13 +2640,10 @@ const TourDetails = () => {
                             </div>
                         </div>
 
-                        {/* Right Column: Accordion with Internal Scroll */}
+                        {/* Right Column: Accordion flowing naturally so left card stays sticky */}
                         <div 
                             className="itinerary-scroll-container"
                             style={{ 
-                                maxHeight: '680px', 
-                                overflowY: 'auto', 
-                                paddingRight: '12px',
                                 border: '1px solid #eef3f0',
                                 borderRadius: '24px',
                                 padding: '20px',
@@ -2614,6 +2660,7 @@ const TourDetails = () => {
                                         forceOpen={allOpen} 
                                         isLastDay={index === pkg.itinerary.length - 1}
                                         isSingleDayTour={pkg.days.includes('1 Day')}
+                                        usePinTimeline={true}
                                     />
                                 ))
                             ) : (
@@ -2876,12 +2923,29 @@ const TourDetails = () => {
                             {transport === 'tuktuk' && (
                                 <span style={{ textDecoration: 'line-through', color: '#999', fontSize: '0.85rem', fontWeight: 600 }}>{formatPrice(getOriginalPrice())}</span>
                             )}
-                            <span className="price-amount" style={{ fontSize: '1.4rem' }}>{formatPrice(getPrice())}</span>
+                            <span className="price-amount" style={{ fontSize: '1.25rem' }}>{formatPrice(getPrice())}</span>
                         </div>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginTop: '2px', fontSize: '0.7rem', color: '#888', fontWeight: 700, textDecoration: 'underline' }}>
-                            <i className="bi bi-bag-check" style={{ fontSize: '0.7rem' }}></i>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '5px', marginTop: '1px', fontSize: '0.66rem', color: '#888', fontWeight: 700, textDecoration: 'underline' }}>
+                            <i className="bi bi-bag-check" style={{ fontSize: '0.66rem' }}></i>
                             <span>{getBaggageInfo()}</span>
                         </div>
+                        <span style={{
+                            fontSize: '0.56rem',
+                            color: '#0284c7',
+                            background: '#f0f9ff',
+                            border: '1px solid #bae6fd',
+                            padding: '1px 7px',
+                            borderRadius: '6px',
+                            fontWeight: 700,
+                            letterSpacing: '0.3px',
+                            textTransform: 'uppercase',
+                            whiteSpace: 'nowrap',
+                            marginTop: '3px',
+                            display: 'inline-block',
+                            width: 'fit-content'
+                        }}>
+                            No Hidden Fees • 100% Transparent Pricing
+                        </span>
                     </div>
                     <button className="sticky-book-btn" onClick={() => navigate(`/inquiry/${pkg.id}?transport=${transport}`)}>
                         <span>Book Now</span>

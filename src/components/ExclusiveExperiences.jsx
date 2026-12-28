@@ -34,7 +34,10 @@ const ExclusiveExperiences = () => {
             originalPrice: originalPrice,
             currentPrice: numericPrice,
             image: tour.image,
-            category: category
+            category: category,
+            rating: tour.rating || 4.8,
+            reviewCount: tour.reviews?.length || 24,
+            description: tour.description || ''
         };
     });
 
@@ -74,6 +77,25 @@ const ExclusiveExperiences = () => {
                             <div className="exp-card-info">
                                 <span className="exp-days">{exp.days} days</span>
                                 <h4 className="exp-title">{exp.title}</h4>
+                                {exp.description && (
+                                    <p style={{
+                                        margin: '4px 0 8px',
+                                        fontSize: '0.8rem',
+                                        lineHeight: 1.45,
+                                        color: '#475569',
+                                        display: '-webkit-box',
+                                        WebkitLineClamp: 2,
+                                        WebkitBoxOrient: 'vertical',
+                                        overflow: 'hidden'
+                                    }}>
+                                        {exp.description}
+                                    </p>
+                                )}
+                                <div style={{ display: 'flex', alignItems: 'center', gap: '5px', margin: '4px 0 10px', fontSize: '0.82rem', color: '#0f172a' }}>
+                                    <i className="fa-solid fa-star" style={{ color: '#1ba352', fontSize: '0.8rem' }} aria-hidden="true"></i>
+                                    <span style={{ fontWeight: 700 }}>{Number(exp.rating).toFixed(1)}</span>
+                                    <span style={{ color: '#64748b', fontWeight: 400 }}>({exp.reviewCount})</span>
+                                </div>
                                 <div className="exp-price-box">
                                     <span className="exp-price-from">From <del>{formatPrice(exp.originalPrice)}</del></span>
                                     <span className="exp-price-current">{formatPrice(exp.currentPrice)}</span>

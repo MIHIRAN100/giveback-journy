@@ -29,6 +29,7 @@ import ChatBot from './components/ChatBot';
 import Breadcrumbs from './components/Breadcrumbs';
 import ScrollToTop from './components/ScrollToTop';
 import TourDetailsPromoBanner from './components/TourDetailsPromoBanner';
+import PageTransitionLoader from './components/PageTransitionLoader';
 
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -68,6 +69,7 @@ const AppContent = () => {
   return (
     <div className="App" style={{display: 'flex', flexDirection: 'column', minHeight: '100vh'}}>
       
+      <PageTransitionLoader />
       <Navbar />
       <AuthModal />
       <main style={{flex: 1, paddingTop: (isHomePage || isProtectedOrAdmin) ? '0' : '90px'}}>

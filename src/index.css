@@ -321,7 +321,7 @@ h1, h2, h3, .logo-text {
 }
 
 .banner {
-    background: #1a2332;
+    background: #2F3F4C;
     color: rgba(255, 255, 255, 0.85);
     padding: 5px 5%;
     display: flex;
@@ -470,7 +470,7 @@ h1, h2, h3, .logo-text {
 }
 
 .bottom-ad-inner {
-    background: #1a2332; /* Match top banner */
+    background: #2F3F4C; /* Match top banner */
     color: var(--white);
     padding: 10px 5%;
     display: flex;
@@ -4028,7 +4028,7 @@ video.hero-video {
     position: fixed;
     bottom: 30px;
     right: 30px;
-    z-index: 5000;
+    z-index: 10002;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
@@ -4523,7 +4523,7 @@ video.hero-video {
     
     .chat-container {
         right: 15px;
-        bottom: 95px !important;
+        bottom: 125px !important;
         pointer-events: none; /* Reinforce: container must not intercept */
     }
     
@@ -4538,6 +4538,13 @@ video.hero-video {
         pointer-events: none !important;
         visibility: hidden !important;
         opacity: 0 !important;
+    }
+}
+
+@media (max-width: 768px) {
+    .chat-container {
+        right: 15px;
+        bottom: 125px !important;
     }
 }
 

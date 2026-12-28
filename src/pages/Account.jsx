@@ -1,9 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useAuth } from '../context/AuthContext';
 import { useCurrency } from '../context/CurrencyContext';
 import { supabase } from '../lib/supabase';
 import ScrollReveal from '../components/ScrollReveal';
+import ProfileLoader from '../components/ProfileLoader';
 
 const bgColors = ['#e6f4ea', '#e8f0fe', '#fce8e6', '#f3e5f5'];
 
@@ -25,6 +27,7 @@ const Account = () => {
     const fileInputRef = useRef(null);
     
     const [loading, setLoading] = useState(true);
+    const [showLoader, setShowLoader] = useState(true);
     const [updating, setUpdating] = useState(false);
     const [message, setMessage] = useState('');
     const [error, setError] = useState('');
@@ -57,15 +60,28 @@ const Account = () => {
         const fetchData = async () => {
             try {
                 setLoading(true);
-                // Fetch Profile
-                const { data: profileData, error: profileError } = await supabase
-                    .from('profiles')
-                    .select('*')
-                    .eq('id', user.id)
-                    .single();
-                    
-                if (profileError) throw profileError;
-                
+                setShowLoader(true);
+
+                // Fetch Profile and Bookings in parallel for faster load
+                const [profileRes, bookingsRes] = await Promise.all([
+                    supabase
+                        .from('profiles')
+                        .select('*')
+                        .eq('id', user.id)
+                        .single(),
+                    supabase
+                        .from('bookings')
+                        .select(`
+                            id, booking_reference, booking_date, booking_status, payment_status, amount_due, currency, created_at, participants, legacy_product_name,
+                            products ( name, featured_image, product_type )
+                        `)
+                        .eq('user_id', user.id)
+                        .order('created_at', { ascending: false })
+                ]);
+
+                if (profileRes.error) throw profileRes.error;
+                const profileData = profileRes.data;
+
                 if (profileData) {
                     setProfile({
                         full_name: profileData.full_name || user?.user_metadata?.full_name || '',
@@ -82,18 +98,8 @@ const Account = () => {
                     });
                 }
 
-                // Fetch Bookings
-                const { data: bookingsData, error: bookingsError } = await supabase
-                    .from('bookings')
-                    .select(`
-                        id, booking_reference, booking_date, booking_status, payment_status, amount_due, currency, created_at, participants, legacy_product_name,
-                        products ( name, featured_image, product_type )
-                    `)
-                    .eq('user_id', user.id)
-                    .order('created_at', { ascending: false });
-
-                if (bookingsError) throw bookingsError;
-                setBookings(bookingsData || []);
+                if (bookingsRes.error) throw bookingsRes.error;
+                setBookings(bookingsRes.data || []);
 
             } catch (err) {
                 console.error("Error loading data:", err.message);
@@ -179,10 +185,6 @@ const Account = () => {
         return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase();
     };
 
-    if (loading) {
-        return <div style={{ paddingTop: '150px', textAlign: 'center' }}>Loading profile...</div>;
-    }
-
     const shortId = user?.id ? user.id.substring(0, 8).toUpperCase() : 'UNKNOWN';
 
     return (
@@ -236,7 +238,21 @@ const Account = () => {
                 </div>
             </div>
 
-            <div style={{ maxWidth: '1400px', margin: '30px auto', padding: '0 5%', display: 'flex', flexWrap: 'wrap', gap: '40px' }}>
+            <AnimatePresence mode="wait">
+                {showLoader ? (
+                    <ProfileLoader
+                        key="profile-loader"
+                        isLoaded={!loading}
+                        onComplete={() => setShowLoader(false)}
+                    />
+                ) : (
+                    <motion.div
+                        key="profile-content"
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+                        style={{ maxWidth: '1400px', margin: '30px auto', padding: '0 5%', display: 'flex', flexWrap: 'wrap', gap: '40px' }}
+                    >
                 
                 {/* LEFT SIDEBAR (Profile Info) */}
                 <div style={{ width: '100%', maxWidth: '320px', flexShrink: 0, backgroundColor: '#fff', padding: '30px', borderRadius: '24px', boxShadow: '0 10px 40px rgba(0,0,0,0.04)', height: 'fit-content' }}>
@@ -495,7 +511,9 @@ const Account = () => {
                     )}
 
                 </div>
-            </div>
+                    </motion.div>
+                )}
+            </AnimatePresence>
         </div>
     );
 };

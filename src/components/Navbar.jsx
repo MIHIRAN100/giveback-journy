@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useCompare } from '../context/CompareContext';
 import { useCurrency } from '../context/CurrencyContext';
 import { useAuth } from '../context/AuthContext';
@@ -10,16 +10,64 @@ import gbRoundLogo from '../assets/gb_round_logo.png';
 import AdBanner from './AdBanner';
 
 const Navbar = () => {
-    const { user, isAdmin, setAuthModalOpen, setAuthModalView } = useAuth();
+    const { user, isAdmin, logOut, setAuthModalOpen, setAuthModalView } = useAuth();
     const { compareList } = useCompare();
     const { currency, setCurrency, currencies } = useCurrency();
     const location = useLocation();
+    const navigate = useNavigate();
     const isHomePage = location.pathname === '/';
     const [isScrolled, setIsScrolled] = useState(false);
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isCurrencyOpen, setIsCurrencyOpen] = useState(false);
+    const [isProfileOpen, setIsProfileOpen] = useState(false);
+    const profileMenuRef = useRef(null);
+    const headerRef = useRef(null);
     const [activeMegaMenu, setActiveMegaMenu] = useState(null);
     const [unseenBookingsCount, setUnseenBookingsCount] = useState(0);
+
+    useEffect(() => {
+        const handleClickOutside = (e) => {
+            if (profileMenuRef.current && !profileMenuRef.current.contains(e.target)) {
+                setIsProfileOpen(false);
+            }
+        };
+        document.addEventListener('mousedown', handleClickOutside);
+        return () => document.removeEventListener('mousedown', handleClickOutside);
+    }, []);
+
+    useEffect(() => {
+        const headerEl = headerRef.current;
+        if (!headerEl) return;
+
+        const updateHeaderHeight = () => {
+            const height = headerEl.getBoundingClientRect().height;
+            document.documentElement.style.setProperty('--navbar-height', `${Math.round(height)}px`);
+        };
+
+        updateHeaderHeight();
+
+        let observer;
+        if (typeof ResizeObserver !== 'undefined') {
+            observer = new ResizeObserver(updateHeaderHeight);
+            observer.observe(headerEl);
+        }
+
+        window.addEventListener('resize', updateHeaderHeight);
+        return () => {
+            if (observer) observer.disconnect();
+            window.removeEventListener('resize', updateHeaderHeight);
+        };
+    }, []);
+
+    const handleLogout = async () => {
+        setIsProfileOpen(false);
+        try {
+            await logOut();
+            navigate('/');
+        } catch (err) {
+            console.error('Logout error:', err);
+        }
+    };
 
     const fetchUnseenBookings = async () => {
         try {
@@ -162,7 +210,7 @@ const Navbar = () => {
                 onMouseEnter={() => setActiveMegaMenu(null)}
             ></div>
 
-            <header className={`brand-header ${(activeMegaMenu || !isHomePage || isScrolled) ? 'header-scrolled' : ''}`}>
+            <header ref={headerRef} className={`brand-header ${(activeMegaMenu || !isHomePage || isScrolled) ? 'header-scrolled' : ''}`}>
                 <AdBanner isScrolled={isScrolled} />
                 <nav className={`navbar-container ${isScrolled ? 'scrolled' : ''}`}>
                     <Link to="/" className="logo-area" title="Giveback Journey Logo" onMouseEnter={() => setActiveMegaMenu(null)}>
@@ -307,7 +355,220 @@ const Navbar = () => {
                         )}
                         
                         {user ? (
-                            <Link to="/account" className="btn-modern btn-black">My Account</Link>
+                            <div ref={profileMenuRef} style={{ position: 'relative' }}>
+                                <button
+                                    type="button"
+                                    onClick={() => setIsProfileOpen((prev) => !prev)}
+                                    title="Account"
+                                    aria-label="Account menu"
+                                    aria-expanded={isProfileOpen}
+                                    style={{
+                                        width: '40px',
+                                        height: '40px',
+                                        borderRadius: '50%',
+                                        backgroundColor: '#2F3F4C',
+                                        border: isProfileOpen ? '2px solid #1ba352' : '2px solid #cbd5e1',
+                                        boxShadow: isProfileOpen
+                                            ? '0 0 0 4px rgba(27, 163, 82, 0.18), 0 4px 12px rgba(47, 63, 76, 0.25)'
+                                            : '0 2px 8px rgba(47, 63, 76, 0.2)',
+                                        color: '#ffffff',
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        justifyContent: 'center',
+                                        cursor: 'pointer',
+                                        padding: 0,
+                                        transition: 'all 0.2s cubic-bezier(0.4, 0, 0.2, 1)'
+                                    }}
+                                >
+                                    <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                        <circle cx="12" cy="7" r="4" />
+                                    </svg>
+                                </button>
+
+                                <AnimatePresence>
+                                    {isProfileOpen && (
+                                        <motion.div
+                                            initial={{ opacity: 0, y: -8, scale: 0.96 }}
+                                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                                            exit={{ opacity: 0, y: -6, scale: 0.96 }}
+                                            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                                            style={{
+                                                position: 'absolute',
+                                                top: 'calc(100% + 12px)',
+                                                right: 0,
+                                                width: '248px',
+                                                backgroundColor: 'rgba(255, 255, 255, 0.98)',
+                                                backdropFilter: 'blur(16px)',
+                                                WebkitBackdropFilter: 'blur(16px)',
+                                                borderRadius: '16px',
+                                                border: '1px solid rgba(15, 23, 42, 0.08)',
+                                                boxShadow: '0 20px 44px -10px rgba(15, 23, 42, 0.22), 0 4px 12px rgba(15, 23, 42, 0.06)',
+                                                padding: '8px',
+                                                zIndex: 2000,
+                                                transformOrigin: 'top right'
+                                            }}
+                                        >
+                                            {/* User Identity Header */}
+                                            <div
+                                                style={{
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    gap: '11px',
+                                                    padding: '10px 10px 12px',
+                                                    marginBottom: '6px',
+                                                    borderBottom: '1px solid #f1f5f9'
+                                                }}
+                                            >
+                                                <div style={{ position: 'relative', flexShrink: 0 }}>
+                                                    <div
+                                                        style={{
+                                                            width: '38px',
+                                                            height: '38px',
+                                                            borderRadius: '12px',
+                                                            background: 'linear-gradient(135deg, #2F3F4C 0%, #1c2833 100%)',
+                                                            color: '#ffffff',
+                                                            display: 'flex',
+                                                            alignItems: 'center',
+                                                            justifyContent: 'center',
+                                                            fontSize: '0.88rem',
+                                                            fontWeight: 700,
+                                                            letterSpacing: '0.02em'
+                                                        }}
+                                                    >
+                                                        {(user?.user_metadata?.full_name || user?.user_metadata?.name || user?.email || 'U')
+                                                            .slice(0, 2)
+                                                            .toUpperCase()}
+                                                    </div>
+                                                    <span
+                                                        style={{
+                                                            position: 'absolute',
+                                                            bottom: '-2px',
+                                                            right: '-2px',
+                                                            width: '10px',
+                                                            height: '10px',
+                                                            borderRadius: '50%',
+                                                            backgroundColor: '#1ba352',
+                                                            border: '2px solid #ffffff'
+                                                        }}
+                                                    />
+                                                </div>
+                                                <div style={{ minWidth: 0, flex: 1 }}>
+                                                    <div
+                                                        style={{
+                                                            fontSize: '0.88rem',
+                                                            fontWeight: 700,
+                                                            color: '#0f172a',
+                                                            whiteSpace: 'nowrap',
+                                                            overflow: 'hidden',
+                                                            textOverflow: 'ellipsis',
+                                                            lineHeight: 1.25
+                                                        }}
+                                                    >
+                                                        {user?.user_metadata?.full_name || user?.user_metadata?.name || 'Giveback Member'}
+                                                    </div>
+                                                    <div
+                                                        style={{
+                                                            fontSize: '0.75rem',
+                                                            color: '#64748b',
+                                                            whiteSpace: 'nowrap',
+                                                            overflow: 'hidden',
+                                                            textOverflow: 'ellipsis',
+                                                            marginTop: '2px'
+                                                        }}
+                                                    >
+                                                        {user?.email || 'Signed in'}
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            {/* Actions */}
+                                            <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                                                <Link
+                                                    to="/account"
+                                                    onClick={() => setIsProfileOpen(false)}
+                                                    style={{
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'space-between',
+                                                        padding: '8px 10px',
+                                                        borderRadius: '11px',
+                                                        color: '#0f172a',
+                                                        textDecoration: 'none',
+                                                        fontSize: '0.87rem',
+                                                        fontWeight: 600,
+                                                        transition: 'background 0.15s ease'
+                                                    }}
+                                                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#f8fafc')}
+                                                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+                                                >
+                                                    <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                                        <span
+                                                            style={{
+                                                                width: '32px',
+                                                                height: '32px',
+                                                                borderRadius: '9px',
+                                                                backgroundColor: '#f1f5f9',
+                                                                color: '#2F3F4C',
+                                                                display: 'inline-flex',
+                                                                alignItems: 'center',
+                                                                justifyContent: 'center',
+                                                                fontSize: '0.95rem'
+                                                            }}
+                                                        >
+                                                            <i className="bi bi-person" aria-hidden="true"></i>
+                                                        </span>
+                                                        <span>View Profile</span>
+                                                    </span>
+                                                    <i className="bi bi-chevron-right" style={{ fontSize: '0.75rem', color: '#94a3b8' }} aria-hidden="true"></i>
+                                                </Link>
+
+                                                <button
+                                                    type="button"
+                                                    onClick={handleLogout}
+                                                    style={{
+                                                        width: '100%',
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'space-between',
+                                                        padding: '8px 10px',
+                                                        borderRadius: '11px',
+                                                        border: 'none',
+                                                        backgroundColor: 'transparent',
+                                                        color: '#dc2626',
+                                                        fontSize: '0.87rem',
+                                                        fontWeight: 600,
+                                                        cursor: 'pointer',
+                                                        textAlign: 'left',
+                                                        transition: 'background 0.15s ease'
+                                                    }}
+                                                    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = '#fef2f2')}
+                                                    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = 'transparent')}
+                                                >
+                                                    <span style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                                        <span
+                                                            style={{
+                                                                width: '32px',
+                                                                height: '32px',
+                                                                borderRadius: '9px',
+                                                                backgroundColor: '#fef2f2',
+                                                                color: '#dc2626',
+                                                                display: 'inline-flex',
+                                                                alignItems: 'center',
+                                                                justifyContent: 'center',
+                                                                fontSize: '0.95rem'
+                                                            }}
+                                                        >
+                                                            <i className="bi bi-box-arrow-right" aria-hidden="true"></i>
+                                                        </span>
+                                                        <span>Log Out</span>
+                                                    </span>
+                                                </button>
+                                            </div>
+                                        </motion.div>
+                                    )}
+                                </AnimatePresence>
+                            </div>
                         ) : (
                             <button className="btn-modern btn-black" onClick={() => { setAuthModalView('login'); setAuthModalOpen(true); }} style={{ border: 'none', cursor: 'pointer' }}>Log In</button>
                         )}

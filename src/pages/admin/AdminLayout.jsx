@@ -1,28 +1,34 @@
 import React, { useState, useEffect } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Link, Outlet, useLocation } from 'react-router-dom';
+// eslint-disable-next-line no-unused-vars
+import { motion } from 'framer-motion';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../lib/supabase';
+import './AdminDashboard.css';
 
 const AdminLayout = () => {
-    const { profile } = useAuth();
+    const { user, profile } = useAuth();
+    const location = useLocation();
     const [unseenCount, setUnseenCount] = useState(0);
 
-    const fetchUnseenCount = async () => {
-        try {
-            const { data } = await supabase
-                .from('bookings')
-                .select('id, created_at, booking_status');
-            if (!data) return;
-
-            const seenIds = JSON.parse(localStorage.getItem('admin_seen_booking_ids') || '[]');
-            const unseen = data.filter(b => !seenIds.includes(b.id));
-            setUnseenCount(unseen.length);
-        } catch (err) {
-            console.error('Error in AdminLayout count:', err);
-        }
-    };
-
     useEffect(() => {
+        let active = true;
+
+        const fetchUnseenCount = async () => {
+            try {
+                const { data } = await supabase
+                    .from('bookings')
+                    .select('id, created_at, booking_status');
+                if (!data || !active) return;
+
+                const seenIds = JSON.parse(localStorage.getItem('admin_seen_booking_ids') || '[]');
+                const unseen = data.filter(b => !seenIds.includes(b.id));
+                setUnseenCount(unseen.length);
+            } catch (err) {
+                console.error('Error in AdminLayout count:', err);
+            }
+        };
+
         fetchUnseenCount();
 
         const channel = supabase
@@ -36,6 +42,7 @@ const AdminLayout = () => {
         window.addEventListener('admin_bookings_seen', handleSeenEvent);
 
         return () => {
+            active = false;
             supabase.removeChannel(channel);
             window.removeEventListener('admin_bookings_seen', handleSeenEvent);
         };
@@ -50,68 +57,133 @@ const AdminLayout = () => {
         { path: '/admin/arrivals', label: 'Arrivals', icon: 'bi-airplane-engines' },
     ];
 
-    return (
-        <div style={{ display: 'flex', minHeight: '100vh', paddingTop: '90px', background: '#f4f7fb', fontFamily: '"Inter", system-ui, sans-serif' }}>
-            {/* Light Sidebar */}
-            <div style={{ width: '260px', background: '#ffffff', padding: '30px 20px', display: 'flex', flexDirection: 'column', borderRight: '1px solid #eaeaea', position: 'sticky', top: '90px', height: 'calc(100vh - 90px)', zIndex: 100 }}>
-                <nav style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    {navItems.map(item => (
-                        <NavLink
-                            key={item.path}
-                            to={item.path}
-                            end={item.exact}
-                            style={({ isActive }) => ({
-                                display: 'flex',
-                                alignItems: 'center',
-                                justifyContent: 'space-between',
-                                padding: '12px 16px',
-                                borderRadius: '12px',
-                                textDecoration: 'none',
-                                color: isActive ? '#2563eb' : '#64748b',
-                                background: isActive ? '#eff6ff' : 'transparent',
-                                fontWeight: isActive ? '700' : '600',
-                                fontSize: '0.9rem',
-                                transition: 'all 0.2s ease',
-                                position: 'relative'
-                            })}
-                        >
-                            {({ isActive }) => (
-                                <>
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
-                                        {isActive && <div style={{ position: 'absolute', left: 0, top: '20%', bottom: '20%', width: '4px', background: '#2563eb', borderRadius: '0 4px 4px 0' }}></div>}
-                                        <i className={`bi ${item.icon}`} style={{ fontSize: '1.2rem' }}></i>
-                                        {item.label}
-                                    </div>
-                                    {item.badge > 0 && (
-                                        <span style={{
-                                            background: '#10b981',
-                                            color: '#ffffff',
-                                            fontSize: '0.7rem',
-                                            fontWeight: '800',
-                                            padding: '2px 8px',
-                                            borderRadius: '20px',
-                                            boxShadow: '0 2px 6px rgba(16, 185, 129, 0.35)'
-                                        }}>
-                                            {item.badge}
-                                        </span>
-                                    )}
-                                </>
-                            )}
-                        </NavLink>
-                    ))}
-                    
-                    </nav>
-            </div>
+    const isItemActive = (item) => {
+        if (item.exact) {
+            return location.pathname === item.path || location.pathname === `${item.path}/`;
+        }
+        return location.pathname.startsWith(item.path);
+    };
 
-            {/* Main Content Area */}
-            <div style={{ flex: 1, padding: '40px', minWidth: 0 }}>
-                <div style={{ maxWidth: '1400px', margin: '0 auto' }}>
+    const currentSection = navItems.find(isItemActive)?.label || 'Dashboard';
+    const displayName = profile?.full_name || user?.user_metadata?.full_name || 'Administrator';
+    const initials = displayName.slice(0, 2).toUpperCase();
+    const profilePhoto = profile?.profile_photo || user?.user_metadata?.avatar_url || user?.user_metadata?.picture || '';
+
+    return (
+        <div className="admin-shell admin-shell-dock">
+            {/* Minimal Top Context Strip */}
+            <header className="admin-topbar">
+                <div className="admin-topbar-inner">
+                    <div className="admin-topbar-brand">
+                        <div className="admin-topbar-badge">
+                            <i className="bi bi-shield-check" aria-hidden="true"></i>
+                        </div>
+                        <span className="admin-topbar-title">Giveback Admin</span>
+                        <span className="admin-topbar-sep">/</span>
+                        <span className="admin-topbar-section">{currentSection}</span>
+                    </div>
+
+                    <div className="admin-topbar-user">
+                        <div className="admin-topbar-user-meta">
+                            <span className="admin-topbar-user-name">{displayName}</span>
+                            <span className="admin-topbar-user-role">Operations Console</span>
+                        </div>
+                        <Link to="/account" className="admin-topbar-avatar" title="View profile">
+                            {profilePhoto ? (
+                                <img src={profilePhoto} alt={displayName} />
+                            ) : (
+                                initials
+                            )}
+                        </Link>
+                    </div>
+                </div>
+            </header>
+
+            {/* Full-Width Main Content Area */}
+            <main className="admin-main admin-main-dock">
+                <div className="admin-main-inner">
                     <Outlet />
                 </div>
+            </main>
+
+            {/* Floating macOS-Style Glass Bottom Dock */}
+            <div className="admin-dock-wrapper">
+                <nav className="admin-dock" aria-label="Admin workspace dock">
+                    {navItems.map((item) => {
+                        const active = isItemActive(item);
+                        return (
+                            <NavLink
+                                key={item.path}
+                                to={item.path}
+                                end={item.exact}
+                                className={`admin-dock-item ${active ? 'active' : ''}`}
+                                aria-label={item.label}
+                            >
+                                <span className="admin-dock-tooltip" role="tooltip">
+                                    {item.label}
+                                    {item.badge > 0 && (
+                                        <span className="admin-dock-tooltip-badge">{item.badge}</span>
+                                    )}
+                                </span>
+
+                                <motion.div
+                                    className="admin-dock-tile"
+                                    whileHover={{ y: -7, scale: 1.12 }}
+                                    whileTap={{ scale: 0.94 }}
+                                    transition={{ type: 'spring', stiffness: 460, damping: 24 }}
+                                >
+                                    {active && (
+                                        <motion.div
+                                            layoutId="adminDockActivePill"
+                                            className="admin-dock-active-bg"
+                                            transition={{
+                                                type: 'spring',
+                                                stiffness: 420,
+                                                damping: 32,
+                                            }}
+                                        />
+                                    )}
+                                    <i className={`bi ${item.icon}`} aria-hidden="true"></i>
+                                    {item.badge > 0 && (
+                                        <span className="admin-dock-badge">{item.badge}</span>
+                                    )}
+                                </motion.div>
+
+                                <span className="admin-dock-label">{item.label}</span>
+                                <span className={`admin-dock-dot ${active ? 'visible' : ''}`} aria-hidden="true" />
+                            </NavLink>
+                        );
+                    })}
+
+                    <div className="admin-dock-divider" aria-hidden="true" />
+
+                    <Link
+                        to="/account"
+                        className="admin-dock-item admin-dock-profile"
+                        aria-label="Account profile"
+                    >
+                        <span className="admin-dock-tooltip" role="tooltip">
+                            {displayName}
+                        </span>
+                        <motion.div
+                            className="admin-dock-tile admin-dock-avatar-tile"
+                            whileHover={{ y: -7, scale: 1.12 }}
+                            whileTap={{ scale: 0.94 }}
+                            transition={{ type: 'spring', stiffness: 460, damping: 24 }}
+                        >
+                            {profilePhoto ? (
+                                <img src={profilePhoto} alt={displayName} />
+                            ) : (
+                                <span>{initials}</span>
+                            )}
+                        </motion.div>
+                        <span className="admin-dock-label">Profile</span>
+                        <span className="admin-dock-dot" aria-hidden="true" />
+                    </Link>
+                </nav>
             </div>
         </div>
     );
 };
 
 export default AdminLayout;
-

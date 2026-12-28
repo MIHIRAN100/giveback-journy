@@ -1,0 +1,203 @@
+/* ==========================================================================
+   Modern Volunteer Feedback Shorts Section Header & Filter Controls
+   ========================================================================== */
+.vf-shorts-section {
+    position: relative;
+    padding: 84px 0 92px;
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 52%, #ffffff 100%);
+    overflow: hidden;
+}
+
+.vf-shorts-container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 5%;
+}
+
+/* Centered Header Row */
+.vf-shorts-header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 26px;
+}
+
+.vf-shorts-header-center {
+    max-width: 680px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.vf-shorts-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px;
+    border-radius: 999px;
+    background: rgba(59, 127, 186, 0.09);
+    border: 1px solid rgba(59, 127, 186, 0.2);
+    color: #3b7fba;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 14px;
+}
+
+.vf-shorts-eyebrow-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #3b7fba;
+    box-shadow: 0 0 0 3px rgba(59, 127, 186, 0.22);
+}
+
+.vf-shorts-title {
+    margin: 0;
+    font-size: clamp(1.9rem, 3.2vw, 2.65rem);
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+}
+
+.vf-shorts-subtitle {
+    margin: 12px 0 0;
+    color: #64748b;
+    font-size: 1.02rem;
+    line-height: 1.6;
+}
+
+.vf-shorts-subtitle strong {
+    color: #3b7fba;
+    font-weight: 700;
+}
+
+/* Top-Right Navigation Controls */
+.vf-shorts-controls {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.vf-shorts-count {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: #64748b;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    padding: 8px 14px;
+    border-radius: 999px;
+    margin-right: 4px;
+}
+
+.vf-nav-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #0f172a;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 0.9rem;
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
+    transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.vf-nav-btn:hover {
+    background: #1a2332;
+    border-color: #1a2332;
+    color: #ffffff;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(26, 35, 50, 0.18);
+}
+
+.vf-nav-btn:active {
+    transform: scale(0.95);
+}
+
+/* Toolbar: Filter Pills + Controls */
+.vf-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+/* Horizontal Filter Pills */
+.vf-filter-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 4px 0;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    flex: 1;
+    min-width: 0;
+}
+
+.vf-filter-bar::-webkit-scrollbar {
+    display: none;
+}
+
+.vf-filter-pill {
+    position: relative;
+    flex-shrink: 0;
+    border: 1px solid #e2e8f0;
+    background: #ffffff;
+    color: #475569;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 9px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease;
+    outline: none;
+}
+
+.vf-filter-pill:hover {
+    border-color: #cbd5e1;
+    color: #0f172a;
+}
+
+.vf-filter-pill.active {
+    color: #ffffff;
+    border-color: transparent;
+}
+
+.vf-filter-pill-bg {
+    position: absolute;
+    inset: -1px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, #3b7fba 0%, #245a8d 100%);
+    box-shadow: 0 6px 16px rgba(59, 127, 186, 0.3);
+    z-index: 0;
+}
+
+.vf-filter-pill-text {
+    position: relative;
+    z-index: 1;
+}
+
+/* Align original cards row cleanly with the container */
+.who-moments-grid.scroll-row.vf-original-row {
+    padding: 12px 4px 24px;
+}
+
+@media (max-width: 768px) {
+    .vf-shorts-section {
+        padding: 56px 0 68px;
+    }
+
+    .vf-shorts-controls {
+        display: none;
+    }
+}

@@ -25,6 +25,7 @@ const VolunteerProgramDetails = () => {
     const [showHolidaysModal, setShowHolidaysModal] = useState(false);
     const [showGalleryModal, setShowGalleryModal] = useState(false);
     const [activeGalleryIdx, setActiveGalleryIdx] = useState(0);
+    const [isMapZoomed, setIsMapZoomed] = useState(false);
     const [showHeroVideo, setShowHeroVideo] = useState(false);
     const heroVideoRef = useRef(null);
 
@@ -194,7 +195,7 @@ const VolunteerProgramDetails = () => {
             <div className="local-subnav-wrapper" style={{
                 position: '-webkit-sticky',
                 position: 'sticky', /* eslint-disable-line */
-                top: '90px',
+                top: 'calc(var(--navbar-height, 62px) - 1px)',
                 zIndex: 999,
                 background: '#f9f9f9',
                 borderBottom: '1px solid rgba(0,0,0,0.08)',
@@ -663,16 +664,62 @@ const VolunteerProgramDetails = () => {
                                     <h2 style={{ fontSize: '1.8rem', fontWeight: 800, color: '#1d1d1f', margin: 0 }}>{section.title}</h2>
                                 </div>
                             
-                            {isItinerary ? (
-                                <div className="itinerary-timeline" style={{ position: 'relative', paddingLeft: '30px' }}>
-                                    <div style={{
-                                        position: 'absolute',
-                                        left: '11px',
-                                        top: '15px',
-                                        bottom: '15px',
-                                        width: '2px',
-                                        background: '#e5e5ea'
-                                    }}></div>
+                            {isItinerary ? (() => {
+                                const usePinTimeline = true;
+                                const renderPinSvg = (strokeColor) => (
+                                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke={strokeColor} strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+                                        <path d="M12 21s-6-5.33-6-10a6 6 0 1 1 12 0c0 4.67-6 10-6 10z" />
+                                    </svg>
+                                );
+                                return (
+                                <div style={program.routeMap ? { display: 'flex', flexWrap: 'wrap', gap: '36px', alignItems: 'flex-start' } : undefined}>
+                                    {program.routeMap && (
+                                        <div style={{ flex: '1 1 340px', maxWidth: '460px', width: '100%', position: 'sticky', top: '155px', alignSelf: 'start' }}>
+                                            <div
+                                                onClick={() => setIsMapZoomed(true)}
+                                                style={{
+                                                    background: '#ffffff',
+                                                    borderRadius: '24px',
+                                                    width: '100%',
+                                                    overflow: 'hidden',
+                                                    border: '1px solid rgba(0,0,0,0.06)',
+                                                    boxShadow: '0 10px 30px rgba(0,0,0,0.06)',
+                                                    cursor: 'zoom-in',
+                                                    position: 'relative',
+                                                    display: 'flex',
+                                                    alignItems: 'center',
+                                                    justifyContent: 'center'
+                                                }}
+                                            >
+                                                <img src={program.routeMap} alt={`${program.title} Visual Itinerary`} style={{ width: '100%', maxHeight: 'calc(100vh - 245px)', objectFit: 'contain', display: 'block' }} />
+                                                <div style={{
+                                                    position: 'absolute',
+                                                    bottom: '14px',
+                                                    left: '14px',
+                                                    background: 'rgba(255,255,255,0.92)',
+                                                    padding: '6px 11px',
+                                                    borderRadius: '8px',
+                                                    fontSize: '0.76rem',
+                                                    fontWeight: 700,
+                                                    color: '#333',
+                                                    boxShadow: '0 4px 10px rgba(0,0,0,0.1)'
+                                                }}>
+                                                    <i className="bi bi-zoom-in"></i> Click to zoom
+                                                </div>
+                                            </div>
+                                        </div>
+                                    )}
+                                <div className="itinerary-timeline" style={{ position: 'relative', paddingLeft: usePinTimeline ? '36px' : '30px', flex: program.routeMap ? '1.5 1 460px' : undefined, minWidth: 0 }}>
+                                    {!usePinTimeline && (
+                                        <div style={{
+                                            position: 'absolute',
+                                            left: '11px',
+                                            top: '15px',
+                                            bottom: '15px',
+                                            width: '2px',
+                                            background: '#e5e5ea'
+                                        }}></div>
+                                    )}
                                     
                                     {section.paragraphs.map((para, pIdx) => {
                                         let day = "";
@@ -685,22 +732,66 @@ const VolunteerProgramDetails = () => {
                                             day = `Day ${pIdx + 1}`;
                                             details = para;
                                         }
+                                        const isFirst = pIdx === 0;
+                                        const isLast = pIdx === section.paragraphs.length - 1;
                                         
                                         return (
                                             <div key={pIdx} style={{ position: 'relative', marginBottom: '30px' }} className="timeline-item">
-                                                <div style={{
-                                                    position: 'absolute',
-                                                    left: '-30px',
-                                                    top: '6px',
-                                                    width: '24px',
-                                                    height: '24px',
-                                                    borderRadius: '50%',
-                                                    background: 'white',
-                                                    border: '4px solid var(--primary-green)',
-                                                    boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
-                                                    zIndex: 2,
-                                                    transition: 'all 0.3s ease'
-                                                }} className="timeline-node"></div>
+                                                {usePinTimeline && !isLast && (
+                                                    <div
+                                                        aria-hidden="true"
+                                                        style={{
+                                                            position: 'absolute',
+                                                            left: '-21px',
+                                                            top: '34px',
+                                                            bottom: '-28px',
+                                                            width: '6px',
+                                                            backgroundImage: 'radial-gradient(circle, #1ba352 2.5px, transparent 3px)',
+                                                            backgroundSize: '6px 12px',
+                                                            backgroundRepeat: 'repeat-y',
+                                                            zIndex: 1
+                                                        }}
+                                                    />
+                                                )}
+
+                                                {usePinTimeline ? (
+                                                    <div style={{
+                                                        position: 'absolute',
+                                                        left: '-32px',
+                                                        top: '4px',
+                                                        width: '28px',
+                                                        height: '28px',
+                                                        borderRadius: '50%',
+                                                        background: isFirst ? '#1ba352' : isLast ? '#0b1228' : '#ffffff',
+                                                        border: isFirst || isLast ? '2px solid #ffffff' : '1px solid #e2e8f0',
+                                                        boxShadow: isFirst
+                                                            ? '0 2px 8px rgba(27, 163, 82, 0.35)'
+                                                            : isLast
+                                                                ? '0 2px 8px rgba(11, 18, 40, 0.25)'
+                                                                : '0 2px 8px rgba(15, 23, 42, 0.14)',
+                                                        display: 'flex',
+                                                        alignItems: 'center',
+                                                        justifyContent: 'center',
+                                                        zIndex: 2,
+                                                        transition: 'all 0.3s ease'
+                                                    }} className="timeline-node">
+                                                        {renderPinSvg(isFirst || isLast ? '#ffffff' : '#0b1228')}
+                                                    </div>
+                                                ) : (
+                                                    <div style={{
+                                                        position: 'absolute',
+                                                        left: '-30px',
+                                                        top: '6px',
+                                                        width: '24px',
+                                                        height: '24px',
+                                                        borderRadius: '50%',
+                                                        background: 'white',
+                                                        border: '4px solid var(--primary-green)',
+                                                        boxShadow: '0 2px 8px rgba(0,0,0,0.1)',
+                                                        zIndex: 2,
+                                                        transition: 'all 0.3s ease'
+                                                    }} className="timeline-node"></div>
+                                                )}
                                                 
                                                 <div style={{
                                                     background: sectionBg === 'white-bg' ? '#f5f5f7' : '#ffffff',
@@ -716,7 +807,9 @@ const VolunteerProgramDetails = () => {
                                         );
                                      })}
                                 </div>
-                            ) : isExperienceCategories ? (
+                                </div>
+                                );
+                            })() : isExperienceCategories ? (
                                 <div style={{ display: 'flex', flexDirection: 'column', gap: '40px' }}>
                                     {/* Educational Banner */}
                                     <div style={{
@@ -1421,57 +1514,86 @@ const VolunteerProgramDetails = () => {
                         {/* Desktop Layout Uses CSS Grid or Flex, we use flex wrap for responsiveness */}
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '30px' }}>
                             {/* Left Column: Pricing Table */}
-                            <div style={{ flex: '1 1 500px', background: '#ffffff', borderRadius: '20px', border: '1px solid #e2e8f0', overflow: 'hidden', boxShadow: '0 10px 30px -5px rgba(0,0,0,0.04)' }}>
+                            <div style={{ flex: '1 1 520px', background: '#ffffff', borderRadius: '22px', border: '1px solid #e2e8f0', overflow: 'hidden', boxShadow: '0 14px 36px -10px rgba(15, 23, 42, 0.08)' }}>
                                 <div style={{ 
-                                    background: '#f8fafc', 
+                                    background: 'linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%)', 
                                     padding: '20px 28px', 
                                     borderBottom: '1px solid #e2e8f0'
                                 }}>
-                                    <div style={{ display: 'grid', gridTemplateColumns: '120px 1fr', gap: '16px', alignItems: 'center' }}>
-                                        <div style={{ fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.8px', fontSize: '0.75rem', color: '#64748b' }}>Duration</div>
-                                        <div>
-                                            <div style={{ fontWeight: 700, fontSize: '0.95rem', color: '#0f172a' }}>Program Fee</div>
-                                            <div style={{ fontSize: '0.78rem', color: '#64748b', marginTop: '2px' }}>Due 30 days before start, or within 48h if registering inside 30 days.</div>
+                                    <div style={{ display: 'grid', gridTemplateColumns: '130px 1fr', gap: '16px', alignItems: 'center' }}>
+                                        <div style={{ fontWeight: 800, textTransform: 'uppercase', letterSpacing: '1px', fontSize: '0.72rem', color: '#475569' }}>Duration</div>
+                                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+                                            <div>
+                                                <div style={{ fontWeight: 800, fontSize: '1rem', color: '#0f172a', letterSpacing: '-0.01em' }}>Program Fee</div>
+                                                <div style={{ fontSize: '0.76rem', color: '#64748b', marginTop: '2px' }}>Due 30 days before start, or within 48h if booking inside 30 days.</div>
+                                            </div>
+                                            <span style={{ fontSize: '0.7rem', fontWeight: 700, color: '#047857', background: '#ecfdf5', border: '1px solid #a7f3d0', padding: '4px 10px', borderRadius: '999px', whiteSpace: 'nowrap' }}>
+                                                <i className="bi bi-shield-check" style={{ marginRight: '5px' }}></i>All-Inclusive Value
+                                            </span>
                                         </div>
                                     </div>
                                 </div>
                                 
                                 <div style={{ background: '#ffffff' }}>
-                                    {[1, 2, 3, 4].map((week) => {
+                                    {(program.id === 'real-sri-lanka-experience' ? [2, 3, 4, 5] : [1, 2, 3, 4]).map((week, wIdx, weeksArr) => {
                                         const basePrice = parseInt(program.price) || 175;
                                         const extraWeekPrice = parseInt(program.extraWeekPrice) || 50;
-                                        const fee = week === 1 ? basePrice : basePrice + ((week - 1) * extraWeekPrice);
+                                        const isTwoWeekBase = program.id === 'real-sri-lanka-experience';
+                                        const fee = isTwoWeekBase
+                                            ? (week <= 2 ? basePrice : basePrice + ((week - 2) * extraWeekPrice))
+                                            : (week === 1 ? basePrice : basePrice + ((week - 1) * extraWeekPrice));
                                         const perDay = Math.round(fee / (week * 7));
+                                        const isPopular = week === 2;
+                                        const isBestValue = wIdx === weeksArr.length - 1;
+                                        const rowDefaultBg = isBestValue ? 'rgba(16, 185, 129, 0.03)' : '#ffffff';
                                         return (
                                             <div key={week} style={{ 
                                                 display: 'grid', 
-                                                gridTemplateColumns: '120px 1fr', 
+                                                gridTemplateColumns: '130px 1fr', 
                                                 gap: '16px', 
-                                                padding: '20px 28px',
-                                                borderBottom: week < 4 ? '1px solid #f1f5f9' : 'none',
-                                                background: '#ffffff',
+                                                padding: '18px 28px',
+                                                borderBottom: wIdx < weeksArr.length - 1 ? '1px solid #f1f5f9' : 'none',
+                                                borderLeft: isBestValue ? '3px solid #10b981' : isPopular ? '3px solid #0284c7' : '3px solid transparent',
+                                                background: rowDefaultBg,
                                                 alignItems: 'center',
-                                                transition: 'background 0.2s ease'
+                                                transition: 'all 0.2s ease'
                                             }}
                                             onMouseEnter={(e) => e.currentTarget.style.background = '#f8fafc'}
-                                            onMouseLeave={(e) => e.currentTarget.style.background = '#ffffff'}
+                                            onMouseLeave={(e) => e.currentTarget.style.background = rowDefaultBg}
                                             >
-                                                <div style={{ color: '#0f172a', fontSize: '1.05rem', fontWeight: 700 }}>{week} {week === 1 ? 'week' : 'weeks'}</div>
-                                                <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                                                    <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-                                                        <div style={{ fontWeight: 800, color: '#0f172a', fontSize: '1.25rem', letterSpacing: '-0.02em' }}>{formatPrice ? formatPrice(fee) : `$${fee}`}</div>
-                                                        <div style={{ color: '#0284c7', fontSize: '0.78rem', fontWeight: 600, background: '#f0f9ff', border: '1px solid #bae6fd', padding: '3px 10px', borderRadius: '50px' }}>{formatPrice ? formatPrice(perDay) : `$${perDay}`} / day</div>
+                                                <div style={{ display: 'flex', flexDirection: 'column', gap: '3px' }}>
+                                                    <div style={{ color: '#0f172a', fontSize: '1.05rem', fontWeight: 800, letterSpacing: '-0.01em' }}>
+                                                        {week} {week === 1 ? 'Week' : 'Weeks'}
                                                     </div>
-                                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', fontSize: '0.78rem', color: '#64748b', fontWeight: 500, marginTop: '2px' }}>
-                                                        <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                                                    <div style={{ fontSize: '0.72rem', fontWeight: 600, color: '#94a3b8' }}>
+                                                        {week * 7} Days
+                                                    </div>
+                                                </div>
+                                                <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+                                                    <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+                                                        <div style={{ fontWeight: 800, color: '#0f172a', fontSize: '1.32rem', letterSpacing: '-0.025em' }}>{formatPrice ? formatPrice(fee) : `$${fee}`}</div>
+                                                        <div style={{ color: '#0284c7', fontSize: '0.75rem', fontWeight: 700, background: '#f0f9ff', border: '1px solid #bae6fd', padding: '3px 10px', borderRadius: '999px' }}>{formatPrice ? formatPrice(perDay) : `$${perDay}`} / day</div>
+                                                        {isPopular && (
+                                                            <span style={{ fontSize: '0.68rem', fontWeight: 700, color: '#0369a1', background: '#e0f2fe', padding: '2px 9px', borderRadius: '999px', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
+                                                                Popular
+                                                            </span>
+                                                        )}
+                                                        {isBestValue && (
+                                                            <span style={{ fontSize: '0.68rem', fontWeight: 700, color: '#047857', background: '#d1fae5', padding: '2px 9px', borderRadius: '999px', textTransform: 'uppercase', letterSpacing: '0.4px' }}>
+                                                                Best Value
+                                                            </span>
+                                                        )}
+                                                    </div>
+                                                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', fontSize: '0.75rem', fontWeight: 600 }}>
+                                                        <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#334155', background: '#f8fafc', border: '1px solid #e2e8f0', padding: '3px 10px', borderRadius: '8px' }}>
                                                             <i className="bi bi-check-circle-fill" style={{ color: '#10b981' }}></i> No Reg Fee
                                                         </span>
                                                         {week === 1 ? (
-                                                            <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                                                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#475569', background: '#f8fafc', border: '1px solid #e2e8f0', padding: '3px 10px', borderRadius: '8px' }}>
                                                                 <i className="bi bi-info-circle-fill" style={{ color: '#0284c7' }}></i> Airport pickup available for extra fee
                                                             </span>
                                                         ) : (
-                                                            <span style={{ display: 'flex', alignItems: 'center', gap: '5px' }}>
+                                                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: '5px', color: '#065f46', background: '#ecfdf5', border: '1px solid #a7f3d0', padding: '3px 10px', borderRadius: '8px' }}>
                                                                 <i className="bi bi-check-circle-fill" style={{ color: '#10b981' }}></i> Airport Pickup Included
                                                             </span>
                                                         )}
@@ -2482,6 +2604,35 @@ const VolunteerProgramDetails = () => {
                 )}
             </AnimatePresence>
 
+            {isMapZoomed && program.routeMap && (
+                <div
+                    onClick={() => setIsMapZoomed(false)}
+                    style={{
+                        position: 'fixed',
+                        inset: 0,
+                        background: 'rgba(0,0,0,0.9)',
+                        zIndex: 10005,
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        cursor: 'zoom-out',
+                        padding: '40px'
+                    }}
+                >
+                    <img
+                        src={program.routeMap}
+                        style={{ maxWidth: '100%', maxHeight: '100%', objectFit: 'contain', borderRadius: '12px' }}
+                        alt={`${program.title} Visual Itinerary Zoomed`}
+                    />
+                    <button
+                        type="button"
+                        onClick={() => setIsMapZoomed(false)}
+                        style={{ position: 'absolute', top: '24px', right: '24px', background: 'white', border: 'none', borderRadius: '50%', width: '40px', height: '40px', cursor: 'pointer', fontSize: '1.2rem' }}
+                    >
+                        <i className="bi bi-x"></i>
+                    </button>
+                </div>
+            )}
         </div>
     );
 };

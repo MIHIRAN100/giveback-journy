@@ -1,0 +1,802 @@
+/* Modern Admin Shell & Floating Dock Navigation Styles */
+.admin-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    padding-top: 86px;
+    background: #f4f6f9;
+    font-family: 'DM Sans', 'Inter', system-ui, -apple-system, sans-serif;
+    color: #0f172a;
+}
+
+.admin-shell ::selection {
+    background: rgba(59, 127, 186, 0.22);
+    color: #0f172a;
+}
+
+/* Minimal Top Context Bar */
+.admin-topbar {
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.06);
+    padding: 12px 36px;
+    position: sticky;
+    top: 86px;
+    z-index: 90;
+}
+
+.admin-topbar-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.admin-topbar-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.9rem;
+}
+
+.admin-topbar-badge {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, #3b7fba 0%, #245a8d 100%);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    box-shadow: 0 4px 12px rgba(59, 127, 186, 0.28);
+}
+
+.admin-topbar-title {
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.015em;
+}
+
+.admin-topbar-sep {
+    color: #cbd5e1;
+    font-weight: 500;
+}
+
+.admin-topbar-section {
+    font-weight: 700;
+    color: #3b7fba;
+    background: rgba(59, 127, 186, 0.1);
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+}
+
+.admin-topbar-user {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+}
+
+.admin-topbar-user-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    line-height: 1.2;
+}
+
+.admin-topbar-user-name {
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: #0f172a;
+}
+
+.admin-topbar-user-role {
+    font-size: 0.7rem;
+    color: #64748b;
+    font-weight: 500;
+}
+
+.admin-topbar-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #3b7fba 0%, #245a8d 100%);
+    color: #ffffff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 800;
+    text-decoration: none;
+    overflow: hidden;
+    border: 2px solid #ffffff;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+    flex-shrink: 0;
+}
+
+.admin-topbar-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Main Content Canvas — Full Width with Bottom Clearance for Dock */
+.admin-main {
+    flex: 1;
+    padding: 28px 36px 132px;
+    min-width: 0;
+}
+
+.admin-main-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+}
+
+/* Floating macOS-Style Glass Bottom Dock */
+.admin-dock-wrapper {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    transform: translateX(-50%);
+    z-index: 950;
+    pointer-events: none;
+    max-width: calc(100vw - 24px);
+}
+
+.admin-dock {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 6px;
+    padding: 9px 14px 8px;
+    border-radius: 26px;
+    background: rgba(26, 35, 50, 0.84);
+    backdrop-filter: blur(22px) saturate(180%);
+    -webkit-backdrop-filter: blur(22px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+        0 20px 50px rgba(15, 23, 42, 0.34),
+        0 4px 16px rgba(15, 23, 42, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.admin-dock-item {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    text-decoration: none;
+    color: rgba(226, 232, 240, 0.78);
+    padding: 0 4px;
+    outline: none;
+    transition: color 0.18s ease;
+}
+
+.admin-dock-item:hover,
+.admin-dock-item.active {
+    color: #ffffff;
+}
+
+.admin-dock-tile {
+    position: relative;
+    width: 46px;
+    height: 46px;
+    border-radius: 15px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    color: inherit;
+    cursor: pointer;
+}
+
+.admin-dock-tile i {
+    position: relative;
+    z-index: 2;
+    transition: color 0.18s ease;
+}
+
+.admin-dock-item.active .admin-dock-tile {
+    border-color: transparent;
+}
+
+.admin-dock-item.active .admin-dock-tile i {
+    color: #ffffff;
+}
+
+.admin-dock-active-bg {
+    position: absolute;
+    inset: -1px;
+    border-radius: 15px;
+    background: linear-gradient(135deg, #4b94d4 0%, #3b7fba 55%, #245a8d 100%);
+    box-shadow:
+        0 8px 20px rgba(59, 127, 186, 0.48),
+        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    z-index: 1;
+}
+
+.admin-dock-label {
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+    opacity: 0.82;
+    transition: opacity 0.18s ease, color 0.18s ease;
+}
+
+.admin-dock-item.active .admin-dock-label {
+    opacity: 1;
+    color: #7cc0f7;
+    font-weight: 700;
+}
+
+.admin-dock-dot {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #60a5fa;
+    box-shadow: 0 0 8px rgba(96, 165, 250, 0.9);
+    opacity: 0;
+    transform: scale(0.4);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.admin-dock-dot.visible {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.admin-dock-badge {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    z-index: 3;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #3b7fba;
+    color: #ffffff;
+    font-size: 0.65rem;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid #1a2332;
+    box-shadow: 0 2px 8px rgba(59, 127, 186, 0.55);
+}
+
+.admin-dock-divider {
+    width: 1px;
+    height: 36px;
+    margin: 0 4px 14px;
+    background: rgba(255, 255, 255, 0.14);
+    flex-shrink: 0;
+}
+
+.admin-dock-avatar-tile {
+    background: linear-gradient(135deg, #3b7fba 0%, #1e558a 100%);
+    color: #ffffff;
+    font-size: 0.85rem;
+    font-weight: 800;
+    overflow: hidden;
+}
+
+.admin-dock-avatar-tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 14px;
+}
+
+/* Floating Tooltip Above Dock Item */
+.admin-dock-tooltip {
+    position: absolute;
+    bottom: calc(100% + 14px);
+    left: 50%;
+    transform: translateX(-50%) translateY(6px);
+    background: rgba(15, 23, 42, 0.94);
+    color: #ffffff;
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 9px;
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    box-shadow: 0 10px 24px rgba(15, 23, 42, 0.28);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.16s ease;
+}
+
+.admin-dock-tooltip::after {
+    content: '';
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    transform: translateX(-50%) rotate(45deg);
+    width: 9px;
+    height: 9px;
+    background: rgba(15, 23, 42, 0.94);
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.admin-dock-tooltip-badge {
+    background: #3b7fba;
+    color: #ffffff;
+    font-size: 0.65rem;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 999px;
+}
+
+.admin-dock-item:hover .admin-dock-tooltip,
+.admin-dock-item:focus-visible .admin-dock-tooltip {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%) translateY(0);
+}
+
+/* Dashboard Header */
+.dash-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    margin-bottom: 28px;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.dash-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 5px 6px 5px 11px;
+    border-radius: 999px;
+    margin-bottom: 12px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(59, 127, 186, 0.18);
+    box-shadow:
+        0 2px 10px rgba(15, 23, 42, 0.05),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+
+.dash-kicker:hover {
+    border-color: rgba(59, 127, 186, 0.36);
+    box-shadow: 0 4px 14px rgba(59, 127, 186, 0.12);
+    transform: translateY(-1px);
+}
+
+.dash-live-signal {
+    position: relative;
+    width: 10px;
+    height: 10px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.dash-live-ping {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: rgba(59, 127, 186, 0.45);
+    animation: dashSonarPing 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.dash-live-dot {
+    position: relative;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #5aa0dc 0%, #3b7fba 100%);
+    box-shadow: 0 0 8px rgba(59, 127, 186, 0.65);
+}
+
+@keyframes dashSonarPing {
+    0% {
+        transform: scale(0.9);
+        opacity: 0.85;
+    }
+    75%, 100% {
+        transform: scale(2.35);
+        opacity: 0;
+    }
+}
+
+.dash-kicker-text {
+    font-size: 0.76rem;
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: -0.01em;
+}
+
+.dash-kicker-divider {
+    width: 1px;
+    height: 12px;
+    background: rgba(15, 23, 42, 0.12);
+}
+
+.dash-kicker-tag {
+    font-size: 0.64rem;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    color: #3b7fba;
+    background: linear-gradient(135deg, rgba(59, 127, 186, 0.14) 0%, rgba(96, 165, 250, 0.16) 100%);
+    padding: 3px 8px;
+    border-radius: 999px;
+    line-height: 1;
+}
+
+.dash-title {
+    margin: 0;
+    font-size: 1.85rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+}
+
+.dash-subtitle {
+    margin: 6px 0 0;
+    font-size: 0.9rem;
+    color: #64748b;
+}
+
+.dash-header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.dash-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border-radius: 11px;
+    font-family: inherit;
+    font-size: 0.85rem;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.18s ease;
+}
+
+.dash-btn-secondary {
+    background: #ffffff;
+    color: #334155;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.dash-btn-secondary:hover {
+    background: #f8fafc;
+    border-color: #cbd5e1;
+}
+
+.dash-btn-primary {
+    background: #2F3F4C;
+    color: #ffffff;
+    border: 1px solid #2F3F4C;
+    box-shadow: 0 4px 14px rgba(47, 63, 76, 0.22);
+}
+
+.dash-btn-primary:hover {
+    background: #24323d;
+    transform: translateY(-1px);
+}
+
+/* KPI Grid */
+.dash-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 18px;
+    margin-bottom: 24px;
+}
+
+.dash-kpi-card {
+    background: #ffffff;
+    padding: 20px 22px;
+    border-radius: 18px;
+    border: 1px solid rgba(15, 23, 42, 0.06);
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.03);
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.dash-kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.07);
+    border-color: rgba(47, 63, 76, 0.15);
+}
+
+.dash-kpi-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.dash-kpi-label {
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: #64748b;
+}
+
+.dash-kpi-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.05rem;
+}
+
+.dash-kpi-value-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.dash-kpi-value {
+    font-size: 1.85rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.025em;
+    line-height: 1.1;
+}
+
+.dash-kpi-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+}
+
+.dash-kpi-foot {
+    margin-top: 10px;
+    font-size: 0.75rem;
+    color: #94a3b8;
+    font-weight: 500;
+}
+
+/* Panels & Cards */
+.dash-card {
+    background: #ffffff;
+    border-radius: 20px;
+    padding: 24px;
+    border: 1px solid rgba(15, 23, 42, 0.06);
+    box-shadow: 0 4px 20px rgba(15, 23, 42, 0.03);
+}
+
+.dash-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+
+.dash-card-title {
+    margin: 0;
+    font-size: 1.08rem;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.01em;
+}
+
+.dash-card-sub {
+    margin: 3px 0 0;
+    font-size: 0.78rem;
+    color: #64748b;
+}
+
+/* Analytics & Content Grids */
+.dash-analytics-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 22px;
+    margin-bottom: 24px;
+}
+
+.dash-bottom-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 22px;
+}
+
+/* Filter Pills */
+.dash-filter-pills {
+    display: inline-flex;
+    background: #f1f5f9;
+    padding: 3px;
+    border-radius: 10px;
+    gap: 2px;
+}
+
+.dash-filter-pill {
+    border: none;
+    background: transparent;
+    color: #64748b;
+    font-family: inherit;
+    font-size: 0.76rem;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.dash-filter-pill.active {
+    background: #ffffff;
+    color: #0f172a;
+    box-shadow: 0 1px 4px rgba(15, 23, 42, 0.08);
+}
+
+/* Table */
+.dash-table-wrap {
+    overflow-x: auto;
+    max-height: 420px;
+    overflow-y: auto;
+}
+
+.dash-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    font-size: 0.875rem;
+}
+
+.dash-table thead th {
+    position: sticky;
+    top: 0;
+    background: #ffffff;
+    z-index: 5;
+    padding: 0 10px 14px;
+    color: #94a3b8;
+    font-weight: 700;
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.dash-table thead th:first-child {
+    padding-left: 4px;
+}
+
+.dash-table tbody tr {
+    border-bottom: 1px solid #f8fafc;
+    transition: background 0.15s ease;
+}
+
+.dash-table tbody tr:hover {
+    background: #f8fafc;
+}
+
+.dash-table tbody td {
+    padding: 14px 10px;
+    vertical-align: middle;
+}
+
+.dash-table tbody td:first-child {
+    padding-left: 4px;
+}
+
+.dash-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: capitalize;
+}
+
+.dash-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+}
+
+/* Progress Bars */
+.dash-progress-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    overflow: hidden;
+    margin-top: 8px;
+}
+
+.dash-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.5s ease;
+}
+
+/* Responsive */
+@media (max-width: 1200px) {
+    .dash-kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .dash-analytics-grid,
+    .dash-bottom-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 900px) {
+    .admin-topbar {
+        padding: 10px 16px;
+    }
+
+    .admin-topbar-user-meta {
+        display: none;
+    }
+
+    .admin-main {
+        padding: 20px 16px 118px;
+    }
+
+    .admin-dock {
+        gap: 3px;
+        padding: 8px 10px 7px;
+        border-radius: 22px;
+    }
+
+    .admin-dock-tile {
+        width: 42px;
+        height: 42px;
+        border-radius: 13px;
+        font-size: 1.08rem;
+    }
+
+    .admin-dock-active-bg {
+        border-radius: 13px;
+    }
+}
+
+@media (max-width: 560px) {
+    .dash-kpi-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-dock-label,
+    .admin-dock-divider,
+    .admin-dock-profile {
+        display: none;
+    }
+
+    .admin-dock {
+        gap: 6px;
+        padding: 8px 12px 6px;
+    }
+}
