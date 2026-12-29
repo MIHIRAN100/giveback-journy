@@ -145,12 +145,45 @@ const VolunteerOpportunities = () => {
                     }
                 }
 
+                @media (max-width: 768px) {
+                    section.volunteer-opp-section {
+                        padding: 30px 14px !important;
+                    }
+                    .volunteer-opp-header {
+                        margin-bottom: 12px !important;
+                    }
+                    .volunteer-tag {
+                        font-size: 0.68rem !important;
+                        margin-bottom: 4px !important;
+                    }
+                    .volunteer-opp-title {
+                        font-size: 1.4rem !important;
+                        line-height: 1.2 !important;
+                    }
+                    .volunteer-tab-wrapper {
+                        margin-bottom: 16px !important;
+                    }
+                    .volunteer-tab-list {
+                        gap: 18px !important;
+                    }
+                    .volunteer-tab-item {
+                        padding: 8px 0 10px 0 !important;
+                        font-size: 0.82rem !important;
+                    }
+                    .volunteer-card-grid {
+                        gap: 14px !important;
+                    }
+                    .opp-card-modern {
+                        border-radius: 16px !important;
+                    }
+                    .opp-card-img-wrap {
+                        height: 140px !important;
+                    }
+                }
+
                 @media (max-width: 580px) {
                     .volunteer-card-grid {
                         grid-template-columns: 1fr;
-                    }
-                    .volunteer-opp-title {
-                        font-size: 1.8rem;
                     }
                 }
 

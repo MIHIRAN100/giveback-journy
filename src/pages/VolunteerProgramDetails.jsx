@@ -434,7 +434,9 @@ const VolunteerProgramDetails = () => {
                                 @media (max-width: 600px) {
                                     .modern-vol-gallery {
                                         grid-template-columns: repeat(2, 1fr);
-                                        grid-auto-rows: 150px;
+                                        grid-auto-rows: 112px;
+                                        gap: 6px;
+                                        border-radius: 12px;
                                     }
                                     .modern-vol-gallery-item:nth-child(1) { grid-column: 1 / span 2; grid-row: 1 / span 2; }
                                     .modern-vol-gallery-item:nth-child(n+2) { grid-column: span 1; grid-row: span 1; }
@@ -614,9 +616,9 @@ const VolunteerProgramDetails = () => {
                                 <span style={{ fontSize: '0.7rem', fontWeight: 800, color: 'var(--primary-green)', textTransform: 'uppercase', letterSpacing: '2px', display: 'block', marginBottom: '6px' }}>Key Details</span>
                                 <h2 className="section-heading-modern" style={{ margin: 0 }}>Program Highlights</h2>
                             </div>
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '20px' }}>
+                            <div className="vpd-highlights-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(290px, 1fr))', gap: '20px' }}>
                                 {program.highlights.map((highlight, idx) => (
-                                    <div key={idx} style={{ 
+                                    <div key={idx} className="vpd-highlight-card" style={{ 
                                         display: 'flex', 
                                         alignItems: 'center', 
                                         gap: '16px', 
@@ -626,21 +628,24 @@ const VolunteerProgramDetails = () => {
                                         border: '1px solid rgba(0,0,0,0.02)',
                                         boxShadow: '0 4px 15px rgba(0,0,0,0.02)'
                                     }}>
-                                    <div style={{
-                                        background: 'var(--primary-green)',
-                                        width: '28px',
-                                        height: '28px',
-                                        borderRadius: '50%',
-                                        display: 'flex',
-                                        alignItems: 'center',
-                                        justifyContent: 'center',
-                                        color: 'white',
-                                        flexShrink: 0,
-                                        fontSize: '0.9rem'
-                                    }}>
-                                        <i className="bi bi-check-lg"></i>
+                                    <div className="vpd-highlight-top">
+                                        <div className="vpd-highlight-icon" style={{
+                                            background: 'var(--primary-green)',
+                                            width: '28px',
+                                            height: '28px',
+                                            borderRadius: '50%',
+                                            display: 'flex',
+                                            alignItems: 'center',
+                                            justifyContent: 'center',
+                                            color: 'white',
+                                            flexShrink: 0,
+                                            fontSize: '0.9rem'
+                                        }}>
+                                            <i className="bi bi-check-lg"></i>
+                                        </div>
+                                        <span className="vpd-highlight-num" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
                                     </div>
-                                    <span style={{ fontSize: '1rem', fontWeight: 600, color: '#1d1d1f', lineHeight: 1.4 }}>{highlight}</span>
+                                    <span className="vpd-highlight-text" style={{ fontSize: '1rem', fontWeight: 600, color: '#1d1d1f', lineHeight: 1.4 }}>{highlight}</span>
                                 </div>
                             ))}
                         </div>
@@ -674,7 +679,7 @@ const VolunteerProgramDetails = () => {
                                 return (
                                 <div style={program.routeMap ? { display: 'flex', flexWrap: 'wrap', gap: '36px', alignItems: 'flex-start' } : undefined}>
                                     {program.routeMap && (
-                                        <div style={{ flex: '1 1 340px', maxWidth: '460px', width: '100%', position: 'sticky', top: '155px', alignSelf: 'start' }}>
+                                        <div className="vpd-route-map-col" style={{ flex: '1 1 340px', maxWidth: '460px', width: '100%', position: 'sticky', top: '155px', alignSelf: 'start' }}>
                                             <div
                                                 onClick={() => setIsMapZoomed(true)}
                                                 style={{
@@ -998,7 +1003,7 @@ const VolunteerProgramDetails = () => {
                                     })()}
                                 </div>
                             ) : (
-                                <div style={{ color: '#424245', fontSize: '1.05rem', lineHeight: 1.7, textAlign: 'left' }}>
+                                <div className="vpd-info-body" style={{ color: '#424245', fontSize: '1.05rem', lineHeight: 1.7, textAlign: 'left' }}>
                                     {(() => {
                                         const elements = [];
                                         let currentList = [];
@@ -1053,38 +1058,38 @@ const VolunteerProgramDetails = () => {
                         <div style={{ marginBottom: '24px' }}>
                             <h2 style={{ fontSize: '1.8rem', fontWeight: 800, color: '#1d1d1f', margin: 0 }}>Volunteer schedule example</h2>
                         </div>
-                        <div style={{ color: '#424245', fontSize: '1.05rem', lineHeight: 1.7 }}>
+                        <div className="vpd-info-body" style={{ color: '#424245', fontSize: '1.05rem', lineHeight: 1.7 }}>
                             <p style={{ marginBottom: '16px', fontWeight: 700, color: 'var(--primary-green)' }}>Weekdays:</p>
                             <p style={{ marginBottom: '16px' }}>Volunteers generally spend around 4–6 hours per day at their project placements. Most placements operate with a morning session followed by a lunch break and an afternoon session. Exact working hours may vary depending on the project, local conditions, and the needs of the community.</p>
                             <p style={{ marginBottom: '24px' }}>A typical weekday may look like this:</p>
                             
-                            <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '24px' }}>
-                                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(120px, 160px) 1fr', gap: '16px' }}>
-                                    <div style={{ fontWeight: 800, color: '#424245', fontSize: '0.95rem' }}>07:00 – 08:00 AM</div>
+                            <div className="vpd-schedule-list" style={{ display: 'flex', flexDirection: 'column', gap: '16px', marginBottom: '24px' }}>
+                                <div className="vpd-schedule-row" style={{ display: 'grid', gridTemplateColumns: 'minmax(120px, 160px) 1fr', gap: '16px' }}>
+                                    <div className="vpd-schedule-time" style={{ fontWeight: 800, color: '#424245', fontSize: '0.95rem' }}>07:00 – 08:00 AM</div>
                                     <div>Enjoy breakfast with fellow volunteers at the accommodation and prepare for the day ahead.</div>
                                 </div>
-                                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(120px, 160px) 1fr', gap: '16px' }}>
-                                    <div style={{ fontWeight: 800, color: '#424245', fontSize: '0.95rem' }}>08:30 – 08:45 AM</div>
+                                <div className="vpd-schedule-row" style={{ display: 'grid', gridTemplateColumns: 'minmax(120px, 160px) 1fr', gap: '16px' }}>
+                                    <div className="vpd-schedule-time" style={{ fontWeight: 800, color: '#424245', fontSize: '0.95rem' }}>08:30 – 08:45 AM</div>
                                     <div>Travel to the project site with the local team and receive instructions for the day's activities.</div>
                                 </div>
-                                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(120px, 160px) 1fr', gap: '16px' }}>
-                                    <div style={{ fontWeight: 800, color: '#424245', fontSize: '0.95rem' }}>09:00 AM – 12:00 PM</div>
+                                <div className="vpd-schedule-row" style={{ display: 'grid', gridTemplateColumns: 'minmax(120px, 160px) 1fr', gap: '16px' }}>
+                                    <div className="vpd-schedule-time" style={{ fontWeight: 800, color: '#424245', fontSize: '0.95rem' }}>09:00 AM – 12:00 PM</div>
                                     <div>Morning project session. Volunteers participate in activities alongside local staff and community members. Duties will vary depending on the chosen project and may include teaching, childcare, renovation work, community outreach, or observational experiences.</div>
                                 </div>
-                                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(120px, 160px) 1fr', gap: '16px' }}>
-                                    <div style={{ fontWeight: 800, color: '#424245', fontSize: '0.95rem' }}>12:00 PM – 01:00 PM</div>
+                                <div className="vpd-schedule-row" style={{ display: 'grid', gridTemplateColumns: 'minmax(120px, 160px) 1fr', gap: '16px' }}>
+                                    <div className="vpd-schedule-time" style={{ fontWeight: 800, color: '#424245', fontSize: '0.95rem' }}>12:00 PM – 01:00 PM</div>
                                     <div>Lunch break. Volunteers may return to the accommodation or enjoy lunch near the placement, depending on the location.</div>
                                 </div>
-                                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(120px, 160px) 1fr', gap: '16px' }}>
-                                    <div style={{ fontWeight: 800, color: '#424245', fontSize: '0.95rem' }}>01:30 PM – 03:30 PM</div>
+                                <div className="vpd-schedule-row" style={{ display: 'grid', gridTemplateColumns: 'minmax(120px, 160px) 1fr', gap: '16px' }}>
+                                    <div className="vpd-schedule-time" style={{ fontWeight: 800, color: '#424245', fontSize: '0.95rem' }}>01:30 PM – 03:30 PM</div>
                                     <div>Break for lesson planning if required or you will be able to relax a bit.</div>
                                 </div>
-                                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(120px, 160px) 1fr', gap: '16px' }}>
-                                    <div style={{ fontWeight: 800, color: '#424245', fontSize: '0.95rem' }}>03:30 PM – 05:30 PM</div>
+                                <div className="vpd-schedule-row" style={{ display: 'grid', gridTemplateColumns: 'minmax(120px, 160px) 1fr', gap: '16px' }}>
+                                    <div className="vpd-schedule-time" style={{ fontWeight: 800, color: '#424245', fontSize: '0.95rem' }}>03:30 PM – 05:30 PM</div>
                                     <div>Afternoon project session. Continue working with local staff and contribute to ongoing activities and community initiatives. Return to the volunteer accommodation. Free time can be used to relax, explore the local area, or spend time with other participants.</div>
                                 </div>
-                                <div style={{ display: 'grid', gridTemplateColumns: 'minmax(120px, 160px) 1fr', gap: '16px' }}>
-                                    <div style={{ fontWeight: 800, color: '#424245', fontSize: '0.95rem' }}>07:00 PM – 08:00 PM</div>
+                                <div className="vpd-schedule-row" style={{ display: 'grid', gridTemplateColumns: 'minmax(120px, 160px) 1fr', gap: '16px' }}>
+                                    <div className="vpd-schedule-time" style={{ fontWeight: 800, color: '#424245', fontSize: '0.95rem' }}>07:00 PM – 08:00 PM</div>
                                     <div>Dinner is served at the volunteer accommodation, providing an opportunity to share experiences and connect with volunteers from around the world.</div>
                                 </div>
                             </div>
@@ -1114,7 +1119,7 @@ const VolunteerProgramDetails = () => {
 
             {/* Cinematic Image Break */}
             {program.galleryImages && program.galleryImages.length > 1 && (
-                <div style={{
+                <div className="vpd-stay-eat-break" style={{
                     position: 'relative',
                     minHeight: '420px',
                     width: '100%',
@@ -1134,7 +1139,7 @@ const VolunteerProgramDetails = () => {
                             zIndex: 1
                         }}
                     />
-                    <div style={{
+                    <div className="vpd-stay-eat-overlay" style={{
                         position: 'relative',
                         width: '100%',
                         background: 'linear-gradient(135deg, rgba(0,0,0,0.7) 0%, rgba(0,0,0,0.4) 60%, rgba(0,0,0,0.6) 100%)',
@@ -1143,7 +1148,7 @@ const VolunteerProgramDetails = () => {
                         padding: '50px 5%',
                         zIndex: 2
                     }}>
-                        <div style={{ 
+                        <div className="vpd-stay-eat-inner" style={{ 
                             maxWidth: '1200px', 
                             margin: '0 auto', 
                             width: '100%',
@@ -1154,7 +1159,7 @@ const VolunteerProgramDetails = () => {
                             flexWrap: 'wrap'
                         }}>
                             {/* Left side info */}
-                            <div style={{ flex: '1 1 500px', minWidth: '300px' }}>
+                            <div className="vpd-stay-eat-copy" style={{ flex: '1 1 500px', minWidth: '300px' }}>
                                 <span style={{
                                     fontSize: '0.75rem',
                                     fontWeight: 800,
@@ -1173,7 +1178,7 @@ const VolunteerProgramDetails = () => {
                                     lineHeight: 1.15,
                                     textShadow: '0 2px 20px rgba(0,0,0,0.4)'
                                 }}>Where you'll stay & what you'll eat</h3>
-                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '20px', marginTop: '28px', textShadow: '0 2px 10px rgba(0,0,0,0.5)' }}>
+                                <div className="vpd-stay-eat-amenities" style={{ display: 'flex', flexWrap: 'wrap', gap: '20px', marginTop: '28px', textShadow: '0 2px 10px rgba(0,0,0,0.5)' }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '10px', color: 'white', fontWeight: 600, fontSize: '0.98rem' }}>
                                         <i className="bi bi-house-door" style={{ fontSize: '1.35rem', color: 'var(--primary-green)' }}></i> Private & Shared Rooms
                                     </div>
@@ -1323,7 +1328,7 @@ const VolunteerProgramDetails = () => {
                         </div>
                         <p className="section-text-modern" style={{ marginBottom: '35px' }}>{program.accommodation.description}</p>
                         
-                        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: '24px', marginBottom: '45px' }}>
+                        <div className="vpd-accom-options-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(380px, 1fr))', gap: '24px', marginBottom: '45px' }}>
                             {program.accommodation.options.map((opt, idx) => (
                                 <div key={idx} style={{ 
                                     padding: '30px 35px', 
@@ -1346,9 +1351,9 @@ const VolunteerProgramDetails = () => {
                             ))}
                         </div>
 
-                        <div style={{ background: sectionBg === 'white-bg' ? '#f5f5f7' : '#ffffff', padding: '30px 35px', borderRadius: '24px', border: '1px solid rgba(0,0,0,0.01)' }}>
+                        <div className="vpd-glance-specs-card" style={{ background: sectionBg === 'white-bg' ? '#f5f5f7' : '#ffffff', padding: '30px 35px', borderRadius: '24px', border: '1px solid rgba(0,0,0,0.01)' }}>
                             <h4 style={{ fontSize: '1.2rem', fontWeight: 800, color: '#1d1d1f', marginBottom: '15px', letterSpacing: '-0.01em' }}>At a glance specs</h4>
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '15px' }}>
+                            <div className="vpd-glance-specs-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', gap: '15px' }}>
                                 {program.accommodation.features.map((feat, idx) => (
                                     <div key={idx} style={{ display: 'flex', justifyContent: 'space-between', padding: '12px 0', borderBottom: '1px solid #e5e5ea' }}>
                                         <span style={{ color: '#86868b', fontWeight: 600, fontSize: '0.95rem' }}>{feat.label}</span>
@@ -1359,7 +1364,7 @@ const VolunteerProgramDetails = () => {
                         </div>
 
                         {/* 🚌 Transport Notice — under Accommodation */}
-                        <div style={{
+                        <div className="vpd-transport-notice" style={{
                             marginTop: '32px',
                             background: 'linear-gradient(135deg, #0a2e1a 0%, #0f3d22 100%)',
                             borderRadius: '20px',
@@ -1514,13 +1519,13 @@ const VolunteerProgramDetails = () => {
                         {/* Desktop Layout Uses CSS Grid or Flex, we use flex wrap for responsiveness */}
                         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '30px' }}>
                             {/* Left Column: Pricing Table */}
-                            <div style={{ flex: '1 1 520px', background: '#ffffff', borderRadius: '22px', border: '1px solid #e2e8f0', overflow: 'hidden', boxShadow: '0 14px 36px -10px rgba(15, 23, 42, 0.08)' }}>
-                                <div style={{ 
+                            <div className="vpd-pricing-card" style={{ flex: '1 1 520px', background: '#ffffff', borderRadius: '22px', border: '1px solid #e2e8f0', overflow: 'hidden', boxShadow: '0 14px 36px -10px rgba(15, 23, 42, 0.08)' }}>
+                                <div className="vpd-pricing-card-head" style={{ 
                                     background: 'linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%)', 
                                     padding: '20px 28px', 
                                     borderBottom: '1px solid #e2e8f0'
                                 }}>
-                                    <div style={{ display: 'grid', gridTemplateColumns: '130px 1fr', gap: '16px', alignItems: 'center' }}>
+                                    <div className="vpd-pricing-head-grid" style={{ display: 'grid', gridTemplateColumns: '130px 1fr', gap: '16px', alignItems: 'center' }}>
                                         <div style={{ fontWeight: 800, textTransform: 'uppercase', letterSpacing: '1px', fontSize: '0.72rem', color: '#475569' }}>Duration</div>
                                         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
                                             <div>
@@ -1547,7 +1552,7 @@ const VolunteerProgramDetails = () => {
                                         const isBestValue = wIdx === weeksArr.length - 1;
                                         const rowDefaultBg = isBestValue ? 'rgba(16, 185, 129, 0.03)' : '#ffffff';
                                         return (
-                                            <div key={week} style={{ 
+                                            <div key={week} className="vpd-pricing-row" style={{ 
                                                 display: 'grid', 
                                                 gridTemplateColumns: '130px 1fr', 
                                                 gap: '16px', 
@@ -1622,7 +1627,7 @@ const VolunteerProgramDetails = () => {
                                     transition: 'max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease',
                                     opacity: showImportantNotes ? 1 : 0
                                 }}>
-                                    <ul style={{ paddingLeft: '20px', color: '#424245', fontSize: '1rem', lineHeight: 1.6, margin: 0, paddingBottom: '20px' }}>
+                                    <ul className="vpd-notes-list" style={{ paddingLeft: '20px', color: '#424245', fontSize: '1rem', lineHeight: 1.6, margin: 0, paddingBottom: '20px' }}>
                                         <li style={{ marginBottom: '12px' }}>
                                             <span style={{ fontWeight: 700, color: 'var(--primary-green)' }}>No Registration Fee:</span> Unlike other platforms, Giveback Journeys does not charge an extra application or registration fee. 
                                         </li>
@@ -1648,7 +1653,7 @@ const VolunteerProgramDetails = () => {
                     </div>
 
                     {/* What's Included */}
-                    <div style={{ background: '#fafafa', padding: '30px', borderRadius: '16px', border: '1px solid #eaeaea' }}>
+                    <div className="vpd-included-box" style={{ background: '#fafafa', padding: '30px', borderRadius: '16px', border: '1px solid #eaeaea' }}>
                         <div 
                             onClick={() => setShowWhatsIncluded(!showWhatsIncluded)}
                             style={{ borderBottom: showWhatsIncluded ? '1px solid #eaeaea' : '1px solid transparent', paddingBottom: '16px', marginBottom: showWhatsIncluded ? '24px' : '0', display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer', transition: 'all 0.3s ease' }}
@@ -1664,7 +1669,7 @@ const VolunteerProgramDetails = () => {
                             transition: 'max-height 0.5s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s ease',
                             opacity: showWhatsIncluded ? 1 : 0
                         }}>
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '16px' }}>
+                            <div className="vpd-included-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '16px' }}>
                                 {[
                                     "Breakfast, lunch and dinner",
                                     "Airport pick-up",
@@ -1739,7 +1744,7 @@ const VolunteerProgramDetails = () => {
 
 
             {/* Reviews Section */}
-            <div style={{
+            <div className="vpd-reviews-section" style={{
                 padding: '80px 0 70px',
                 background: '#fafafa',
                 borderTop: '1px solid #f0f0f0',
@@ -1792,7 +1797,7 @@ const VolunteerProgramDetails = () => {
                     scrollbarWidth: 'none',
                 }}>
                     {reviews.map((r, idx) => (
-                        <div key={idx} style={{
+                        <div key={idx} className="vpd-review-card" style={{
                             flex: '0 0 300px',
                             background: '#ffffff',
                             borderRadius: '20px',
@@ -2157,7 +2162,141 @@ const VolunteerProgramDetails = () => {
                     border-radius: 10px;
                 }
                 
+                .vpd-highlight-top {
+                    display: flex;
+                    align-items: center;
+                    flex-shrink: 0;
+                }
+                .vpd-highlight-num {
+                    display: none;
+                }
+
                 @media (max-width: 768px) {
+                    /* Program Highlights: Modern Asymmetric Bento Grid */
+                    .vpd-highlights-grid {
+                        grid-template-columns: repeat(2, 1fr) !important;
+                        gap: 9px !important;
+                    }
+                    .vpd-highlight-card {
+                        flex-direction: column !important;
+                        align-items: flex-start !important;
+                        gap: 9px !important;
+                        padding: 12px 12px 13px !important;
+                        border-radius: 14px !important;
+                        border: 1px solid rgba(15, 23, 42, 0.06) !important;
+                        box-shadow: 0 4px 12px rgba(15, 23, 42, 0.03) !important;
+                    }
+                    .vpd-highlight-top {
+                        width: 100%;
+                        justify-content: space-between;
+                    }
+                    .vpd-highlight-icon {
+                        width: 24px !important;
+                        height: 24px !important;
+                        font-size: 0.72rem !important;
+                        border-radius: 8px !important;
+                        background: rgba(27, 163, 82, 0.12) !important;
+                        color: var(--primary-green) !important;
+                    }
+                    .vpd-highlight-num {
+                        display: inline-block;
+                        font-size: 0.64rem;
+                        font-weight: 800;
+                        color: #94a3b8;
+                        letter-spacing: 0.04em;
+                    }
+                    .vpd-highlight-text {
+                        font-size: 0.76rem !important;
+                        font-weight: 700 !important;
+                        line-height: 1.38 !important;
+                        color: #0f172a !important;
+                    }
+                    /* Featured Spotlight First Highlight */
+                    .vpd-highlight-card:first-child {
+                        grid-column: 1 / -1 !important;
+                        flex-direction: row !important;
+                        align-items: center !important;
+                        gap: 11px !important;
+                        padding: 13px 14px !important;
+                        background: linear-gradient(135deg, #f0f7fc 0%, #ffffff 100%) !important;
+                        border: 1px solid rgba(59, 127, 186, 0.24) !important;
+                    }
+                    .vpd-highlight-card:first-child .vpd-highlight-top {
+                        width: auto;
+                    }
+                    .vpd-highlight-card:first-child .vpd-highlight-num {
+                        display: none;
+                    }
+                    .vpd-highlight-card:first-child .vpd-highlight-icon {
+                        width: 30px !important;
+                        height: 30px !important;
+                        border-radius: 10px !important;
+                        font-size: 0.85rem !important;
+                        background: linear-gradient(135deg, #3b7fba 0%, #245a8d 100%) !important;
+                        color: #ffffff !important;
+                        box-shadow: 0 4px 10px rgba(59, 127, 186, 0.28);
+                    }
+                    .vpd-highlight-card:first-child .vpd-highlight-text {
+                        font-size: 0.83rem !important;
+                    }
+                    /* Balance orphan last card when total count is even */
+                    .vpd-highlight-card:last-child:nth-child(even) {
+                        grid-column: 1 / -1 !important;
+                        flex-direction: row !important;
+                        align-items: center !important;
+                        gap: 11px !important;
+                        padding: 12px 14px !important;
+                    }
+                    .vpd-highlight-card:last-child:nth-child(even) .vpd-highlight-top {
+                        width: auto;
+                    }
+                    .vpd-highlight-card:last-child:nth-child(even) .vpd-highlight-num {
+                        display: none;
+                    }
+                    .vpd-route-map-col {
+                        position: static !important;
+                        top: auto !important;
+                        max-width: 100% !important;
+                    }
+                    .volunteer-details-page {
+                        padding-bottom: 84px !important;
+                        overflow-x: clip;
+                    }
+                    /* Hero compact & flush */
+                    .volunteer-details-page .hero-apple {
+                        margin-top: 0 !important;
+                        height: auto !important;
+                        min-height: 235px !important;
+                        padding: 26px 0 22px !important;
+                    }
+                    .volunteer-details-page .hero-apple > div:last-child {
+                        padding: 0 14px !important;
+                    }
+                    .volunteer-details-page .hero-apple h1 {
+                        font-size: 1.55rem !important;
+                        line-height: 1.15 !important;
+                        margin-bottom: 8px !important;
+                    }
+                    .volunteer-details-page .hero-apple p {
+                        font-size: 0.84rem !important;
+                        line-height: 1.45 !important;
+                    }
+                    /* Sticky Subnav: keep links visible & scrollable */
+                    .local-subnav {
+                        scrollbar-width: none;
+                        -ms-overflow-style: none;
+                    }
+                    .local-subnav::-webkit-scrollbar {
+                        display: none;
+                    }
+                    .local-subnav > div {
+                        padding: 10px 14px !important;
+                        gap: 16px !important;
+                    }
+                    .subnav-link {
+                        display: inline-block !important;
+                        font-size: 0.76rem !important;
+                    }
                     .subnav-location {
                         font-size: 0.65rem !important;
                         letter-spacing: 1px !important;
@@ -2171,38 +2310,305 @@ const VolunteerProgramDetails = () => {
                         font-size: 0.75rem !important;
                     }
                     .skills-bucket-widget {
-                        bottom: 105px !important;
-                        right: 5% !important;
-                        left: 5% !important;
+                        bottom: 86px !important;
+                        right: 14px !important;
+                        left: 14px !important;
                         width: auto !important;
                         max-width: none !important;
                         box-shadow: 0 15px 35px rgba(0,0,0,0.15) !important;
-                        border-radius: 20px !important;
-                        padding: 16px !important;
+                        border-radius: 16px !important;
+                        padding: 14px !important;
                     }
-                    .local-subnav > div {
-                        padding: 10px 4% !important;
+                    /* Section spacing & typography */
+                    .detail-section {
+                        padding: 24px 0 !important;
                     }
-                    .subnav-link {
-                        display: none !important;
+                    .detail-section-inner {
+                        padding: 0 14px !important;
                     }
                     .section-card {
-                        padding: 30px 0 !important;
+                        padding: 16px 0 !important;
+                        margin-bottom: 16px !important;
                     }
+                    .section-card:last-child {
+                        padding-bottom: 0 !important;
+                        margin-bottom: 0 !important;
+                    }
+                    .volunteer-details-page .section-heading-modern,
+                    .volunteer-details-page h2 {
+                        font-size: 1.28rem !important;
+                        line-height: 1.22 !important;
+                    }
+                    .volunteer-details-page .section-text-modern,
+                    .volunteer-details-page #overview p,
+                    .volunteer-details-page .vpd-info-body,
+                    .volunteer-details-page .section-card p,
+                    .volunteer-details-page .section-card li,
+                    .volunteer-details-page .vpd-notes-list,
+                    .volunteer-details-page .vpd-notes-list li {
+                        font-size: 0.8rem !important;
+                        line-height: 1.56 !important;
+                    }
+                    .volunteer-details-page .section-card p {
+                        margin-bottom: 10px !important;
+                    }
+                    .volunteer-details-page .section-card p:last-child {
+                        margin-bottom: 0 !important;
+                    }
+                    .volunteer-details-page .section-card ul {
+                        padding-left: 16px !important;
+                        margin-bottom: 12px !important;
+                    }
+                    .volunteer-details-page .section-card li {
+                        margin-bottom: 5px !important;
+                    }
+                    .volunteer-details-page .section-card > div:first-child {
+                        margin-bottom: 12px !important;
+                    }
+                    .volunteer-details-page .timeline-item {
+                        margin-bottom: 14px !important;
+                    }
+                    .volunteer-details-page .timeline-content {
+                        padding: 13px 14px !important;
+                        border-radius: 14px !important;
+                    }
+                    .volunteer-details-page .timeline-content h3 {
+                        font-size: 0.94rem !important;
+                        margin-bottom: 4px !important;
+                    }
+                    .volunteer-details-page .timeline-content p {
+                        font-size: 0.8rem !important;
+                        line-height: 1.5 !important;
+                    }
+                    .volunteer-details-page .vpd-notes-list li {
+                        margin-bottom: 8px !important;
+                    }
+                    /* 4-card Bento Specs */
+                    .bento-grid {
+                        grid-template-columns: repeat(2, 1fr) !important;
+                        gap: 8px !important;
+                        margin-bottom: 18px !important;
+                    }
+                    .bento-card {
+                        padding: 11px 10px !important;
+                        border-radius: 13px !important;
+                        gap: 9px !important;
+                    }
+                    .bento-card > div:first-child {
+                        width: 30px !important;
+                        height: 30px !important;
+                        font-size: 0.92rem !important;
+                        border-radius: 8px !important;
+                    }
+                    .bento-card > div:last-child > div:nth-child(1) {
+                        font-size: 0.58rem !important;
+                    }
+                    .bento-card > div:last-child > div:nth-child(2) {
+                        font-size: 0.78rem !important;
+                    }
+                    /* Skills highlight cards */
+                    .skill-highlight-card {
+                        padding: 12px 13px !important;
+                        gap: 10px !important;
+                        border-radius: 13px !important;
+                    }
+                    /* Schedule stacked cleanly */
+                    .vpd-schedule-list {
+                        gap: 8px !important;
+                        margin-bottom: 16px !important;
+                    }
+                    .vpd-schedule-row {
+                        display: flex !important;
+                        flex-direction: column !important;
+                        gap: 3px !important;
+                        padding: 10px 12px !important;
+                        background: #ffffff;
+                        border: 1px solid rgba(0, 0, 0, 0.06);
+                        border-radius: 10px;
+                        font-size: 0.82rem !important;
+                        line-height: 1.48 !important;
+                    }
+                    .vpd-schedule-time {
+                        font-size: 0.75rem !important;
+                        color: var(--primary-green) !important;
+                    }
+                    /* Cinematic Stay & Eat */
+                    .vpd-stay-eat-break {
+                        min-height: 0 !important;
+                    }
+                    .vpd-stay-eat-overlay {
+                        padding: 26px 14px !important;
+                    }
+                    .vpd-stay-eat-inner {
+                        gap: 16px !important;
+                    }
+                    .vpd-stay-eat-copy {
+                        flex: 1 1 100% !important;
+                        min-width: 0 !important;
+                    }
+                    .vpd-stay-eat-copy h3 {
+                        font-size: 1.32rem !important;
+                    }
+                    .vpd-stay-eat-amenities {
+                        display: grid !important;
+                        grid-template-columns: 1fr 1fr !important;
+                        gap: 9px 10px !important;
+                        margin-top: 14px !important;
+                    }
+                    .vpd-stay-eat-amenities > div {
+                        font-size: 0.78rem !important;
+                        gap: 6px !important;
+                    }
+                    .vpd-stay-eat-amenities i {
+                        font-size: 1rem !important;
+                    }
+                    .stay-eat-cards-container {
+                        display: grid !important;
+                        grid-template-columns: repeat(3, 1fr) !important;
+                        gap: 8px !important;
+                        width: 100% !important;
+                        margin-top: 8px !important;
+                        padding: 0 !important;
+                    }
+                    .stay-eat-card {
+                        width: 100% !important;
+                        height: 132px !important;
+                        border-radius: 14px !important;
+                    }
+                    .stay-eat-card > div {
+                        bottom: 8px !important;
+                        padding: 4px 8px !important;
+                    }
+                    .stay-eat-card span {
+                        font-size: 0.62rem !important;
+                    }
+                    /* Fix Accommodation horizontal overflow & tighten cards */
+                    .vpd-accom-options-grid {
+                        grid-template-columns: 1fr !important;
+                        gap: 12px !important;
+                        margin-bottom: 18px !important;
+                    }
+                    .config-tile {
+                        padding: 16px 15px !important;
+                        border-radius: 16px !important;
+                    }
+                    .config-tile h3 {
+                        font-size: 1.05rem !important;
+                    }
+                    .config-tile p {
+                        font-size: 0.84rem !important;
+                        line-height: 1.5 !important;
+                    }
+                    .vpd-glance-specs-card {
+                        padding: 16px 15px !important;
+                        border-radius: 16px !important;
+                    }
+                    .vpd-glance-specs-grid {
+                        grid-template-columns: 1fr !important;
+                        gap: 4px !important;
+                    }
+                    .vpd-glance-specs-grid span {
+                        font-size: 0.82rem !important;
+                    }
+                    .vpd-transport-notice {
+                        margin-top: 16px !important;
+                        padding: 16px 14px !important;
+                        border-radius: 16px !important;
+                        flex-direction: column !important;
+                        gap: 12px !important;
+                    }
+                    .vpd-transport-notice h3 {
+                        font-size: 0.98rem !important;
+                    }
+                    .vpd-transport-notice p,
+                    .vpd-transport-notice span {
+                        font-size: 0.8rem !important;
+                        line-height: 1.5 !important;
+                    }
+                    /* Compact Meals Cards */
+                    .meals-grid {
+                        gap: 10px !important;
+                    }
+                    .meal-card {
+                        min-height: 175px !important;
+                        padding: 16px 15px !important;
+                        border-radius: 16px !important;
+                        gap: 6px !important;
+                    }
+                    .meal-card h3 {
+                        font-size: 1.08rem !important;
+                    }
+                    .meal-card p {
+                        font-size: 0.82rem !important;
+                        line-height: 1.45 !important;
+                    }
+                    /* Pricing Table & Included */
+                    .vpd-pricing-card {
+                        flex: 1 1 100% !important;
+                        min-width: 0 !important;
+                        border-radius: 16px !important;
+                    }
+                    .vpd-pricing-card-head {
+                        padding: 13px 14px !important;
+                    }
+                    .vpd-pricing-head-grid {
+                        grid-template-columns: 1fr !important;
+                        gap: 4px !important;
+                    }
+                    .vpd-pricing-row {
+                        grid-template-columns: 78px 1fr !important;
+                        gap: 10px !important;
+                        padding: 13px 14px !important;
+                    }
+                    .vpd-included-box {
+                        padding: 16px 14px !important;
+                        border-radius: 16px !important;
+                    }
+                    .vpd-included-box h3 {
+                        font-size: 1.12rem !important;
+                    }
+                    .vpd-included-grid {
+                        grid-template-columns: 1fr !important;
+                        gap: 8px !important;
+                    }
+                    .vpd-included-grid > div {
+                        padding: 9px 12px !important;
+                    }
+                    .vpd-included-grid span {
+                        font-size: 0.82rem !important;
+                    }
+                    /* Reviews */
+                    .vpd-reviews-section {
+                        padding: 30px 0 24px !important;
+                    }
+                    .vpd-review-card {
+                        flex: 0 0 235px !important;
+                        padding: 16px 15px !important;
+                        border-radius: 16px !important;
+                        gap: 10px !important;
+                    }
+                    .vpd-review-card h4 {
+                        font-size: 0.88rem !important;
+                    }
+                    .vpd-review-card p {
+                        font-size: 0.8rem !important;
+                        line-height: 1.5 !important;
+                    }
+                    /* Sleek Floating Bottom Bar */
                     .floating-bottom-bar {
-                        padding: 12px 20px !important;
+                        padding: 10px 16px calc(10px + env(safe-area-inset-bottom)) !important;
                         margin: 0 !important;
-                        width: 100vw !important;
-                        max-width: 100vw !important;
-                        left: 50% !important;
-                        right: auto !important;
-                        transform: translateX(-50%) !important;
+                        width: 100% !important;
+                        max-width: 100% !important;
+                        left: 0 !important;
+                        right: 0 !important;
+                        transform: none !important;
                         bottom: 0 !important;
-                        border-radius: 30px 30px 0 0 !important;
+                        border-radius: 18px 18px 0 0 !important;
                         border-left: none !important;
                         border-right: none !important;
                         border-bottom: none !important;
-                        border-top: 1px solid rgba(255, 255, 255, 0.4) !important;
+                        border-top: 1px solid rgba(15, 23, 42, 0.08) !important;
                         justify-content: space-between !important;
                         box-sizing: border-box !important;
                     }
@@ -2217,7 +2623,7 @@ const VolunteerProgramDetails = () => {
                     }
                     .mobile-spec-text {
                         display: block !important;
-                        font-size: 0.6rem !important;
+                        font-size: 0.62rem !important;
                         color: #64748b !important;
                         font-weight: 700 !important;
                         white-space: nowrap !important;
@@ -2231,7 +2637,7 @@ const VolunteerProgramDetails = () => {
                     }
                     .mobile-btn-text {
                         display: inline !important;
-                        font-size: 0.75rem !important;
+                        font-size: 0.78rem !important;
                     }
                     .desktop-btn-text {
                         display: none !important;
@@ -2239,21 +2645,16 @@ const VolunteerProgramDetails = () => {
                     .btn-apple-solid.bottom-bar-btn {
                         width: auto !important;
                         max-width: none !important;
-                        padding: 10px 20px !important;
+                        padding: 9px 18px !important;
                         justify-content: center !important;
                         gap: 6px !important;
                     }
                     .btn-apple-solid.bottom-bar-btn i {
                         font-size: 0.8rem !important;
                     }
-                    .bento-grid {
-                        grid-template-columns: repeat(2, 1fr) !important;
-                        gap: 8px !important;
-                        margin-bottom: 30px !important;
-                    }
                     .vol-gallery-grid {
                         grid-template-columns: repeat(2, 1fr) !important;
-                        grid-template-rows: 150px !important;
+                        grid-template-rows: 130px !important;
                     }
                     .btn-apple-solid:not(.bottom-bar-btn) {
                         width: 100% !important;
@@ -2272,24 +2673,24 @@ const VolunteerProgramDetails = () => {
                         font-size: 0.68rem !important;
                     }
                     .floating-bottom-bar {
-                        padding: 8px 14px !important;
-                        width: calc(100% - 20px) !important;
+                        padding: 9px 14px calc(9px + env(safe-area-inset-bottom)) !important;
+                        width: 100% !important;
                     }
                     .bottom-price-amount {
-                        font-size: 1.05rem !important;
+                        font-size: 1.08rem !important;
                     }
                     .bottom-price-label {
-                        font-size: 0.55rem !important;
+                        font-size: 0.56rem !important;
                     }
                     .mobile-spec-text {
-                        font-size: 0.52rem !important;
+                        font-size: 0.58rem !important;
                     }
                     .mobile-btn-text {
-                        font-size: 0.68rem !important;
+                        font-size: 0.74rem !important;
                     }
                     .btn-apple-solid.bottom-bar-btn {
-                        padding: 8px 14px !important;
-                        gap: 4px !important;
+                        padding: 8px 15px !important;
+                        gap: 5px !important;
                     }
                     .btn-apple-solid.bottom-bar-btn i {
                         font-size: 0.75rem !important;
@@ -2356,20 +2757,8 @@ const VolunteerProgramDetails = () => {
                 }
                 
                 @media (max-width: 768px) {
-                    .stay-eat-cards-container {
-                        margin-top: 30px !important;
-                        justify-content: center !important;
-                        width: 100% !important;
-                        padding: 10px 0 !important;
-                        gap: 12px !important;
-                    }
-                    .stay-eat-card {
-                        width: 110px !important;
-                        height: 155px !important;
-                        border-radius: 18px !important;
-                    }
                     .stay-eat-card:hover {
-                        transform: translateY(-10px) scale(1.06) !important;
+                        transform: translateY(-6px) scale(1.03) !important;
                     }
                 }
             `}} />

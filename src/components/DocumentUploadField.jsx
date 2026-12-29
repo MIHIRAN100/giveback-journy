@@ -147,10 +147,10 @@ const DocumentUploadField = ({
             />
 
             {/* Header: Icon, Titles, Required Badge, Status Badge */}
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+            <div className="doc-upload-header" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flex: '1 1 200px', minWidth: 0 }}>
                     {/* Modern Website Blue Frosted Icon Badge */}
-                    <div style={{
+                    <div className="doc-upload-icon-box" style={{
                         width: '48px',
                         height: '48px',
                         borderRadius: '16px',
@@ -175,9 +175,9 @@ const DocumentUploadField = ({
                         <i className={icon}></i>
                     </div>
 
-                    <div>
+                    <div style={{ minWidth: 0, flex: 1 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                            <h4 style={{ margin: 0, fontSize: '1.02rem', fontWeight: 800, color: '#111827', letterSpacing: '-0.01em' }}>
+                            <h4 className="doc-upload-title" style={{ margin: 0, fontSize: '1.02rem', fontWeight: 800, color: '#111827', letterSpacing: '-0.01em' }}>
                                 {label}
                             </h4>
                             {required && (
@@ -197,7 +197,7 @@ const DocumentUploadField = ({
                             )}
                         </div>
                         {subtitle && (
-                            <p style={{ margin: '4px 0 0 0', fontSize: '0.8rem', color: '#64748b', lineHeight: 1.4 }}>
+                            <p className="doc-upload-subtitle" style={{ margin: '4px 0 0 0', fontSize: '0.8rem', color: '#64748b', lineHeight: 1.4 }}>
                                 {subtitle}
                             </p>
                         )}
@@ -304,7 +304,7 @@ const DocumentUploadField = ({
 
             {/* Active File Card when uploaded or uploading */}
             {(status === 'success' || status === 'uploading') && (
-                <div style={{
+                <div className="doc-upload-file-row" style={{
                     background: 'rgba(255, 255, 255, 0.95)',
                     border: '1px solid rgba(59, 127, 186, 0.2)',
                     borderRadius: '16px',
@@ -316,7 +316,7 @@ const DocumentUploadField = ({
                     flexWrap: 'wrap',
                     boxShadow: '0 4px 14px rgba(59, 127, 186, 0.06)'
                 }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '14px', minWidth: '220px', flex: 1 }}>
+                    <div className="doc-upload-file-meta" style={{ display: 'flex', alignItems: 'center', gap: '14px', minWidth: '220px', flex: 1 }}>
                         {previewUrl ? (
                             <img
                                 src={previewUrl}
@@ -429,6 +429,7 @@ const DocumentUploadField = ({
             {/* Dropzone & Picker (shown when idle or error) */}
             {status !== 'success' && status !== 'uploading' && (
                 <div
+                    className="doc-upload-dropzone"
                     onDragOver={handleDragOver}
                     onDragLeave={handleDragLeave}
                     onDrop={handleDrop}
@@ -450,7 +451,7 @@ const DocumentUploadField = ({
                     }}
                 >
                     {/* Modern Website Blue Blur Icon Circle */}
-                    <div style={{
+                    <div className="doc-upload-dropzone-icon" style={{
                         width: '52px',
                         height: '52px',
                         borderRadius: '16px',
@@ -469,17 +470,18 @@ const DocumentUploadField = ({
                         <i className="fa-solid fa-cloud-arrow-up"></i>
                     </div>
 
-                    <div style={{ fontSize: '0.94rem', fontWeight: 800, color: '#111827' }}>
+                    <div className="doc-upload-dropzone-title" style={{ fontSize: '0.94rem', fontWeight: 800, color: '#111827' }}>
                         Click to browse or drag & drop file
                     </div>
 
-                    <div style={{ fontSize: '0.78rem', color: '#64748b' }}>
+                    <div className="doc-upload-dropzone-sub" style={{ fontSize: '0.78rem', color: '#64748b' }}>
                         Supported formats: <strong>PDF, JPG, JPEG, PNG</strong> (Max file size: <strong>5MB</strong>)
                     </div>
 
                     {/* Modern Website Blue Action Button */}
                     <button
                         type="button"
+                        className="doc-upload-select-btn"
                         onClick={(e) => {
                             e.stopPropagation();
                             inputRef.current?.click();

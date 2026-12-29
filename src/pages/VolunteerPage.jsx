@@ -1816,11 +1816,11 @@ const VolunteerPage = () => {
 
                 @media (max-width: 768px) {
                     .vol-short-vid-card {
-                        width: 220px;
-                        height: 360px; /* Reduced mobile height */
+                        width: 170px;
+                        height: 270px;
                     }
                     .vol-shorts-section {
-                        padding: 25px 4% 5px;
+                        padding: 24px 14px 8px;
                     }
                     .vol-shorts-title {
                         font-size: 1.05rem;
@@ -1829,7 +1829,436 @@ const VolunteerPage = () => {
                         font-size: 0.78rem;
                     }
                     .vol-short-title {
-                        font-size: 0.85rem;
+                        font-size: 0.78rem;
+                    }
+
+                    /* ===== Comprehensive Modern Mobile Polish (VolunteerPage) ===== */
+                    .volunteer-page section.vol-modern-hero {
+                        padding: 14px 14px 26px !important;
+                    }
+
+                    .vol-modern-hero-header {
+                        margin: 0 auto 20px auto !important;
+                    }
+
+                    .volunteer-page .vol-modern-title {
+                        font-size: 1.55rem !important;
+                        line-height: 1.18 !important;
+                        letter-spacing: -0.02em !important;
+                        margin: 0 0 10px 0 !important;
+                    }
+
+                    .vol-modern-subtitle {
+                        font-size: 0.84rem !important;
+                        line-height: 1.5 !important;
+                        margin: 0 auto 16px auto !important;
+                    }
+
+                    .vol-modern-actions {
+                        gap: 12px !important;
+                        flex-wrap: wrap;
+                    }
+
+                    .vol-modern-btn-primary {
+                        padding: 10px 20px !important;
+                        font-size: 0.82rem !important;
+                        background: linear-gradient(135deg, #3b7fba 0%, #245a8d 100%) !important;
+                    }
+
+                    .vol-modern-btn-secondary {
+                        font-size: 0.82rem !important;
+                    }
+
+                    /* Compact Symmetrical 2-Column Mobile Bento Collage */
+                    .vol-bento-grid {
+                        grid-template-columns: 1fr 1fr !important;
+                        gap: 8px !important;
+                        align-items: stretch !important;
+                    }
+
+                    .vol-bento-col {
+                        gap: 8px !important;
+                    }
+
+                    .vol-bento-col.col-4 {
+                        grid-column: 1 / -1;
+                        order: 1;
+                    }
+
+                    .vol-bento-col.col-1 {
+                        order: 2;
+                    }
+
+                    .vol-bento-col.col-5 {
+                        order: 3;
+                    }
+
+                    .vol-bento-col.col-2 {
+                        order: 4;
+                    }
+
+                    .vol-bento-col.col-3 {
+                        order: 5;
+                    }
+
+                    .vol-bento-col.col-4 .vol-bento-card-img {
+                        height: 175px !important;
+                    }
+
+                    .vol-bento-col.col-1 .vol-bento-card-img,
+                    .vol-bento-col.col-5 .vol-bento-card-img {
+                        height: 120px !important;
+                    }
+
+                    .vol-bento-col.col-2 .vol-bento-card-img {
+                        height: 98px !important;
+                    }
+
+                    .vol-bento-col.col-3 .vol-bento-card-img {
+                        height: 204px !important;
+                    }
+
+                    .vol-bento-card-img {
+                        border-radius: 14px !important;
+                    }
+
+                    .vol-bento-blue-card {
+                        height: auto !important;
+                        min-height: 84px !important;
+                        padding: 11px 12px !important;
+                        border-radius: 14px !important;
+                        font-size: 0.72rem !important;
+                        line-height: 1.38 !important;
+                    }
+
+                    .vol-bento-overlay-text {
+                        padding: 14px 14px !important;
+                        font-size: 0.84rem !important;
+                        line-height: 1.3 !important;
+                    }
+
+                    /* Prevent global mobile section padding from doubling up inside wrappers */
+                    .volunteer-section-wrapper {
+                        padding: 28px 0 !important;
+                    }
+
+                    .volunteer-section-wrapper .volunteer-container {
+                        padding: 0 14px !important;
+                    }
+
+                    .volunteer-section-wrapper section {
+                        padding: 0 !important;
+                    }
+
+                    .volunteer-section-wrapper hr {
+                        margin: 0 auto 22px !important;
+                    }
+
+                    .volunteer-page .section-heading-modern {
+                        font-size: 1.4rem !important;
+                        line-height: 1.22 !important;
+                        margin-bottom: 10px !important;
+                    }
+
+                    .volunteer-page .section-text-modern {
+                        font-size: 0.84rem !important;
+                        line-height: 1.55 !important;
+                    }
+
+                    /* Mission 2x2 Stat Cards */
+                    .philosophy-layout {
+                        gap: 18px !important;
+                    }
+
+                    .vol-mission-stats-grid {
+                        display: grid !important;
+                        grid-template-columns: 1fr 1fr !important;
+                        gap: 9px !important;
+                    }
+
+                    .stat-card-mini {
+                        padding: 11px 10px !important;
+                        border-radius: 14px !important;
+                        gap: 9px !important;
+                    }
+
+                    .stat-card-mini > div:first-child {
+                        width: 34px !important;
+                        height: 34px !important;
+                        border-radius: 10px !important;
+                        font-size: 0.92rem !important;
+                    }
+
+                    .stat-card-mini h4 {
+                        font-size: 0.8rem !important;
+                        line-height: 1.2 !important;
+                    }
+
+                    .stat-card-mini p {
+                        font-size: 0.66rem !important;
+                        line-height: 1.25 !important;
+                    }
+
+                    /* Focus Areas (Construction & Education) */
+                    .progress-report-layout {
+                        gap: 16px !important;
+                    }
+
+                    .vol-focus-heading {
+                        font-size: 1.15rem !important;
+                        padding-left: 11px !important;
+                        margin-bottom: 12px !important;
+                    }
+
+                    .vol-focus-photos {
+                        grid-template-columns: 1fr 1fr !important;
+                        gap: 8px !important;
+                        margin-bottom: 12px !important;
+                    }
+
+                    .vol-focus-photos .volunteer-grid-img-wrapper {
+                        height: 135px !important;
+                        border-radius: 12px !important;
+                    }
+
+                    .vol-focus-text {
+                        font-size: 0.84rem !important;
+                        line-height: 1.55 !important;
+                        margin-bottom: 10px !important;
+                    }
+
+                    .vol-focus-tags {
+                        gap: 6px !important;
+                    }
+
+                    .vol-focus-tags span {
+                        padding: 5px 10px !important;
+                        font-size: 0.7rem !important;
+                    }
+
+                    .progress-report-sidebar {
+                        margin-top: 4px !important;
+                    }
+
+                    .progress-report-card {
+                        padding: 16px 14px !important;
+                        border-radius: 16px !important;
+                    }
+
+                    .progress-report-card h3 {
+                        font-size: 1rem !important;
+                    }
+
+                    .scrolling-activities-wrapper {
+                        height: 170px !important;
+                    }
+
+                    /* Locations (Kandy & Galle) */
+                    .modern-dest-header {
+                        margin-bottom: 14px !important;
+                    }
+
+                    .vol-locations-stack {
+                        gap: 28px !important;
+                        margin-top: 14px !important;
+                    }
+
+                    .vol-location-row {
+                        grid-template-columns: 1fr !important;
+                        gap: 16px !important;
+                    }
+
+                    .vol-location-row h3 {
+                        font-size: 1.3rem !important;
+                        margin-bottom: 10px !important;
+                    }
+
+                    .vol-location-row p {
+                        font-size: 0.84rem !important;
+                        line-height: 1.52 !important;
+                        margin-bottom: 14px !important;
+                    }
+
+                    .vol-location-row h4 {
+                        font-size: 0.92rem !important;
+                        margin-bottom: 8px !important;
+                    }
+
+                    .vol-location-row ul {
+                        gap: 7px !important;
+                        margin-bottom: 16px !important;
+                    }
+
+                    .vol-location-row li {
+                        font-size: 0.8rem !important;
+                        gap: 8px !important;
+                    }
+
+                    .vol-location-row button {
+                        padding: 10px 20px !important;
+                        font-size: 0.78rem !important;
+                        border-radius: 999px !important;
+                    }
+
+                    .vol-location-badges {
+                        padding: 20px 12px 12px !important;
+                        gap: 6px !important;
+                    }
+
+                    .vol-location-badges span {
+                        padding: 4px 9px !important;
+                        font-size: 0.66rem !important;
+                    }
+
+                    /* Program Features 2x2 Grid */
+                    .vol-features-header {
+                        margin-bottom: 18px !important;
+                    }
+
+                    .vol-features-header h3 {
+                        font-size: 1.4rem !important;
+                        margin-top: 10px !important;
+                    }
+
+                    .vol-features-grid {
+                        grid-template-columns: 1fr 1fr !important;
+                        gap: 10px !important;
+                    }
+
+                    .vol-feature-card {
+                        padding: 15px 12px !important;
+                        border-radius: 16px !important;
+                    }
+
+                    .vol-feature-icon {
+                        width: 38px !important;
+                        height: 38px !important;
+                        border-radius: 11px !important;
+                        font-size: 1rem !important;
+                        margin-bottom: 10px !important;
+                    }
+
+                    .vol-feature-card h4 {
+                        font-size: 0.88rem !important;
+                        margin-bottom: 5px !important;
+                    }
+
+                    .vol-feature-card p {
+                        font-size: 0.73rem !important;
+                        line-height: 1.42 !important;
+                    }
+
+                    /* Pricing Section */
+                    .vol-pricing-header {
+                        margin-bottom: 16px !important;
+                    }
+
+                    .duration-selector-container {
+                        flex-wrap: wrap;
+                        gap: 6px !important;
+                        margin-bottom: 14px !important;
+                    }
+
+                    .table-container-mobile-wrapper .pricing-row {
+                        border-radius: 16px !important;
+                        padding: 14px 14px !important;
+                        margin-bottom: 12px !important;
+                    }
+
+                    .table-container-mobile-wrapper .pricing-row td {
+                        padding: 8px 4px !important;
+                        font-size: 0.82rem !important;
+                    }
+
+                    .pricing-info-boxes {
+                        margin-top: 16px !important;
+                        padding: 16px 14px !important;
+                        border-radius: 16px !important;
+                        gap: 16px !important;
+                    }
+
+                    .pricing-info-boxes h4 {
+                        font-size: 0.98rem !important;
+                        margin-bottom: 10px !important;
+                    }
+
+                    .pricing-info-boxes ul {
+                        grid-template-columns: 1fr !important;
+                        gap: 8px !important;
+                    }
+
+                    .pricing-info-boxes li {
+                        font-size: 0.78rem !important;
+                        gap: 8px !important;
+                    }
+
+                    /* Impact Journey 2x2 Cards */
+                    .vol-journey-header {
+                        margin-bottom: 20px !important;
+                    }
+
+                    .journey-timeline {
+                        grid-template-columns: 1fr 1fr !important;
+                        gap: 10px !important;
+                        margin-bottom: 8px !important;
+                    }
+
+                    .journey-step {
+                        padding: 16px 12px !important;
+                        border-radius: 16px !important;
+                    }
+
+                    .journey-step-number {
+                        top: 12px !important;
+                        right: 12px !important;
+                        font-size: 1.65rem !important;
+                    }
+
+                    .journey-step-icon {
+                        width: 34px !important;
+                        height: 34px !important;
+                        border-radius: 10px !important;
+                        margin-bottom: 12px !important;
+                    }
+
+                    .journey-step-icon i {
+                        font-size: 0.9rem !important;
+                    }
+
+                    .journey-step-tag {
+                        font-size: 0.58rem !important;
+                        padding: 3px 8px !important;
+                        margin-bottom: 8px !important;
+                    }
+
+                    .journey-step-title {
+                        font-size: 0.9rem !important;
+                        margin-bottom: 5px !important;
+                    }
+
+                    .journey-step-desc {
+                        font-size: 0.72rem !important;
+                        line-height: 1.42 !important;
+                    }
+
+                    /* Final CTA */
+                    .volunteer-page section.volunteer-final-cta {
+                        padding: 40px 18px !important;
+                    }
+
+                    .volunteer-final-cta h2 {
+                        font-size: 1.5rem !important;
+                        margin-bottom: 10px !important;
+                    }
+
+                    .volunteer-final-cta p {
+                        font-size: 0.84rem !important;
+                        margin-bottom: 20px !important;
+                    }
+
+                    .volunteer-cta-btn {
+                        padding: 12px 26px !important;
+                        font-size: 0.86rem !important;
                     }
                 }
                 `}
@@ -1934,7 +2363,7 @@ const VolunteerPage = () => {
                         </div>
                         
                         {/* Right Column: Volunteer Status Cards */}
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+                        <div className="vol-mission-stats-grid" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                             <div className="stat-card-mini">
                                 <div style={{ 
                                     width: '45px', 
@@ -2033,10 +2462,10 @@ const VolunteerPage = () => {
                         {/* Left Column: Focus Area Info */}
                         <div>
                             <div style={{ marginBottom: '20px' }}>
-                                <h3 style={{ borderLeft: '4px solid var(--primary-green)', paddingLeft: '16px', fontSize: '1.5rem', fontWeight: 800, color: '#1d1d1f', letterSpacing: '-0.02em', margin: '0 0 18px 0' }}>
+                                <h3 className="vol-focus-heading" style={{ borderLeft: '4px solid var(--primary-green)', paddingLeft: '16px', fontSize: '1.5rem', fontWeight: 800, color: '#1d1d1f', letterSpacing: '-0.02em', margin: '0 0 18px 0' }}>
                                     Construction &amp; Community
                                 </h3>
-                                <div style={{ 
+                                <div className="vol-focus-photos" style={{ 
                                     display: 'grid', 
                                     gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', 
                                     gap: '16px', 
@@ -2065,13 +2494,13 @@ const VolunteerPage = () => {
                                         />
                                     </div>
                                 </div>
-                                <p style={{ fontSize: '1.05rem', lineHeight: 1.8, color: '#424245', marginBottom: '16px' }}>
+                                <p className="vol-focus-text" style={{ fontSize: '1.05rem', lineHeight: 1.8, color: '#424245', marginBottom: '16px' }}>
                                     Help rebuild and beautify community spaces, giving local families spaces they can be proud of. Volunteers work hand-in-hand with local masons and community members, engaging in painting, repairing furniture, planting community gardens, and renovating structures.
                                 </p>
-                                <p style={{ fontSize: '1.05rem', lineHeight: 1.8, color: '#424245', marginBottom: '20px' }}>
+                                <p className="vol-focus-text" style={{ fontSize: '1.05rem', lineHeight: 1.8, color: '#424245', marginBottom: '20px' }}>
                                     Through these efforts, you directly help enhance the daily lives of families and children, providing them with spaces that foster community pride, learning, and celebration. No prior construction experience is required.
                                 </p>
-                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+                                <div className="vol-focus-tags" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
                                     {["Painting & Repairs", "School Rebuilding", "Community Spaces", "Playground Building", "Temple Restoration"].map((item, i) => (
                                         <span key={i} style={{ background: '#f0fdf4', color: '#166534', padding: '7px 16px', borderRadius: '100px', fontSize: '0.8rem', fontWeight: 700 }}>{item}</span>
                                     ))}
@@ -2188,10 +2617,10 @@ const VolunteerPage = () => {
                         {/* Left Column: Focus Area Info */}
                         <div>
                             <div style={{ marginBottom: '20px' }}>
-                                <h3 style={{ borderLeft: '4px solid var(--primary-green)', paddingLeft: '16px', fontSize: '1.5rem', fontWeight: 800, color: '#1d1d1f', letterSpacing: '-0.02em', margin: '0 0 18px 0' }}>
+                                <h3 className="vol-focus-heading" style={{ borderLeft: '4px solid var(--primary-green)', paddingLeft: '16px', fontSize: '1.5rem', fontWeight: 800, color: '#1d1d1f', letterSpacing: '-0.02em', margin: '0 0 18px 0' }}>
                                     Education &amp; Childcare
                                 </h3>
-                                <div style={{ 
+                                <div className="vol-focus-photos" style={{ 
                                     display: 'grid', 
                                     gridTemplateColumns: 'repeat(auto-fit, minmax(240px, 1fr))', 
                                     gap: '16px', 
@@ -2220,13 +2649,13 @@ const VolunteerPage = () => {
                                         />
                                     </div>
                                 </div>
-                                <p style={{ fontSize: '1.05rem', lineHeight: 1.8, color: '#424245', marginBottom: '16px' }}>
+                                <p className="vol-focus-text" style={{ fontSize: '1.05rem', lineHeight: 1.8, color: '#424245', marginBottom: '16px' }}>
                                     Make a direct impact in rural village preschools and special needs centers. Assist with conversational English teaching, creative play, drawing, music, and basic physical/sensory therapy.
                                 </p>
-                                <p style={{ fontSize: '1.05rem', lineHeight: 1.8, color: '#424245', marginBottom: '20px' }}>
+                                <p className="vol-focus-text" style={{ fontSize: '1.05rem', lineHeight: 1.8, color: '#424245', marginBottom: '20px' }}>
                                     By bringing creativity, warmth, and attention to classrooms that are often under-resourced, you'll help build kids' confidence and open up future learning pathways. Your presence acts as a powerful catalyst for cultural exchange and long-term educational growth.
                                 </p>
-                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
+                                <div className="vol-focus-tags" style={{ display: 'flex', flexWrap: 'wrap', gap: '10px' }}>
                                     {["Rural Teaching", "Special Needs", "School Support", "English Teaching", "Preschool Assistance", "Creative Arts"].map((item, i) => (
                                         <span key={i} style={{ background: '#f8f9fa', color: '#475569', padding: '7px 16px', borderRadius: '100px', fontSize: '0.8rem', fontWeight: 700 }}>{item}</span>
                                     ))}
@@ -2354,9 +2783,9 @@ const VolunteerPage = () => {
                             }}>Our Locations</span>
                         </div>
                         
-                        <div style={{ display: 'flex', flexDirection: 'column', gap: '80px', marginTop: '40px' }}>
+                        <div className="vol-locations-stack" style={{ display: 'flex', flexDirection: 'column', gap: '80px', marginTop: '40px' }}>
                             {/* Kandy Location */}
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '40px', alignItems: 'center' }}>
+                            <div className="vol-location-row" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '40px', alignItems: 'center' }}>
                                 <div>
                                     <h3 style={{ fontSize: '2.2rem', fontWeight: 800, color: '#1d1d1f', marginBottom: '20px', letterSpacing: '-0.02em' }}>
                                         Volunteer in Kandy District
@@ -2414,7 +2843,7 @@ const VolunteerPage = () => {
                                         alt="Volunteer in Kandy" 
                                         style={{ width: '100%', height: 'auto', display: 'block', objectFit: 'cover', aspectRatio: '4/3' }} 
                                     />
-                                    <div style={{
+                                    <div className="vol-location-badges" style={{
                                         position: 'absolute',
                                         bottom: 0,
                                         left: 0,
@@ -2451,7 +2880,7 @@ const VolunteerPage = () => {
                             <div style={{ height: '1px', background: '#e2e8f0', width: '100%' }}></div>
 
                             {/* Galle Location */}
-                            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '40px', alignItems: 'center' }}>
+                            <div className="vol-location-row" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '40px', alignItems: 'center' }}>
                                 <div>
                                     <h3 style={{ fontSize: '2.2rem', fontWeight: 800, color: '#1d1d1f', marginBottom: '20px', letterSpacing: '-0.02em' }}>
                                         Volunteer in Galle District
@@ -2509,7 +2938,7 @@ const VolunteerPage = () => {
                                         alt="Volunteer in Galle" 
                                         style={{ width: '100%', height: 'auto', display: 'block', objectFit: 'cover', aspectRatio: '4/3' }} 
                                     />
-                                    <div style={{
+                                    <div className="vol-location-badges" style={{
                                         position: 'absolute',
                                         bottom: 0,
                                         left: 0,
@@ -2551,7 +2980,7 @@ const VolunteerPage = () => {
                 <div className="volunteer-container" style={{ paddingBottom: '60px' }}>
                     {/* Features */}
                     <section className="features-section-modern">
-                        <div style={{ textAlign: 'center', marginBottom: '60px' }}>
+                        <div className="vol-features-header" style={{ textAlign: 'center', marginBottom: '60px' }}>
                             <span style={{ 
                                 display: 'inline-block',
                                 color: 'var(--primary-green)', 
@@ -2571,7 +3000,7 @@ const VolunteerPage = () => {
                                 margin: '20px 0 0 0' 
                             }}>Program Features</h3>
                         </div>
-                        <div style={{ 
+                        <div className="vol-features-grid" style={{ 
                             display: 'grid', 
                             gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', 
                             gap: '30px' 
@@ -2582,7 +3011,7 @@ const VolunteerPage = () => {
                                 { title: "Shared Living", icon: "fa-house-chimney", desc: "Safe, comfortable accommodation in volunteer houses or host families.", color: "#3B7FBA", bg: "rgba(59, 127, 186, 0.12)" },
                                 { title: "Impact Certificate", icon: "fa-certificate", desc: "Official recognition of your volunteer hours and community contributions.", color: "#3B7FBA", bg: "rgba(59, 127, 186, 0.12)" }
                             ].map((item, i) => (
-                                <div key={i} style={{
+                                <div key={i} className="vol-feature-card" style={{
                                     background: '#fff',
                                     borderRadius: '24px',
                                     padding: '40px 30px',
@@ -2602,7 +3031,7 @@ const VolunteerPage = () => {
                                     e.currentTarget.style.boxShadow = '0 15px 35px rgba(0,0,0,0.04)';
                                 }}
                                 >
-                                    <div style={{
+                                    <div className="vol-feature-icon" style={{
                                         width: '60px',
                                         height: '60px',
                                         borderRadius: '16px',
@@ -2647,7 +3076,7 @@ const VolunteerPage = () => {
                 <div className="volunteer-container" style={{ paddingBottom: 0 }}>
                     {/* Pricing Table Section */}
                     <section style={{ margin: '0 0 40px' }}>
-                    <div style={{ textAlign: 'center', marginBottom: '40px' }}>
+                    <div className="vol-pricing-header" style={{ textAlign: 'center', marginBottom: '40px' }}>
                         <span style={{ color: 'var(--primary-green)', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '2px', fontSize: '0.85rem' }}>Transparent Pricing</span>
                         <h2 className="section-heading-modern" style={{ marginTop: '10px' }}>Program Fees & Comparison</h2>
                         <p className="section-text-modern" style={{ marginTop: '15px', maxWidth: '600px', margin: '15px auto 0' }}>
@@ -2953,7 +3382,7 @@ const VolunteerPage = () => {
                 <div className="volunteer-container" style={{ paddingBottom: 0 }}>
                     {/* Journey Steps */}
                     <section style={{ margin: '0' }}>
-                    <div style={{ textAlign: 'center', marginBottom: '70px' }}>
+                    <div className="vol-journey-header" style={{ textAlign: 'center', marginBottom: '70px' }}>
                         <span style={{ color: 'var(--primary-green)', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '2px', fontSize: '0.75rem' }}>How It Works</span>
                         <h2 className="section-heading-modern" style={{ marginTop: '12px' }}>Your Impact Journey</h2>
                         <p className="section-text-modern" style={{ marginTop: '16px', maxWidth: '560px', margin: '16px auto 0' }}>
