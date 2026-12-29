@@ -78,7 +78,7 @@ const ExclusiveExperiences = () => {
                                 <span className="exp-days">{exp.days} days</span>
                                 <h4 className="exp-title">{exp.title}</h4>
                                 {exp.description && (
-                                    <p style={{
+                                    <p className="exp-desc" style={{
                                         margin: '4px 0 8px',
                                         fontSize: '0.8rem',
                                         lineHeight: 1.45,
@@ -91,7 +91,7 @@ const ExclusiveExperiences = () => {
                                         {exp.description}
                                     </p>
                                 )}
-                                <div style={{ display: 'flex', alignItems: 'center', gap: '5px', margin: '4px 0 10px', fontSize: '0.82rem', color: '#0f172a' }}>
+                                <div className="exp-rating" style={{ display: 'flex', alignItems: 'center', gap: '5px', margin: '4px 0 10px', fontSize: '0.82rem', color: '#0f172a' }}>
                                     <i className="fa-solid fa-star" style={{ color: '#1ba352', fontSize: '0.8rem' }} aria-hidden="true"></i>
                                     <span style={{ fontWeight: 700 }}>{Number(exp.rating).toFixed(1)}</span>
                                     <span style={{ color: '#64748b', fontWeight: 400 }}>({exp.reviewCount})</span>

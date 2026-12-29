@@ -60,7 +60,7 @@ const AuthModal = () => {
     };
 
     return (
-        <div style={styles.overlay} onClick={() => setAuthModalOpen(false)}>
+        <div className="auth-modal-overlay" style={styles.overlay} onClick={() => setAuthModalOpen(false)}>
             <style>{`
                 @keyframes authOverlayFadeIn {
                     from { opacity: 0; }
@@ -76,23 +76,87 @@ const AuthModal = () => {
                         transform: translateY(0);
                     }
                 }
+                @media (max-width: 768px) {
+                    .auth-modal-overlay {
+                        padding: 20px !important;
+                    }
+                    .auth-modal-card {
+                        max-width: 325px !important;
+                        width: 100% !important;
+                        min-height: auto !important;
+                        max-height: 85vh !important;
+                        overflow-y: auto !important;
+                        border-radius: 16px !important;
+                    }
+                    .auth-modal-body {
+                        padding: 24px 20px 22px !important;
+                    }
+                    .auth-modal-close {
+                        top: 12px !important;
+                        right: 12px !important;
+                    }
+                    .auth-modal-close svg {
+                        width: 20px !important;
+                        height: 20px !important;
+                    }
+                    .auth-modal-title {
+                        font-size: 20px !important;
+                        line-height: 1.25 !important;
+                        margin: 0 0 5px 0 !important;
+                        padding-right: 24px !important;
+                    }
+                    .auth-modal-subtitle {
+                        font-size: 12.5px !important;
+                        margin: 0 0 16px 0 !important;
+                    }
+                    .auth-modal-form {
+                        gap: 10px !important;
+                    }
+                    .auth-modal-row {
+                        gap: 8px !important;
+                    }
+                    .auth-modal-input {
+                        padding: 10px 12px !important;
+                        font-size: 13px !important;
+                    }
+                    .auth-modal-label,
+                    .auth-modal-forgot {
+                        font-size: 12px !important;
+                    }
+                    .auth-modal-submit {
+                        padding: 11px !important;
+                        font-size: 14px !important;
+                        margin-top: 2px !important;
+                    }
+                    .auth-modal-divider {
+                        margin: 14px 0 !important;
+                        gap: 10px !important;
+                    }
+                    .auth-modal-divider-text {
+                        font-size: 12px !important;
+                    }
+                    .auth-modal-social {
+                        padding: 10px !important;
+                        font-size: 13px !important;
+                    }
+                }
             `}</style>
-            <div style={styles.modal} onClick={(e) => e.stopPropagation()}>
+            <div className="auth-modal-card" style={styles.modal} onClick={(e) => e.stopPropagation()}>
 
 
                 {/* Right Side: Form */}
-                <div style={styles.rightSide}>
-                    <button onClick={() => setAuthModalOpen(false)} style={styles.closeBtn}>
+                <div className="auth-modal-body" style={styles.rightSide}>
+                    <button className="auth-modal-close" onClick={() => setAuthModalOpen(false)} style={styles.closeBtn}>
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                             <line x1="18" y1="6" x2="6" y2="18"></line>
                             <line x1="6" y1="6" x2="18" y2="18"></line>
                         </svg>
                     </button>
 
-                    <h1 style={styles.title}>
+                    <h1 className="auth-modal-title" style={styles.title}>
                         {authModalView === 'login' ? 'Log in to your account' : 'Create an account'}
                     </h1>
-                    <p style={styles.subtitle}>
+                    <p className="auth-modal-subtitle" style={styles.subtitle}>
                         {authModalView === 'login' ? (
                             <>Don't have an account? <span onClick={() => setAuthModalView('signup')} style={styles.link}>Sign up</span></>
                         ) : (
@@ -100,12 +164,13 @@ const AuthModal = () => {
                         )}
                     </p>
 
-                    {error && <div style={{ color: '#ff6b6b', backgroundColor: '#fee2e2', padding: '10px', borderRadius: '8px', marginBottom: '15px', fontSize: '14px' }}>{error}</div>}
+                    {error && <div style={{ color: '#ff6b6b', backgroundColor: '#fee2e2', padding: '10px', borderRadius: '8px', marginBottom: '15px', fontSize: '13px' }}>{error}</div>}
 
-                    <form onSubmit={handleSubmit} style={styles.form}>
+                    <form className="auth-modal-form" onSubmit={handleSubmit} style={styles.form}>
                         {authModalView === 'signup' && (
-                            <div style={styles.row}>
+                            <div className="auth-modal-row" style={styles.row}>
                                 <input
+                                    className="auth-modal-input"
                                     style={styles.input}
                                     type="text"
                                     placeholder="First name"
@@ -114,6 +179,7 @@ const AuthModal = () => {
                                     required
                                 />
                                 <input
+                                    className="auth-modal-input"
                                     style={styles.input}
                                     type="text"
                                     placeholder="Last name"
@@ -126,6 +192,7 @@ const AuthModal = () => {
 
                         {authModalView === 'signup' && (
                             <select 
+                                className="auth-modal-input"
                                 style={{...styles.input, appearance: 'none', background: '#F9FAFB url("data:image/svg+xml;utf8,<svg fill=%27%23374151%27 height=%2724%27 viewBox=%270 0 24 24%27 width=%2724%27 xmlns=%27http://www.w3.org/2000/svg%27><path d=%27M7 10l5 5 5-5z%27/></svg>") no-repeat right 14px center'}} 
                                 value={country}
                                 onChange={(e) => setCountry(e.target.value)}
@@ -138,6 +205,7 @@ const AuthModal = () => {
 
                         {authModalView === 'signup' && (
                             <input
+                                className="auth-modal-input"
                                 style={styles.input}
                                 type="tel"
                                 placeholder="Phone number"
@@ -148,6 +216,7 @@ const AuthModal = () => {
                         )}
 
                         <input
+                            className="auth-modal-input"
                             style={styles.input}
                             type="email"
                             placeholder="Email"
@@ -158,6 +227,7 @@ const AuthModal = () => {
 
                         <div style={styles.passwordContainer}>
                             <input
+                                className="auth-modal-input"
                                 style={{...styles.input, width: '100%'}}
                                 type={showPassword ? "text" : "password"}
                                 placeholder={authModalView === 'login' ? "Enter your password" : "Create a password"}
@@ -170,7 +240,7 @@ const AuthModal = () => {
                                 style={styles.eyeBtn}
                                 onClick={() => setShowPassword(!showPassword)}
                             >
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B7280" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B7280" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                     {showPassword ? (
                                         <>
                                             <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
@@ -195,7 +265,7 @@ const AuthModal = () => {
                                     checked={agreed}
                                     onChange={(e) => setAgreed(e.target.checked)}
                                 />
-                                <label htmlFor="modal-terms" style={styles.checkboxLabel}>
+                                <label htmlFor="modal-terms" className="auth-modal-label" style={styles.checkboxLabel}>
                                     I agree to the <Link to="/terms-and-conditions" onClick={() => setAuthModalOpen(false)} style={styles.link}>Terms & Conditions</Link>
                                 </label>
                             </div>
@@ -209,28 +279,28 @@ const AuthModal = () => {
                                         checked={rememberMe}
                                         onChange={(e) => setRememberMe(e.target.checked)}
                                     />
-                                    <label htmlFor="modal-remember" style={styles.checkboxLabel}>
+                                    <label htmlFor="modal-remember" className="auth-modal-label" style={styles.checkboxLabel}>
                                         Remember me
                                     </label>
                                 </div>
-                                <Link to="/forgot-password" onClick={() => setAuthModalOpen(false)} style={styles.forgotLink}>Forgot password?</Link>
+                                <Link to="/forgot-password" className="auth-modal-forgot" onClick={() => setAuthModalOpen(false)} style={styles.forgotLink}>Forgot password?</Link>
                             </div>
                         )}
 
-                        <button type="submit" style={styles.submitBtn} disabled={loading}>
+                        <button type="submit" className="auth-modal-submit" style={styles.submitBtn} disabled={loading}>
                             {loading ? 'Processing...' : (authModalView === 'login' ? 'Log in' : 'Create account')}
                         </button>
                     </form>
 
-                    <div style={styles.dividerContainer}>
+                    <div className="auth-modal-divider" style={styles.dividerContainer}>
                         <div style={styles.dividerLine}></div>
-                        <span style={styles.dividerText}>Or {authModalView === 'login' ? 'log in' : 'register'} with</span>
+                        <span className="auth-modal-divider-text" style={styles.dividerText}>Or {authModalView === 'login' ? 'log in' : 'register'} with</span>
                         <div style={styles.dividerLine}></div>
                     </div>
 
                     <div style={styles.socialRow}>
-                        <button type="button" onClick={() => { logInWithProvider('google'); setAuthModalOpen(false); }} style={styles.socialBtn}>
-                            <svg width="20" height="20" viewBox="0 0 48 48">
+                        <button type="button" className="auth-modal-social" onClick={() => { logInWithProvider('google'); setAuthModalOpen(false); }} style={styles.socialBtn}>
+                            <svg width="18" height="18" viewBox="0 0 48 48">
                                 <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
                                 <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
                                 <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"></path>
@@ -253,9 +323,11 @@ const styles = {
         left: 0,
         width: '100%',
         height: '100%',
+        padding: '16px',
+        boxSizing: 'border-box',
         backgroundColor: 'rgba(0,0,0,0.6)',
         backdropFilter: 'blur(4px)',
-        zIndex: 9999,
+        zIndex: 100000,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -265,8 +337,7 @@ const styles = {
     modal: {
         backgroundColor: '#FFFFFF',
         width: '100%',
-        maxWidth: '450px',
-        minHeight: '550px',
+        maxWidth: '410px',
         borderRadius: '16px',
         display: 'flex',
         overflow: 'hidden',

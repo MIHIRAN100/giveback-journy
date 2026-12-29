@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 
-const ChatBot = ({ cookieVisible, isTourDetails, isVolunteerDetails }) => {
+const ChatBot = ({ cookieVisible, isHomePage, isTourDetails, isVolunteerDetails }) => {
     if (isVolunteerDetails) return null;
     const [isTidioOpen, setIsTidioOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
@@ -77,7 +77,10 @@ const ChatBot = ({ cookieVisible, isTourDetails, isVolunteerDetails }) => {
     };
 
     return (
-        <div className="chat-container" style={{ bottom: (cookieVisible || isTourDetails) ? '175px' : '55px', right: '20px' }}>
+        <div
+            className={`chat-container${isHomePage ? ' chat-container--home' : ''}${cookieVisible ? ' chat-container--cookie' : ''}`}
+            style={{ bottom: (cookieVisible || isTourDetails) ? '175px' : (isHomePage ? '52px' : '55px'), right: '20px' }}
+        >
             {!isTidioOpen && (
                 <button 
                     className="chat-toggle" 

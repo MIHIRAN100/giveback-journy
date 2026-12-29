@@ -285,6 +285,138 @@ const HomeMetricsSection = () => {
                     font-weight: 600;
                     margin-top: 2px;
                 }
+
+                @media (max-width: 768px) {
+                    section.home-metrics-section {
+                        padding: 28px 14px 22px !important;
+                    }
+
+                    .metrics-top-grid {
+                        grid-template-columns: 1fr 1fr !important;
+                        gap: 10px !important;
+                        margin-bottom: 12px !important;
+                    }
+
+                    .metrics-intro-card {
+                        grid-column: 1 / -1;
+                        padding: 0 2px 4px !important;
+                    }
+
+                    .metrics-tag {
+                        font-size: 0.65rem;
+                        padding: 3px 10px;
+                        margin-bottom: 8px;
+                    }
+
+                    .home-metrics-section .metrics-title {
+                        font-size: 1.3rem !important;
+                        line-height: 1.22 !important;
+                        margin: 0 0 8px 0 !important;
+                    }
+
+                    .metrics-desc {
+                        font-size: 0.78rem;
+                        line-height: 1.5;
+                        margin: 0 0 10px 0;
+                    }
+
+                    .metrics-link {
+                        font-size: 0.8rem;
+                        gap: 6px;
+                    }
+
+                    .metrics-dark-card,
+                    .metrics-color-card {
+                        padding: 15px 13px !important;
+                        border-radius: 16px !important;
+                    }
+
+                    .metrics-color-card {
+                        background: linear-gradient(135deg, #3b7fba 0%, #245a8d 100%);
+                    }
+
+                    .metrics-icon-box-dark,
+                    .metrics-icon-box-color {
+                        width: 32px;
+                        height: 32px;
+                        border-radius: 9px;
+                        font-size: 0.9rem;
+                        margin-bottom: 12px;
+                    }
+
+                    .home-metrics-section .card-heading {
+                        font-size: 0.86rem !important;
+                        line-height: 1.25 !important;
+                        margin: 0 0 6px 0 !important;
+                    }
+
+                    .card-text {
+                        font-size: 0.71rem;
+                        line-height: 1.42;
+                    }
+
+                    .metrics-stat-card {
+                        grid-column: 1 / -1;
+                        padding: 15px 16px !important;
+                        border-radius: 16px !important;
+                    }
+
+                    .stat-num-big {
+                        font-size: 1.55rem;
+                    }
+
+                    .stat-num-label {
+                        font-size: 0.78rem;
+                        margin-bottom: 3px;
+                    }
+
+                    .stat-num-sub {
+                        font-size: 0.71rem;
+                        margin-bottom: 10px;
+                    }
+
+                    .stat-list {
+                        gap: 6px;
+                    }
+
+                    .stat-list-item {
+                        font-size: 0.73rem;
+                    }
+
+                    .dots-indicator {
+                        font-size: 0.75rem;
+                        letter-spacing: 1.5px;
+                    }
+
+                    .metrics-bottom-banner {
+                        grid-template-columns: repeat(2, 1fr) !important;
+                        gap: 12px 10px !important;
+                        padding: 14px 12px !important;
+                        border-radius: 16px !important;
+                    }
+
+                    .banner-metric-item {
+                        gap: 9px;
+                    }
+
+                    .metric-icon-wrap {
+                        width: 34px;
+                        height: 34px;
+                        border-radius: 10px;
+                        font-size: 0.9rem;
+                    }
+
+                    .metric-val {
+                        font-size: 1rem;
+                        line-height: 1.1;
+                    }
+
+                    .metric-lbl {
+                        font-size: 0.66rem;
+                        line-height: 1.25;
+                        margin-top: 2px;
+                    }
+                }
             `}</style>
 
             <div className="metrics-container">

@@ -101,6 +101,103 @@ const TopDealsSection = () => {
 
     return (
         <section className="top-deals-section" style={{ padding: '35px 0 15px', maxWidth: '1280px', margin: '0 auto' }}>
+            <style>{`
+                .top-deals-tabs::-webkit-scrollbar,
+                .top-deals-grid::-webkit-scrollbar {
+                    display: none;
+                }
+
+                @media (max-width: 768px) {
+                    section.top-deals-section {
+                        padding: 24px 14px 10px !important;
+                    }
+                    .top-deals-header {
+                        gap: 10px !important;
+                        margin-bottom: 14px !important;
+                    }
+                    .top-deals-tabs {
+                        gap: 7px !important;
+                        padding-bottom: 2px !important;
+                    }
+                    .top-deals-tab-btn {
+                        padding: 6px 13px !important;
+                        font-size: 0.76rem !important;
+                    }
+                    .top-deals-controls {
+                        gap: 8px !important;
+                    }
+                    .top-deals-nav-btn {
+                        width: 30px !important;
+                        height: 30px !important;
+                    }
+                    .top-deals-nav-btn i {
+                        font-size: 0.75rem !important;
+                    }
+                    .top-deals-view-all {
+                        padding: 6px 13px !important;
+                        font-size: 0.76rem !important;
+                    }
+                    .top-deals-grid {
+                        gap: 12px !important;
+                        padding-bottom: 10px !important;
+                    }
+                    .top-deal-card {
+                        flex: 0 0 190px !important;
+                        border-radius: 14px !important;
+                    }
+                    .top-deal-img-wrap {
+                        height: 128px !important;
+                        border-radius: 14px !important;
+                    }
+                    .top-deal-badge {
+                        top: 8px !important;
+                        left: 8px !important;
+                        padding: 3px 8px !important;
+                        font-size: 0.65rem !important;
+                    }
+                    .top-deal-heart {
+                        top: 8px !important;
+                        right: 8px !important;
+                        width: 28px !important;
+                        height: 28px !important;
+                    }
+                    .top-deal-heart i {
+                        font-size: 0.8rem !important;
+                    }
+                    .top-deal-body {
+                        padding: 10px 2px 4px !important;
+                    }
+                    .top-deal-title {
+                        font-size: 0.88rem !important;
+                        margin-bottom: 4px !important;
+                    }
+                    .top-deal-meta {
+                        font-size: 0.74rem !important;
+                        margin-bottom: 5px !important;
+                    }
+                    .top-deal-from {
+                        font-size: 0.76rem !important;
+                    }
+                    .top-deal-price-row {
+                        margin-bottom: 5px !important;
+                        gap: 4px !important;
+                    }
+                    .top-deal-price {
+                        font-size: 1.02rem !important;
+                    }
+                    .top-deal-per-person {
+                        font-size: 0.73rem !important;
+                    }
+                    .top-deal-unlock {
+                        font-size: 0.71rem !important;
+                        gap: 4px !important;
+                    }
+                    .top-deal-unlock img {
+                        width: 14px !important;
+                        height: 14px !important;
+                    }
+                }
+            `}</style>
             <div className="section-container" style={{ padding: '0 20px' }}>
                 {/* Header with Category Filter Pills & Controls */}
                 <div className="top-deals-header" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '15px', flexWrap: 'wrap', marginBottom: '25px' }}>
@@ -109,6 +206,7 @@ const TopDealsSection = () => {
                         {tabs.map((tab) => (
                             <button
                                 key={tab}
+                                className="top-deals-tab-btn"
                                 onClick={() => setActiveTab(tab)}
                                 style={{
                                     padding: '9px 20px',
@@ -132,6 +230,7 @@ const TopDealsSection = () => {
                     {/* Right Controls: Arrow Buttons & View All Link */}
                     <div className="top-deals-controls" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                         <button
+                            className="top-deals-nav-btn"
                             onClick={() => scroll('left')}
                             style={{
                                 width: '38px',
@@ -152,6 +251,7 @@ const TopDealsSection = () => {
                             <i className="bi bi-chevron-left" style={{ fontSize: '0.9rem', fontWeight: 'bold' }}></i>
                         </button>
                         <button
+                            className="top-deals-nav-btn"
                             onClick={() => scroll('right')}
                             style={{
                                 width: '38px',
@@ -173,6 +273,7 @@ const TopDealsSection = () => {
                         </button>
                         <Link
                             to="/packages"
+                            className="top-deals-view-all"
                             style={{
                                 padding: '9px 20px',
                                 borderRadius: '500px',
@@ -231,7 +332,7 @@ const TopDealsSection = () => {
                                 }}
                             >
                                 {/* Card Image Container */}
-                                <div style={{ position: 'relative', width: '100%', height: '180px', borderRadius: '18px', overflow: 'hidden', backgroundColor: '#f1f5f9' }}>
+                                <div className="top-deal-img-wrap" style={{ position: 'relative', width: '100%', height: '180px', borderRadius: '18px', overflow: 'hidden', backgroundColor: '#f1f5f9' }}>
                                     <img
                                         src={pkg.image}
                                         alt={pkg.name}
@@ -240,6 +341,7 @@ const TopDealsSection = () => {
                                     />
                                     {/* Discount Badge */}
                                     <span
+                                        className="top-deal-badge"
                                         style={{
                                             position: 'absolute',
                                             top: '12px',
@@ -257,6 +359,7 @@ const TopDealsSection = () => {
                                     </span>
                                     {/* Wishlist Heart Button */}
                                     <button
+                                        className="top-deal-heart"
                                         onClick={(e) => toggleWishlist(e, pkg.id)}
                                         style={{
                                             position: 'absolute',
@@ -284,9 +387,10 @@ const TopDealsSection = () => {
                                 </div>
 
                                 {/* Card Details */}
-                                <div style={{ padding: '14px 4px 6px' }}>
+                                <div className="top-deal-body" style={{ padding: '14px 4px 6px' }}>
                                     {/* Title */}
                                     <h3
+                                        className="top-deal-title"
                                         style={{
                                             fontSize: '1.05rem',
                                             fontWeight: 800,
@@ -303,14 +407,14 @@ const TopDealsSection = () => {
                                     </h3>
 
                                     {/* Duration & Rating */}
-                                    <div style={{ fontSize: '0.85rem', color: '#64748b', fontWeight: 600, marginBottom: '8px' }}>
+                                    <div className="top-deal-meta" style={{ fontSize: '0.85rem', color: '#64748b', fontWeight: 600, marginBottom: '8px' }}>
                                         {durationText} • {rating.toFixed(1)} <span style={{ color: '#0f172a' }}>★</span> ({reviews})
                                     </div>
 
                                     {/* Card Pricing Layout matching reference image 1-to-1 */}
                                     <div style={{ marginTop: '6px', marginBottom: '6px' }}>
                                         {/* Line 1: From OriginalPrice */}
-                                        <div style={{ fontSize: '0.9rem', color: '#334155', fontWeight: 500, marginBottom: '2px' }}>
+                                        <div className="top-deal-from" style={{ fontSize: '0.9rem', color: '#334155', fontWeight: 500, marginBottom: '2px' }}>
                                             <span>From </span>
                                             <span style={{ textDecoration: 'line-through', color: '#dc2626' }}>
                                                 {formatPrice(originalPrice)}
@@ -318,15 +422,15 @@ const TopDealsSection = () => {
                                         </div>
 
                                         {/* Line 2: DiscountedPrice per person */}
-                                        <div style={{ display: 'flex', alignItems: 'baseline', gap: '6px', marginBottom: '8px' }}>
-                                            <span style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0f172a' }}>
+                                        <div className="top-deal-price-row" style={{ display: 'flex', alignItems: 'baseline', gap: '6px', marginBottom: '8px' }}>
+                                            <span className="top-deal-price" style={{ fontSize: '1.25rem', fontWeight: 900, color: '#0f172a' }}>
                                                 {formatPrice(numericPrice)}
                                             </span>
-                                            <span style={{ fontSize: '0.85rem', color: '#475569', fontWeight: 500 }}>per person</span>
+                                            <span className="top-deal-per-person" style={{ fontSize: '0.85rem', color: '#475569', fontWeight: 500 }}>per person</span>
                                         </div>
 
                                         {/* Line 3: Circular GB Logo + Unlock Exclusive Savings */}
-                                        <div style={{ fontSize: '0.82rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                        <div className="top-deal-unlock" style={{ fontSize: '0.82rem', display: 'flex', alignItems: 'center', gap: '6px' }}>
                                             <img src={gbRoundLogo} alt="GB Logo" style={{ height: '18px', width: '18px', objectFit: 'contain' }} />
                                             <span style={{ color: '#0284c7', fontWeight: 800 }}>Unlock</span>
                                             <span style={{ color: '#475569', fontWeight: 600 }}>Exclusive Savings</span>

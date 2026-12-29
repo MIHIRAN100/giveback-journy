@@ -329,30 +329,204 @@ const Footer = () => {
                     }
                 }
 
-                @media (max-width: 720px) {
+                @media (max-width: 768px) {
                     .gb-footer {
-                        padding: 40px 20px 28px;
+                        padding: 28px 18px 26px;
+                        font-size: 12.5px;
+                    }
+
+                    .gb-footer-wave-top {
+                        top: -27px;
+                        height: 28px;
                     }
 
                     .gb-footer-grid {
                         grid-template-columns: repeat(2, 1fr);
-                        gap: 28px;
+                        gap: 18px 16px;
+                        padding-bottom: 22px;
+                    }
+
+                    .gb-col-brand {
+                        order: 1;
+                        grid-column: 1 / -1;
+                        padding-bottom: 16px;
+                        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+                    }
+
+                    .gb-brand-link {
+                        margin-bottom: 8px;
+                    }
+
+                    .gb-brand-logo {
+                        width: 30px;
+                        height: 30px;
+                    }
+
+                    .gb-brand-name {
+                        font-size: 15px;
+                    }
+
+                    .gb-brand-desc {
+                        font-size: 12.5px;
+                        margin-bottom: 10px;
+                        line-height: 1.5;
+                    }
+
+                    .gb-contact-meta {
+                        flex-direction: row;
+                        flex-wrap: wrap;
+                        gap: 6px 14px;
+                        font-size: 12px;
+                    }
+
+                    .gb-col-selectors {
+                        order: 2;
+                        grid-column: 1 / -1;
+                        display: grid;
+                        grid-template-columns: 1fr 1fr;
+                        gap: 10px;
+                        padding-bottom: 16px;
+                        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+                    }
+
+                    .gb-select-field {
+                        gap: 5px;
+                    }
+
+                    .gb-select-label {
+                        font-size: 11.5px;
+                        font-weight: 600;
+                        color: #cbd5e1;
+                        letter-spacing: 0.02em;
                     }
 
                     .gb-select-wrap {
                         max-width: 100%;
                     }
-                }
 
-                @media (max-width: 480px) {
-                    .gb-footer-grid {
-                        grid-template-columns: 1fr;
-                        gap: 28px;
+                    .gb-select {
+                        padding: 9px 28px 9px 10px;
+                        font-size: 12.5px;
+                        border-radius: 10px;
+                    }
+
+                    .gb-select.has-flag {
+                        padding-left: 34px;
+                    }
+
+                    .gb-select-flag {
+                        left: 10px;
+                    }
+
+                    .gb-select-chevron {
+                        right: 10px;
+                        font-size: 10px;
+                    }
+
+                    .gb-col-support {
+                        order: 3;
+                    }
+
+                    .gb-col-company {
+                        order: 4;
+                    }
+
+                    .gb-col-work {
+                        order: 5;
+                        grid-column: 1 / -1;
+                        padding-top: 16px;
+                        border-top: 1px solid rgba(255, 255, 255, 0.08);
+                    }
+
+                    .gb-footer-heading {
+                        font-size: 13.5px;
+                        margin-bottom: 10px;
+                        letter-spacing: 0.01em;
+                    }
+
+                    .gb-footer-links {
+                        gap: 8px;
+                    }
+
+                    .gb-footer-links a {
+                        font-size: 12.5px;
+                        text-decoration: none;
+                        color: #cbd5e1;
+                    }
+
+                    .gb-col-work .gb-footer-links {
+                        flex-direction: row;
+                        flex-wrap: wrap;
+                        gap: 8px;
+                    }
+
+                    .gb-col-work .gb-footer-links a {
+                        display: inline-block;
+                        background: rgba(255, 255, 255, 0.08);
+                        border: 1px solid rgba(255, 255, 255, 0.12);
+                        padding: 6px 11px;
+                        border-radius: 999px;
+                        font-size: 12px;
+                        color: #f1f5f9;
+                    }
+
+                    .gb-pay-section {
+                        margin-top: 16px;
+                    }
+
+                    .gb-pay-heading {
+                        font-size: 13px;
+                        margin-bottom: 10px;
+                    }
+
+                    .gb-payment-grid {
+                        gap: 8px;
+                    }
+
+                    .gb-pay-logo-card {
+                        height: 32px;
+                        padding: 0 9px;
+                        border-radius: 7px;
+                        gap: 6px;
+                    }
+
+                    .gb-pay-logo-icon {
+                        width: 17px;
+                        height: 17px;
+                    }
+
+                    .gb-pay-logo-main {
+                        font-size: 9.5px;
+                    }
+
+                    .gb-pay-logo-sub {
+                        font-size: 7.5px;
                     }
 
                     .gb-footer-bottom {
-                        flex-direction: column;
-                        align-items: flex-start;
+                        flex-direction: column-reverse;
+                        align-items: center;
+                        text-align: center;
+                        gap: 14px;
+                        padding-top: 18px;
+                    }
+
+                    .gb-social-icons {
+                        gap: 10px;
+                    }
+
+                    .gb-social-icons a {
+                        width: 36px;
+                        height: 36px;
+                        border-radius: 50%;
+                        background: rgba(255, 255, 255, 0.09);
+                        border: 1px solid rgba(255, 255, 255, 0.12);
+                        font-size: 14px;
+                    }
+
+                    .gb-copyright {
+                        font-size: 11.5px;
+                        color: #94a3b8;
                     }
                 }
             `}</style>
@@ -366,7 +540,7 @@ const Footer = () => {
             <div className="gb-footer-inner">
                 <div className="gb-footer-grid">
                     {/* Column 1: Language & Currency */}
-                    <div className="gb-select-group">
+                    <div className="gb-select-group gb-col-selectors">
                         <div className="gb-select-field">
                             <label htmlFor="footer-language" className="gb-select-label">
                                 Language
@@ -421,7 +595,7 @@ const Footer = () => {
                     </div>
 
                     {/* Column 2: Brand & Direct Contact */}
-                    <div>
+                    <div className="gb-col-brand">
                         <Link to="/" className="gb-brand-link">
                             <img src={gbRoundLogo} alt="Giveback Journey" className="gb-brand-logo" />
                             <span className="gb-brand-name">
@@ -439,7 +613,7 @@ const Footer = () => {
                     </div>
 
                     {/* Column 3: Support */}
-                    <div>
+                    <div className="gb-col-support">
                         <h4 className="gb-footer-heading">Support</h4>
                         <ul className="gb-footer-links">
                             <li><Link to="/contact">Contact</Link></li>
@@ -452,7 +626,7 @@ const Footer = () => {
                     </div>
 
                     {/* Column 4: Company / Explore */}
-                    <div>
+                    <div className="gb-col-company">
                         <h4 className="gb-footer-heading">Company</h4>
                         <ul className="gb-footer-links">
                             <li><Link to="/about-us">About Us</Link></li>
@@ -464,7 +638,7 @@ const Footer = () => {
                     </div>
 
                     {/* Column 5: Work With Us & Ways You Can Pay */}
-                    <div>
+                    <div className="gb-col-work">
                         <h4 className="gb-footer-heading">Work With Us</h4>
                         <ul className="gb-footer-links">
                             <li><Link to="/volunteer-inquiry">Join as a Volunteer</Link></li>

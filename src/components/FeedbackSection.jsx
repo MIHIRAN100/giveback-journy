@@ -120,10 +120,12 @@ const FeedbackSection = () => {
                     </p>
                 </div>
                 
-                <div style={{ position: 'relative', padding: '0 40px' }}>
+                <div className="feedback-carousel-wrap" style={{ position: 'relative', padding: '0 40px' }}>
                     {/* Navigation Buttons */}
                     <button 
+                        className="feedback-nav-btn feedback-nav-left"
                         onClick={() => scroll('left')}
+                        aria-label="Previous testimonials"
                         style={{ 
                             position: 'absolute', left: '-10px', top: '50%', transform: 'translateY(-50%)', zIndex: 10,
                             width: '45px', height: '45px', borderRadius: '50%', border: 'none', background: 'white', 
@@ -135,7 +137,9 @@ const FeedbackSection = () => {
                     </button>
                     
                     <button 
+                        className="feedback-nav-btn feedback-nav-right"
                         onClick={() => scroll('right')}
+                        aria-label="Next testimonials"
                         style={{ 
                             position: 'absolute', right: '-10px', top: '50%', transform: 'translateY(-50%)', zIndex: 10,
                             width: '45px', height: '45px', borderRadius: '50%', border: 'none', background: 'white', 
@@ -165,37 +169,37 @@ const FeedbackSection = () => {
                                 <div key={index} className="feedback-card">
                                     <div>
                                     {/* Header with Initials Badge */}
-                                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '15px' }}>
-                                        <div style={{ 
+                                    <div className="feedback-card-header" style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '15px' }}>
+                                        <div className="feedback-avatar" style={{ 
                                             width: '50px', height: '50px', background: item.color, 
                                             color: '#333', borderRadius: '50%', display: 'flex', 
-                                            alignItems: 'center', justifyContent: 'center',
+                                            alignItems: 'center', justifyContent: 'center', flexShrink: 0,
                                             fontSize: '1.1rem', fontWeight: 800, border: '1px solid rgba(0,0,0,0.05)'
                                         }}>
                                             {getInitials(item.name)}
                                         </div>
-                                        <div>
-                                            <h4 style={{ margin: '0 0 3px 0', fontSize: '0.95rem', fontWeight: 800, color: '#111' }}>{item.name}</h4>
+                                        <div style={{ minWidth: 0 }}>
+                                            <h4 className="feedback-author-name" style={{ margin: '0 0 3px 0', fontSize: '0.95rem', fontWeight: 800, color: '#111' }}>{item.name}</h4>
                                             <div style={{ display: 'flex', gap: '2px', color: 'var(--primary-green)' }}>
                                                 {[...Array(item.rating)].map((_, i) => (
-                                                    <i key={i} className="fa-solid fa-star" style={{ fontSize: '0.7rem' }}></i>
+                                                    <i key={i} className="fa-solid fa-star feedback-star-icon" style={{ fontSize: '0.7rem' }}></i>
                                                 ))}
                                             </div>
                                         </div>
                                     </div>
 
                                     {/* Testimonial Text */}
-                                    <p style={{ fontSize: '0.9rem', lineHeight: 1.6, color: '#555', margin: '0 0 20px 0' }}>
+                                    <p className="feedback-quote" style={{ fontSize: '0.9rem', lineHeight: 1.6, color: '#555', margin: '0 0 20px 0' }}>
                                         "{item.text}"
                                     </p>
                                 </div>
                                 
                                 {/* Footer Details */}
-                                <div style={{ borderTop: '1px solid #f5f5f5', paddingTop: '15px' }}>
-                                    <div style={{ fontSize: '0.75rem', color: '#888', marginBottom: '4px' }}>
+                                <div className="feedback-card-footer" style={{ borderTop: '1px solid #f5f5f5', paddingTop: '15px' }}>
+                                    <div className="feedback-meta-row" style={{ fontSize: '0.75rem', color: '#888', marginBottom: '4px' }}>
                                         <strong>Profile:</strong> {item.profile}
                                     </div>
-                                    <div style={{ fontSize: '0.75rem', color: '#888' }}>
+                                    <div className="feedback-meta-row" style={{ fontSize: '0.75rem', color: '#888' }}>
                                         <strong>Tour Plan:</strong> <span style={{ color: 'var(--primary-green)', fontWeight: 600 }}>{item.trip}</span>
                                     </div>
                                 </div>
@@ -234,10 +238,81 @@ const FeedbackSection = () => {
                     }
                 }
 
-                @media (max-width: 600px) {
+                @media (max-width: 768px) {
+                    section.feedback-section {
+                        padding: 48px 12px !important;
+                    }
+
+                    .feedback-header {
+                        margin-bottom: 28px !important;
+                    }
+
+                    .feedback-carousel-wrap {
+                        padding: 0 !important;
+                    }
+
+                    .feedback-nav-btn {
+                        width: 30px !important;
+                        height: 30px !important;
+                        font-size: 0.72rem !important;
+                        background: rgba(255, 255, 255, 0.94) !important;
+                        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14) !important;
+                    }
+
+                    .feedback-nav-left {
+                        left: -4px !important;
+                    }
+
+                    .feedback-nav-right {
+                        right: -4px !important;
+                    }
+
+                    .feedback-scroll-row {
+                        gap: 10px !important;
+                        padding: 8px 2px 24px 2px !important;
+                    }
+
                     .feedback-card {
-                        flex: 0 0 calc(100% - 10px);
-                        padding: 20px;
+                        flex: 0 0 calc(50% - 5px) !important;
+                        padding: 14px 12px !important;
+                        border-radius: 18px !important;
+                        min-height: 200px !important;
+                        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.04) !important;
+                    }
+
+                    .feedback-card-header {
+                        gap: 8px !important;
+                        margin-bottom: 10px !important;
+                    }
+
+                    .feedback-avatar {
+                        width: 32px !important;
+                        height: 32px !important;
+                        font-size: 0.72rem !important;
+                    }
+
+                    .feedback-author-name {
+                        font-size: 0.78rem !important;
+                        line-height: 1.2 !important;
+                    }
+
+                    .feedback-star-icon {
+                        font-size: 0.58rem !important;
+                    }
+
+                    .feedback-quote {
+                        font-size: 0.74rem !important;
+                        line-height: 1.45 !important;
+                        margin: 0 0 12px 0 !important;
+                    }
+
+                    .feedback-card-footer {
+                        padding-top: 10px !important;
+                    }
+
+                    .feedback-meta-row {
+                        font-size: 0.66rem !important;
+                        line-height: 1.35 !important;
                     }
                 }
             `}} />

@@ -193,11 +193,91 @@
 }
 
 @media (max-width: 768px) {
-    .vf-shorts-section {
-        padding: 56px 0 68px;
+    section.vf-shorts-section {
+        padding: 32px 0 36px !important;
+    }
+
+    .vf-shorts-container {
+        padding: 0 14px;
+    }
+
+    .vf-shorts-header {
+        margin-bottom: 14px;
+    }
+
+    .vf-shorts-eyebrow {
+        padding: 4px 11px;
+        font-size: 0.66rem;
+        gap: 6px;
+        margin-bottom: 8px;
+    }
+
+    .vf-shorts-eyebrow-dot {
+        width: 5px;
+        height: 5px;
+    }
+
+    .vf-shorts-section .vf-shorts-title {
+        font-size: 1.45rem !important;
+        line-height: 1.18 !important;
+    }
+
+    .vf-shorts-subtitle {
+        margin: 8px 0 0;
+        font-size: 0.82rem;
+        line-height: 1.48;
+    }
+
+    .vf-toolbar {
+        margin-bottom: 10px;
+    }
+
+    .vf-filter-bar {
+        gap: 6px;
+        padding: 3px 0;
+    }
+
+    .vf-filter-pill {
+        padding: 6px 12px;
+        font-size: 0.74rem;
     }
 
     .vf-shorts-controls {
         display: none;
+    }
+
+    .vf-shorts-section .who-moments-grid.scroll-row.vf-original-row {
+        gap: 10px !important;
+        padding: 6px 2px 14px !important;
+    }
+
+    .vf-shorts-section .moment-card.shorts-card {
+        flex: 0 0 162px !important;
+        height: 256px !important;
+        border-radius: 14px !important;
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.16) !important;
+    }
+
+    .vf-shorts-section .shorts-title-overlay {
+        top: 12px !important;
+        left: 9px !important;
+        right: 9px !important;
+        padding: 0 !important;
+        font-size: 0.72rem !important;
+        line-height: 1.22 !important;
+    }
+
+    .vf-shorts-section .shorts-play-button {
+        width: 34px !important;
+        height: 34px !important;
+        font-size: 0.78rem !important;
+    }
+
+    .vf-shorts-section .mute-button-overlay {
+        top: 8px !important;
+        right: 8px !important;
+        width: 26px !important;
+        height: 26px !important;
+        font-size: 0.65rem !important;
     }
 }

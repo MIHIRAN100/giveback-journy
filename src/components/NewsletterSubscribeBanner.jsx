@@ -357,17 +357,81 @@ const NewsletterSubscribeBanner = ({ bgImage = medicalBgImage }) => {
                     box-shadow: -8px 12px 30px rgba(0,0,0,0.25);
                 }
 
+                .subscribe-avatar-wrap {
+                    position: relative;
+                    display: inline-flex;
+                    flex-shrink: 0;
+                }
+
+                .subscribe-avatar-img {
+                    width: 54px;
+                    height: 54px;
+                    border-radius: 50%;
+                    object-fit: cover;
+                    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+                }
+
+                .subscribe-online-dot {
+                    display: none;
+                }
+
+                .subscribe-help-text-wrap {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                }
+
+                .subscribe-help-title {
+                    font-weight: 800;
+                    font-size: 0.95rem;
+                    color: #222;
+                    white-space: nowrap;
+                    margin-top: 2px;
+                }
+
+                .subscribe-help-sub {
+                    display: none;
+                }
+
+                .subscribe-help-arrow {
+                    display: none;
+                }
+
+                .subscribe-title-highlight {
+                    position: relative;
+                    display: inline-block;
+                }
+
+                .subscribe-success-box {
+                    background: rgba(16, 185, 129, 0.28);
+                    border: 1px solid var(--primary-green, #10b981);
+                    padding: 14px 20px;
+                    border-radius: 10px;
+                    color: #fff;
+                    font-weight: 700;
+                    text-align: center;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: 10px;
+                    width: 100%;
+                    box-sizing: border-box;
+                }
+
                 @media (max-width: 992px) {
                     .subscribe-banner-container {
-                        padding: 35px 5%;
+                        padding: 36px 5%;
                         justify-content: center;
                         text-align: center;
+                        background-attachment: fixed;
                     }
                     .subscribe-left-title {
                         font-size: 1.9rem;
                     }
                     .subscribe-form-box {
                         max-width: 100%;
+                        min-width: 0;
+                        width: 100%;
                     }
                     .subscribe-need-help-card {
                         position: relative;
@@ -375,10 +439,176 @@ const NewsletterSubscribeBanner = ({ bgImage = medicalBgImage }) => {
                         top: auto;
                         transform: none;
                         border-radius: 16px;
-                        margin-top: 15px;
+                        margin-top: 12px;
                     }
                     .subscribe-need-help-card:hover {
-                        transform: translateY(-3px);
+                        transform: translateY(-2px);
+                    }
+                }
+
+                @media (max-width: 768px) {
+                    section.newsletter-subscribe-banner-wrapper {
+                        padding: 0 !important;
+                        margin: 0 !important;
+                        width: 100% !important;
+                    }
+
+                    .subscribe-banner-container {
+                        width: 100%;
+                        border-radius: 0;
+                        padding: 36px 20px 28px;
+                        gap: 18px;
+                        flex-direction: column;
+                        align-items: stretch;
+                        text-align: center;
+                        background-image: linear-gradient(180deg, rgba(15, 23, 42, 0.84) 0%, rgba(15, 23, 42, 0.72) 50%, rgba(15, 23, 42, 0.9) 100%), url(${bgImage});
+                        background-size: cover;
+                        background-position: center center;
+                        background-attachment: fixed;
+                        box-shadow: none;
+                    }
+
+                    .subscribe-left-title {
+                        font-size: 1.65rem;
+                        line-height: 1.28;
+                        letter-spacing: -0.02em;
+                    }
+
+                    .subscribe-title-highlight {
+                        margin-bottom: 5px;
+                    }
+
+                    .subscribe-cyan-underline {
+                        bottom: -5px;
+                        height: 8px;
+                    }
+
+                    .subscribe-form-box {
+                        gap: 11px;
+                        width: 100%;
+                        min-width: 0;
+                    }
+
+                    .subscribe-input-group {
+                        flex-direction: column;
+                        gap: 10px;
+                        border-radius: 0;
+                        overflow: visible;
+                        box-shadow: none;
+                        background: transparent;
+                    }
+
+                    .subscribe-input-field {
+                        width: 100%;
+                        box-sizing: border-box;
+                        padding: 14px 16px;
+                        border-radius: 12px;
+                        font-size: 0.92rem;
+                        background: rgba(255, 255, 255, 0.97);
+                        border: 1.5px solid rgba(255, 255, 255, 0.45);
+                        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+                        text-align: left;
+                    }
+
+                    .subscribe-input-field:focus {
+                        border-color: #3b7fba;
+                        box-shadow: 0 0 0 3px rgba(59, 127, 186, 0.28), 0 6px 18px rgba(0, 0, 0, 0.14);
+                    }
+
+                    .subscribe-submit-btn {
+                        width: 100%;
+                        box-sizing: border-box;
+                        justify-content: center;
+                        padding: 14px 18px;
+                        border-radius: 12px;
+                        font-size: 0.94rem;
+                        letter-spacing: 0.1px;
+                        background: linear-gradient(135deg, #1ba352 0%, #148341 100%);
+                        box-shadow: 0 8px 22px rgba(27, 163, 82, 0.36);
+                    }
+
+                    .subscribe-disclaimer {
+                        font-size: 0.75rem;
+                        line-height: 1.5;
+                        color: rgba(255, 255, 255, 0.86);
+                        padding: 0 4px;
+                    }
+
+                    .subscribe-need-help-card {
+                        width: 100%;
+                        box-sizing: border-box;
+                        flex-direction: row;
+                        justify-content: flex-start;
+                        align-items: center;
+                        gap: 12px;
+                        padding: 11px 14px;
+                        border-radius: 14px;
+                        margin-top: 2px;
+                        background: rgba(255, 255, 255, 0.96);
+                        backdrop-filter: blur(12px);
+                        -webkit-backdrop-filter: blur(12px);
+                        box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
+                        min-width: 0;
+                    }
+
+                    .subscribe-avatar-img {
+                        width: 42px;
+                        height: 42px;
+                        border: 2px solid #ffffff;
+                        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.14);
+                    }
+
+                    .subscribe-online-dot {
+                        display: block;
+                        position: absolute;
+                        right: 1px;
+                        bottom: 1px;
+                        width: 10px;
+                        height: 10px;
+                        border-radius: 50%;
+                        background: #22c55e;
+                        border: 2px solid #ffffff;
+                    }
+
+                    .subscribe-help-text-wrap {
+                        align-items: flex-start;
+                        text-align: left;
+                        gap: 1px;
+                    }
+
+                    .subscribe-help-title {
+                        font-size: 0.9rem;
+                        color: #0f172a;
+                        margin-top: 0;
+                    }
+
+                    .subscribe-help-sub {
+                        display: block;
+                        font-size: 0.74rem;
+                        color: #64748b;
+                        font-weight: 500;
+                        line-height: 1.2;
+                    }
+
+                    .subscribe-help-arrow {
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                        margin-left: auto;
+                        width: 32px;
+                        height: 32px;
+                        border-radius: 50%;
+                        background: linear-gradient(135deg, #3b7fba 0%, #245a8d 100%);
+                        color: #ffffff;
+                        font-size: 0.85rem;
+                        flex-shrink: 0;
+                        box-shadow: 0 4px 10px rgba(59, 127, 186, 0.3);
+                    }
+
+                    .subscribe-success-box {
+                        font-size: 0.86rem;
+                        padding: 13px 14px;
+                        border-radius: 12px;
                     }
                 }
             `}</style>
@@ -387,7 +617,7 @@ const NewsletterSubscribeBanner = ({ bgImage = medicalBgImage }) => {
                 {/* Left Title */}
                 <div>
                     <h2 className="subscribe-left-title">
-                        <span style={{ position: 'relative', display: 'inline-block' }}>
+                        <span className="subscribe-title-highlight">
                             Volunteer &
                             <svg className="subscribe-cyan-underline" viewBox="0 0 200 12" fill="none" xmlns="http://www.w3.org/2000/svg">
                                 <path d="M2 9C40 3 140 2 198 8" stroke="var(--primary-green, #10b981)" strokeWidth="4" strokeLinecap="round" />
@@ -401,7 +631,7 @@ const NewsletterSubscribeBanner = ({ bgImage = medicalBgImage }) => {
                 {/* Center Form with Real-Time PDF Download */}
                 <div className="subscribe-form-box">
                     {downloaded ? (
-                        <div style={{ background: 'rgba(16, 185, 129, 0.3)', border: '1px solid var(--primary-green, #10b981)', padding: '14px 20px', borderRadius: '8px', color: '#fff', fontWeight: 700, textAlign: 'center', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '10px' }}>
+                        <div className="subscribe-success-box">
                             <i className="bi bi-file-earmark-check-fill" style={{ fontSize: '1.3rem', color: 'var(--primary-green, #10b981)' }}></i>
                             <span>✓ Volunteer Pricing Guide PDF Downloaded Successfully!</span>
                         </div>
@@ -409,7 +639,7 @@ const NewsletterSubscribeBanner = ({ bgImage = medicalBgImage }) => {
                         <form onSubmit={handleDownloadPDF} className="subscribe-input-group">
                             <input 
                                 type="email" 
-                                placeholder="Enter email to Download Volunteer Pricing Guide" 
+                                placeholder="Enter your email for the Pricing Guide" 
                                 required
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
@@ -428,12 +658,21 @@ const NewsletterSubscribeBanner = ({ bgImage = medicalBgImage }) => {
 
                 {/* Right Floating Need Help Card */}
                 <div className="subscribe-need-help-card" onClick={() => navigate('/contact')}>
-                    <img 
-                        src={supportAgentImg} 
-                        alt="Customer Support Agent" 
-                        style={{ width: '54px', height: '54px', borderRadius: '50%', objectFit: 'cover', boxShadow: '0 4px 10px rgba(0,0,0,0.1)' }} 
-                    />
-                    <span style={{ fontWeight: 800, fontSize: '0.95rem', color: '#222', whiteSpace: 'nowrap', marginTop: '2px' }}>Need Help?</span>
+                    <div className="subscribe-avatar-wrap">
+                        <img 
+                            src={supportAgentImg} 
+                            alt="Customer Support Agent" 
+                            className="subscribe-avatar-img"
+                        />
+                        <span className="subscribe-online-dot" aria-hidden="true"></span>
+                    </div>
+                    <div className="subscribe-help-text-wrap">
+                        <span className="subscribe-help-title">Need Help?</span>
+                        <span className="subscribe-help-sub">Chat with our Sri Lanka team</span>
+                    </div>
+                    <span className="subscribe-help-arrow" aria-hidden="true">
+                        <i className="bi bi-arrow-right"></i>
+                    </span>
                 </div>
             </div>
         </section>

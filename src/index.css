@@ -1437,7 +1437,7 @@ video.hero-video {
 
 @media (max-width: 768px) {
     .hero-container-outer {
-        margin-top: 80px;
+        margin-top: 0 !important;
         margin-bottom: 20px;
     }
 
@@ -1445,6 +1445,7 @@ video.hero-video {
         border-radius: 0 !important;
         width: 100% !important;
         max-width: 100% !important;
+        margin: 0 !important;
         min-height: 420px;
     }
 
@@ -1715,9 +1716,9 @@ video.hero-video {
 @media (max-width: 768px) {
     .hero {
         height: 75vh;
-        width: calc(100% - 24px);
-        margin: 10px auto;
-        border-radius: 24px;
+        width: 100%;
+        margin: 0;
+        border-radius: 0;
         background: none !important;
     }
 
@@ -1740,7 +1741,7 @@ video.hero-video {
     }
 
     .hero-content {
-        padding-top: 60px; /* Reduced top padding for mobile */
+        padding-top: 70px; /* Offset for fixed navbar */
     }
 
     .hero-content h1 {
@@ -4592,6 +4593,16 @@ video.hero-video {
         right: 15px;
         bottom: 125px !important;
     }
+
+    .chat-container.chat-container--home:not(.chat-container--cookie) {
+        bottom: calc(52px + env(safe-area-inset-bottom)) !important;
+        right: 14px;
+    }
+
+    .chat-container.chat-container--home.chat-container--cookie {
+        bottom: calc(212px + env(safe-area-inset-bottom)) !important;
+        right: 14px;
+    }
 }
 
 /* Who We Are Section Enhancements */
@@ -4998,16 +5009,48 @@ video.hero-video {
 }
 
 @media (max-width: 768px) {
-    .faq-header h2 {
-        font-size: 2.2rem;
+    .faq-section .faq-header {
+        margin-bottom: 28px;
     }
-    
-    .faq-item {
-        padding: 20px;
+
+    .faq-section .faq-header h2 {
+        font-size: 1.75rem;
+        margin-top: 12px;
+        margin-bottom: 10px;
     }
-    
-    .faq-question {
-        font-size: 1rem;
+
+    .faq-section .faq-header p {
+        font-size: 0.9rem;
+    }
+
+    .faq-section .faq-list {
+        gap: 10px;
+    }
+
+    .faq-section .faq-item {
+        padding: 13px 16px;
+        border-radius: 12px;
+    }
+
+    .faq-section .faq-question {
+        font-size: 0.88rem;
+        line-height: 1.35;
+        gap: 12px;
+    }
+
+    .faq-section .faq-question i {
+        font-size: 0.82rem;
+        flex-shrink: 0;
+    }
+
+    .faq-section .faq-item.active .faq-answer {
+        margin-top: 10px;
+    }
+
+    .faq-section .faq-answer p {
+        font-size: 0.82rem;
+        line-height: 1.55;
+        margin: 0;
     }
 }
 
@@ -6355,9 +6398,12 @@ video.hero-video {
     }
     
     .cta-content .btn-modern {
-        width: 100%;
-        display: block;
-        padding: 15px 30px;
+        width: auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 26px;
+        margin: 0 auto;
     }
 }
 
@@ -6749,7 +6795,7 @@ video.hero-video {
 
     /* Feedback Cards */
     .feedback-card {
-        padding: 25px !important;
+        padding: 14px 12px;
     }
     
     .feedback-text {
@@ -8689,26 +8735,115 @@ video.hero-video {
 }
 
 @media (max-width: 768px) {
+    section.exclusive-exp-section {
+        padding: 30px 14px 28px !important;
+    }
+
     .exp-header {
         flex-direction: column;
         align-items: flex-start;
-        gap: 20px;
+        gap: 10px;
+        margin-bottom: 14px;
         border: none;
     }
     
     .exp-tabs {
         width: 100%;
+        gap: 18px;
         overflow-x: auto;
-        padding-bottom: 10px;
+        padding-bottom: 0;
         border-bottom: 1px solid #eee;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .exp-tabs::-webkit-scrollbar {
+        display: none;
     }
     
     .exp-tab-btn {
         white-space: nowrap;
+        padding: 8px 0;
+        font-size: 0.82rem;
+    }
+
+    .exp-explore-btn {
+        padding: 6px 13px;
+        font-size: 0.76rem;
+        border-radius: 999px;
+    }
+
+    .exp-grid-scroll {
+        gap: 12px;
+        padding-bottom: 10px;
+        scroll-snap-type: x mandatory;
     }
     
     .exp-card-modern {
-        flex: 0 0 280px;
+        flex: 0 0 198px;
+        border-radius: 14px;
+        scroll-snap-align: start;
+    }
+
+    .exp-card-img-box {
+        height: 132px;
+    }
+
+    .exp-card-overlay-text {
+        padding: 12px;
+    }
+
+    .exp-card-overlay-text h3 {
+        font-size: 0.92rem !important;
+        line-height: 1.2 !important;
+        margin: 0 !important;
+    }
+
+    .exp-card-info {
+        padding: 11px 12px 12px;
+    }
+
+    .exp-days {
+        font-size: 0.66rem;
+        margin-bottom: 4px;
+    }
+
+    .exp-title {
+        font-size: 0.86rem;
+        line-height: 1.25;
+        margin: 0 0 4px 0;
+        height: auto;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+    }
+
+    .exp-desc {
+        font-size: 0.72rem !important;
+        line-height: 1.38 !important;
+        margin: 2px 0 6px !important;
+    }
+
+    .exp-rating {
+        font-size: 0.72rem !important;
+        margin: 2px 0 6px !important;
+    }
+
+    .exp-rating i {
+        font-size: 0.7rem !important;
+    }
+
+    .exp-price-box {
+        margin-top: 4px;
+        gap: 6px;
+    }
+
+    .exp-price-from {
+        font-size: 0.66rem;
+    }
+
+    .exp-price-current {
+        font-size: 0.88rem;
     }
 }
 

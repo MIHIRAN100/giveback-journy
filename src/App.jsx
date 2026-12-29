@@ -129,7 +129,7 @@ const AppContent = () => {
       <CookieBar onVisibilityChange={setCookieVisible} />
       {showGlobalBadge && <HeroPromoBadge />}
       <BottomAdBanner isCookieVisible={cookieVisible} />
-      <ChatBot cookieVisible={cookieVisible} isTourDetails={isTourDetails} isVolunteerDetails={isVolunteerDetails} />
+      <ChatBot cookieVisible={cookieVisible} isHomePage={isHomePage} isTourDetails={isTourDetails} isVolunteerDetails={isVolunteerDetails} />
     </div>
   );
 };
