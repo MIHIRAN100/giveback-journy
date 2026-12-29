@@ -82,7 +82,7 @@ const ItineraryDay = ({ step, index, forceOpen, isLastDay, isSingleDayTour, useP
     );
 
     return (
-        <div style={{ 
+        <div className="itinerary-day-item" style={{ 
             position: 'relative', 
             paddingLeft: usePinTimeline ? '42px' : '35px', 
             paddingRight: '10px',
@@ -150,6 +150,7 @@ const ItineraryDay = ({ step, index, forceOpen, isLastDay, isSingleDayTour, useP
             )}
 
             <div 
+                className="itinerary-day-header"
                 onClick={() => setIsOpen(!isOpen)}
                 style={{ 
                     padding: '16px 0', 
@@ -159,8 +160,8 @@ const ItineraryDay = ({ step, index, forceOpen, isLastDay, isSingleDayTour, useP
                     cursor: 'pointer' 
                 }}
             >
-                <div style={{ fontSize: '0.95rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                    <span style={{ 
+                <div className="itinerary-day-title-row" style={{ fontSize: '0.95rem', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+                    <span className="itinerary-day-badge" style={{ 
                         background: 'var(--primary-green)', 
                         color: '#fff', 
                         padding: '2px 8px', 
@@ -170,13 +171,13 @@ const ItineraryDay = ({ step, index, forceOpen, isLastDay, isSingleDayTour, useP
                     }}>{isSingleDayTour ? `STOP ${index + 1}` : `DAY ${step.day}`}</span>
                     <span style={{ color: '#111' }}>{step.title.replace(/\s*[–—\-]\s*/g, ' ')}</span>
                 </div>
-                <i className={`bi bi-chevron-${isOpen ? 'up' : 'down'}`} style={{ color: 'var(--primary-green)', fontWeight: 800, fontSize: '0.9rem' }}></i>
+                <i className={`bi bi-chevron-${isOpen ? 'up' : 'down'}`} style={{ color: 'var(--primary-green)', fontWeight: 800, fontSize: '0.9rem', flexShrink: 0, marginLeft: '8px' }}></i>
             </div>
             {isOpen && (
-                <div style={{ padding: '0 0 24px 0', color: '#555', lineHeight: 1.6, fontSize: '0.86rem', whiteSpace: 'pre-line' }}>
+                <div className="itinerary-day-body" style={{ padding: '0 0 24px 0', color: '#555', lineHeight: 1.6, fontSize: '0.86rem', whiteSpace: 'pre-line' }}>
                     <div className="itinerary-desc-content" dangerouslySetInnerHTML={{ __html: step.desc }} />
                     {step.activities && (
-                        <div style={{ 
+                        <div className="itinerary-activities-grid" style={{ 
                             marginTop: '20px', 
                             display: 'grid', 
                             gridTemplateColumns: 'repeat(auto-fill, minmax(190px, 1fr))', 
@@ -950,10 +951,17 @@ const TourDetails = () => {
                     }
                     .tour-details-page {
                         padding-top: 0 !important;
+                        padding-bottom: 72px !important;
                         overflow-x: clip !important;
                     }
+                    .tour-details-section {
+                        padding: 24px 0 !important;
+                    }
+                    .tour-details-section.hero-top-section {
+                        padding: 12px 0 24px 0 !important;
+                    }
                     .details-main-content {
-                        padding: 0 10px !important;
+                        padding: 0 14px !important;
                         width: 100% !important;
                         max-width: 100% !important;
                     }
@@ -968,50 +976,116 @@ const TourDetails = () => {
                         margin: 0 !important;
                         position: static !important;
                     }
+                    .summary-card-container {
+                        margin-top: 16px !important;
+                    }
+                    .summary-card {
+                        padding: 18px 15px !important;
+                        border-radius: 18px !important;
+                    }
+                    .summary-route-card {
+                        padding: 12px 13px !important;
+                        border-radius: 14px !important;
+                        margin-bottom: 14px !important;
+                    }
+                    .summary-stats-grid {
+                        gap: 8px !important;
+                        margin-bottom: 16px !important;
+                    }
+                    .summary-stats-grid > div {
+                        padding: 9px 10px !important;
+                        border-radius: 12px !important;
+                    }
+                    .summary-stats-grid span {
+                        font-size: 0.8rem !important;
+                    }
+                    .summary-price-box {
+                        padding: 13px 15px !important;
+                        border-radius: 14px !important;
+                        margin-bottom: 16px !important;
+                    }
+                    .summary-price-amount {
+                        font-size: 1.55rem !important;
+                    }
+                    .summary-vehicles-grid {
+                        gap: 8px !important;
+                    }
+                    .summary-vehicles-grid > div {
+                        padding: 9px 6px !important;
+                        border-radius: 12px !important;
+                    }
+                    .summary-baggage-box {
+                        padding: 8px 11px !important;
+                        margin-top: 10px !important;
+                    }
                     .before-you-book-box {
-                        padding: 20px !important;
-                        border-radius: 20px !important;
-                        margin-top: 30px !important;
-                        width: auto !important;
-                        margin-left: 5px !important;
-                        margin-right: 5px !important;
+                        padding: 16px 15px !important;
+                        border-radius: 16px !important;
+                        margin: 18px 0 20px 0 !important;
+                        width: 100% !important;
+                    }
+                    .before-you-book-box h2 {
+                        font-size: 1.32rem !important;
+                        margin-bottom: 14px !important;
+                    }
+                    .before-you-book-tabs {
+                        gap: 16px !important;
+                        margin-bottom: 16px !important;
+                    }
+                    .before-you-book-tab {
+                        font-size: 0.82rem !important;
+                        padding: 8px 0 !important;
+                        gap: 6px !important;
+                    }
+                    .before-you-book-body {
+                        min-height: 0 !important;
+                        font-size: 0.82rem !important;
+                    }
+                    .before-you-book-body li {
+                        margin-bottom: 12px !important;
+                        gap: 10px !important;
+                        line-height: 1.55 !important;
                     }
                     .overview-text {
-                        padding: 0 10px !important;
-                        font-size: 1rem !important;
-                        line-height: 1.6 !important;
+                        padding: 0 !important;
+                        font-size: 0.85rem !important;
+                        line-height: 1.58 !important;
+                        margin-bottom: 12px !important;
                     }
                     .section-title {
-                        padding: 0 10px !important;
-                        font-size: 1.8rem !important;
-                        margin-bottom: 15px !important;
+                        padding: 0 !important;
+                        font-size: 1.35rem !important;
+                        margin-bottom: 10px !important;
                     }
                     .tour-details-header {
                         display: flex !important;
-                        flex-direction: row !important;
-                        align-items: center !important;
-                        justify-content: space-between !important;
-                        gap: 10px !important;
-                        padding: 20px 15px !important;
+                        flex-direction: column !important;
+                        align-items: stretch !important;
+                        gap: 8px !important;
+                        padding: 4px 0 14px 0 !important;
                         margin: 0 !important;
                     }
                     .tour-title {
-                        font-size: 1.1rem !important;
+                        font-size: 1.38rem !important;
                         margin: 0 !important;
                         line-height: 1.2 !important;
                         flex: 1 !important;
                     }
                     .sale-badge {
                         padding: 4px 10px !important;
-                        font-size: 0.55rem !important;
+                        font-size: 0.65rem !important;
                         white-space: nowrap !important;
                         flex-shrink: 0 !important;
                     }
+                    .tour-meta-row {
+                        font-size: 0.78rem !important;
+                        gap: 6px !important;
+                    }
                     /* Mobile Slider Fix */
                     .tour-gallery-container {
-                        width: auto !important;
+                        width: 100% !important;
                         padding: 0 !important;
-                        margin: 0 15px 15px 15px !important;
+                        margin: 0 !important;
                     }
                     .tour-gallery-hero-layout {
                         display: block !important;
@@ -1024,8 +1098,8 @@ const TourDetails = () => {
                         display: flex !important;
                         overflow-x: auto !important;
                         scroll-snap-type: x mandatory;
-                        height: 450px !important;
-                        border-radius: 20px !important;
+                        height: 250px !important;
+                        border-radius: 16px !important;
                         background: #f0f0f0;
                     }
                     .gallery-slide {
@@ -1037,6 +1111,14 @@ const TourDetails = () => {
                         pointer-events: auto !important;
                         transition: none !important;
                     }
+                    .gallery-fact-overlay {
+                        padding: 26px 14px 32px 14px !important;
+                    }
+                    .gallery-fact-overlay p {
+                        font-size: 0.75rem !important;
+                        line-height: 1.35 !important;
+                        max-width: 100% !important;
+                    }
                     .gallery-nav-btn {
                         display: none !important;
                     }
@@ -1044,7 +1126,45 @@ const TourDetails = () => {
                         display: none !important;
                     }
                     .slider-dots {
-                        bottom: 40px !important;
+                        bottom: 12px !important;
+                    }
+                    .tour-book-ahead-banner {
+                        margin-top: 12px !important;
+                        padding: 10px 12px !important;
+                        border-radius: 10px !important;
+                    }
+                    .tour-book-ahead-banner > div {
+                        font-size: 0.8rem !important;
+                    }
+                    .tour-volunteering-banner {
+                        margin-top: 14px !important;
+                        padding: 15px 16px !important;
+                        border-radius: 16px !important;
+                        flex-direction: column !important;
+                        align-items: flex-start !important;
+                        gap: 12px !important;
+                    }
+                    .tour-volunteering-banner h3 {
+                        font-size: 1rem !important;
+                        margin-bottom: 4px !important;
+                    }
+                    .tour-volunteering-banner p {
+                        font-size: 0.8rem !important;
+                    }
+                    .tour-volunteering-banner a {
+                        padding: 9px 16px !important;
+                        font-size: 0.8rem !important;
+                        border-radius: 10px !important;
+                    }
+                    .tour-policies-list {
+                        margin-top: 14px !important;
+                        gap: 10px !important;
+                    }
+                    .tour-policies-list .policy-title {
+                        font-size: 0.85rem !important;
+                    }
+                    .tour-policies-list .policy-desc {
+                        font-size: 0.78rem !important;
                     }
                     p, span, h1, h2, h3, h4, h5 {
                         overflow-wrap: break-word !important;
@@ -1057,58 +1177,237 @@ const TourDetails = () => {
                     .itinerary-header-container {
                         flex-direction: column !important;
                         align-items: flex-start !important;
-                        gap: 20px !important;
-                        margin-bottom: 30px !important;
-                        padding: 0 20px !important;
+                        gap: 12px !important;
+                        margin-bottom: 16px !important;
+                        padding: 0 !important;
                     }
                     .itinerary-header-container h2 {
-                        font-size: 1.8rem !important;
+                        font-size: 1.4rem !important;
                         margin: 0 !important;
                     }
                     .itinerary-header-container > div {
                         width: 100% !important;
                         display: flex !important;
-                        gap: 10px !important;
+                        gap: 8px !important;
                     }
                     .itinerary-header-container button {
                         flex: 1 !important;
-                        padding: 12px 10px !important;
-                        font-size: 0.8rem !important;
+                        padding: 9px 10px !important;
+                        font-size: 0.78rem !important;
                         justify-content: center !important;
-                        border-radius: 12px !important;
+                        border-radius: 10px !important;
                     }
                     .itinerary-content-grid {
                         grid-template-columns: 1fr !important;
-                        gap: 30px !important;
-                        padding: 10px 15px !important;
+                        gap: 16px !important;
+                        padding: 0 !important;
+                    }
+                    /* Critical Fix: Disable sticky on mobile so the map image never overlaps the itinerary */
+                    .itinerary-map-column {
+                        position: static !important;
+                        top: auto !important;
+                        width: 100% !important;
+                    }
+                    .itinerary-map-card {
+                        border-radius: 16px !important;
+                        margin-bottom: 12px !important;
+                        background: #f8fafc !important;
+                    }
+                    .itinerary-map-card img {
+                        width: 100% !important;
+                        height: auto !important;
+                        max-height: 290px !important;
+                        object-fit: contain !important;
+                    }
+                    .itinerary-map-zoom {
+                        bottom: 10px !important;
+                        right: 10px !important;
+                        padding: 5px 9px !important;
+                        font-size: 0.7rem !important;
+                        border-radius: 7px !important;
+                    }
+                    .itinerary-impact-card {
+                        padding: 13px 14px !important;
+                        border-radius: 14px !important;
+                    }
+                    .itinerary-impact-card p {
+                        font-size: 0.8rem !important;
+                        line-height: 1.5 !important;
+                    }
+                    .itinerary-scroll-container {
+                        padding: 12px 10px !important;
+                        border-radius: 16px !important;
+                    }
+                    .itinerary-day-item {
+                        padding-left: 34px !important;
+                        padding-right: 4px !important;
+                        margin-left: 10px !important;
+                    }
+                    .itinerary-day-header {
+                        padding: 12px 0 !important;
+                    }
+                    .itinerary-day-title-row {
+                        font-size: 0.85rem !important;
+                        gap: 6px !important;
+                    }
+                    .itinerary-day-badge {
+                        font-size: 0.66rem !important;
+                        padding: 2px 6px !important;
+                    }
+                    .itinerary-day-body {
+                        padding: 0 0 14px 0 !important;
+                        font-size: 0.8rem !important;
+                        line-height: 1.52 !important;
+                    }
+                    .itinerary-activities-grid {
+                        margin-top: 12px !important;
+                        grid-template-columns: 1fr !important;
+                        gap: 7px !important;
+                        padding: 10px !important;
+                        border-radius: 12px !important;
+                    }
+                    .right-cards-stack {
+                        gap: 14px !important;
+                        margin-top: 14px !important;
+                    }
+                    .responsible-travel-card {
+                        padding: 16px 15px !important;
+                        border-radius: 16px !important;
+                        margin-top: 14px !important;
+                    }
+                    .responsible-travel-card h3 {
+                        font-size: 0.98rem !important;
+                    }
+                    .responsible-travel-card p {
+                        font-size: 0.82rem !important;
                     }
                     .important-notes-section {
-                        padding: 20px 20px !important;
-                        margin-top: 50px !important;
+                        padding: 18px 0 0 0 !important;
+                        margin-top: 20px !important;
                     }
                     .important-notes-section h2 {
-                        font-size: 1.8rem !important;
-                        margin-bottom: 20px !important;
+                        font-size: 1.35rem !important;
+                        margin-bottom: 12px !important;
+                    }
+                    .important-notes-section > div {
+                        gap: 12px !important;
+                    }
+                    .important-notes-section > div > div {
+                        font-size: 0.83rem !important;
+                        line-height: 1.52 !important;
+                    }
+                    .impact-section {
+                        grid-template-columns: 1fr !important;
+                        gap: 12px !important;
+                        margin-bottom: 16px !important;
+                    }
+                    .impact-card {
+                        padding: 18px 16px !important;
+                        border-radius: 16px !important;
+                    }
+                    .impact-icon {
+                        width: 42px !important;
+                        height: 42px !important;
+                        font-size: 1.2rem !important;
+                        border-radius: 12px !important;
+                        margin-bottom: 12px !important;
+                    }
+                    .impact-card h3 {
+                        font-size: 1.05rem !important;
+                        margin-bottom: 8px !important;
+                    }
+                    .impact-card p {
+                        font-size: 0.82rem !important;
+                        margin-bottom: 16px !important;
+                    }
+                    .impact-btn {
+                        padding: 10px 18px !important;
+                        font-size: 0.82rem !important;
+                        border-radius: 10px !important;
                     }
                     .why-love-section {
                         display: none !important;
                     }
-                    .inclusions-box, .exclusions-box, .transport-selector-box {
-                        padding: 25px !important;
-                        margin: 20px 15px !important;
-                        width: auto !important;
-                        border-radius: 20px !important;
+                    .inclusions-box, .exclusions-box, .airport-transfer-card, .save-more-card {
+                        padding: 16px 15px !important;
+                        margin: 0 !important;
+                        width: 100% !important;
+                        border-radius: 16px !important;
                     }
-                    .inclusions-box h5, .exclusions-box h5 {
-                        font-size: 1.15rem !important;
-                        margin-bottom: 15px !important;
+                    .inclusions-box h5, .exclusions-box h5, .airport-transfer-card h5, .save-more-card h4 {
+                        font-size: 1rem !important;
+                        margin-bottom: 12px !important;
+                    }
+                    .inclusions-box li, .exclusions-box li {
+                        font-size: 0.82rem !important;
+                        margin-bottom: 8px !important;
+                    }
+                    .airport-transfer-card p, .save-more-card p {
+                        font-size: 0.82rem !important;
+                    }
+                    .reviews-container {
+                        padding: 0 !important;
+                        margin-top: 0 !important;
+                        border-top: none !important;
+                    }
+                    .reviews-container h2 {
+                        font-size: 1.4rem !important;
+                        margin-bottom: 16px !important;
+                    }
+                    .reviews-summary {
+                        gap: 18px !important;
+                        margin-bottom: 16px !important;
+                    }
+                    .rating-large h1 {
+                        font-size: 2.5rem !important;
+                    }
+                    .review-card-vertical {
+                        padding: 16px 0 !important;
+                    }
+                    .review-title {
+                        font-size: 0.95rem !important;
+                    }
+                    .review-text {
+                        font-size: 0.84rem !important;
+                    }
+                    .also-bought-container {
+                        padding: 0 !important;
+                        margin-bottom: 0 !important;
+                    }
+                    .also-bought-title {
+                        font-size: 1.25rem !important;
+                        margin-bottom: 14px !important;
+                    }
+                    .also-bought-grid {
+                        gap: 12px !important;
+                        padding: 4px 0 14px 0 !important;
+                    }
+                    .tour-card-mini {
+                        flex: 0 0 175px !important;
+                    }
+                    .tour-card-mini .card-content {
+                        padding: 10px !important;
+                    }
+                    .tour-card-mini .card-title {
+                        font-size: 0.84rem !important;
+                        margin-bottom: 8px !important;
+                    }
+                    .tour-card-mini .card-location,
+                    .tour-card-mini .card-rating {
+                        font-size: 0.72rem !important;
+                    }
+                    .tour-card-mini .card-price {
+                        font-size: 0.78rem !important;
+                    }
+                    .tour-card-mini .card-price strong {
+                        font-size: 0.96rem !important;
                     }
                     .transport-selector-box {
                         background: white !important;
                         color: #111 !important;
-                        padding: 20px !important;
-                        margin: 20px 15px !important;
-                        width: auto !important;
+                        padding: 16px !important;
+                        margin: 0 !important;
+                        width: 100% !important;
                         border-radius: 16px !important;
                         border: 1px solid #eee !important;
                         box-shadow: 0 10px 30px rgba(0,0,0,0.05) !important;
@@ -1654,7 +1953,7 @@ const TourDetails = () => {
                 </div>
             )}
 
-            <div className="tour-details-section" style={{ background: '#ffffff', padding: '40px 0 60px 0' }}>
+            <div className="tour-details-section hero-top-section" style={{ background: '#ffffff', padding: '40px 0 60px 0' }}>
                 <div className="details-main-content" style={{ maxWidth: '1480px', margin: '0 auto', padding: '0 3%' }}>
                 <div className="tour-details-header" style={{ flexDirection: 'column', gap: '10px', alignItems: 'stretch' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
@@ -1673,7 +1972,7 @@ const TourDetails = () => {
                             flexShrink: 0
                         }}>{pkg.id === 6 ? 'Sale now on tuk tuk 220usd' : 'Sale now on'}</span>
                     </div>
-                    <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px', fontSize: '0.92rem' }}>
+                    <div className="tour-meta-row" style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: '10px', fontSize: '0.92rem' }}>
                         <span style={{
                             background: 'var(--primary-green)',
                             color: '#fff',
@@ -1746,7 +2045,7 @@ const TourDetails = () => {
                                 </button>
 
                                 {/* Bottom Description / Place Fact Overlay */}
-                                <div style={{
+                                <div className="gallery-fact-overlay" style={{
                                     position: 'absolute',
                                     left: 0,
                                     right: 0,
@@ -1815,7 +2114,7 @@ const TourDetails = () => {
                         </div>
 
                         {/* Book Ahead Banner */}
-                        <div style={{
+                        <div className="tour-book-ahead-banner" style={{
                             marginTop: '20px',
                             background: '#f2f2f2',
                             borderRadius: '8px',
@@ -1831,7 +2130,7 @@ const TourDetails = () => {
                         </div>
 
                         {/* Volunteering Banner */}
-                        <div style={{
+                        <div className="tour-volunteering-banner" style={{
                             marginTop: '25px',
                             background: '#ffffff',
                             borderRadius: '20px',
@@ -1881,7 +2180,7 @@ const TourDetails = () => {
                         </div>
 
                         {/* Free Cancellation & Reserve Now Section */}
-                        <div style={{
+                        <div className="tour-policies-list" style={{
                             marginTop: '20px',
                             display: 'flex',
                             flexDirection: 'column',
@@ -1905,10 +2204,10 @@ const TourDetails = () => {
                                     <i className="bi bi-check-lg" style={{ WebkitTextStroke: '0.6px #047857' }}></i>
                                 </span>
                                 <div>
-                                    <div style={{ fontSize: '0.96rem', fontWeight: 800, color: '#0f172a', marginBottom: '2px' }}>
+                                    <div className="policy-title" style={{ fontSize: '0.96rem', fontWeight: 800, color: '#0f172a', marginBottom: '2px' }}>
                                         Free cancellation
                                     </div>
-                                    <div style={{ fontSize: '0.9rem', color: '#475569', lineHeight: 1.45 }}>
+                                    <div className="policy-desc" style={{ fontSize: '0.9rem', color: '#475569', lineHeight: 1.45 }}>
                                         Cancel up to 24 hours in advance for a full refund
                                     </div>
                                 </div>
@@ -1931,11 +2230,11 @@ const TourDetails = () => {
                                     <i className="bi bi-check-lg" style={{ WebkitTextStroke: '0.6px #047857' }}></i>
                                 </span>
                                 <div>
-                                    <div style={{ fontSize: '0.96rem', fontWeight: 800, color: '#0f172a', marginBottom: '2px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+                                    <div className="policy-title" style={{ fontSize: '0.96rem', fontWeight: 800, color: '#0f172a', marginBottom: '2px', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
                                         <span>Reserve now &amp; pay later</span>
                                         <i className="bi bi-info-circle" title="Lock in your spot today and pay later when your plans are confirmed." style={{ color: '#64748b', fontSize: '0.85rem', cursor: 'help' }}></i>
                                     </div>
-                                    <div style={{ fontSize: '0.9rem', color: '#475569', lineHeight: 1.45 }}>
+                                    <div className="policy-desc" style={{ fontSize: '0.9rem', color: '#475569', lineHeight: 1.45 }}>
                                         Keep your travel plans flexible — book your spot and pay nothing today
                                     </div>
                                 </div>
@@ -1975,7 +2274,7 @@ const TourDetails = () => {
                             </div>
 
                             {/* Route Flow Card */}
-                            <div style={{ 
+                            <div className="summary-route-card" style={{ 
                                 background: '#f8fafc', 
                                 padding: '16px 18px', 
                                 borderRadius: '18px', 
@@ -1999,7 +2298,7 @@ const TourDetails = () => {
                             </div>
 
                             {/* Quick Stats 2x3 Micro-Cards */}
-                            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '26px' }}>
+                            <div className="summary-stats-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '26px' }}>
                                 <div style={{ background: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '14px', padding: '12px 14px', boxShadow: '0 2px 4px rgba(0,0,0,0.01)' }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px', color: '#64748b', fontSize: '0.75rem', fontWeight: 700, marginBottom: '4px' }}>
                                         <i className="bi bi-clock-history" style={{ color: 'var(--primary-green)' }}></i> Duration
@@ -2059,7 +2358,7 @@ const TourDetails = () => {
                             </div>
 
                             {/* Modern Price Display Box */}
-                            <div style={{ 
+                            <div className="summary-price-box" style={{ 
                                 background: 'linear-gradient(135deg, #0f172a 0%, #1e293b 100%)', 
                                 padding: '18px 22px', 
                                 borderRadius: '18px', 
@@ -2076,7 +2375,7 @@ const TourDetails = () => {
                                 </div>
                                 <div style={{ textAlign: 'right' }}>
                                     <span style={{ fontSize: '0.75rem', color: '#cbd5e1', fontWeight: 600, marginRight: '4px' }}>From</span>
-                                    <span style={{ fontSize: '2.1rem', fontWeight: 900, color: '#ffffff', lineHeight: 1 }}>{formatPrice(getPrice())}</span>
+                                    <span className="summary-price-amount" style={{ fontSize: '2.1rem', fontWeight: 900, color: '#ffffff', lineHeight: 1 }}>{formatPrice(getPrice())}</span>
                                 </div>
                             </div>
 
@@ -2088,7 +2387,7 @@ const TourDetails = () => {
                                     </label>
                                     <span style={{ fontSize: '0.72rem', color: '#64748b', fontWeight: 700 }}>Private Chauffeur</span>
                                 </div>
-                                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
+                                <div className="summary-vehicles-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px' }}>
                                     {[
                                         { id: 'taxi', label: 'Car', icon: 'bi bi-car-front-fill', modifier: pkg.id === 9 ? 'Standard' : 'Standard' },
                                         { id: 'van', label: 'Van', icon: 'bi bi-truck-front-fill', modifier: pkg.id === 9 ? '+$140' : (pkg.id === 12 ? '+$40' : (pkg.id === 13 ? '+$65' : '+$150')) },
@@ -2138,7 +2437,7 @@ const TourDetails = () => {
                                         );
                                     })}
                                 </div>
-                                <div style={{ 
+                                <div className="summary-baggage-box" style={{ 
                                     marginTop: '12px', 
                                     padding: '10px 14px', 
                                     background: '#f8fafc', 
@@ -2220,7 +2519,7 @@ const TourDetails = () => {
                         <div className="before-you-book-box" style={{ marginTop: '40px', marginBottom: '60px', padding: '40px', background: '#fdfdfd', borderRadius: '32px', border: '1px solid #f0f0f0' }}>
                             <h2 style={{ fontSize: '2rem', fontWeight: 800, color: '#111', marginBottom: '30px' }}>Before you book you should know</h2>
                             <div className="booking-tabs-container">
-                                <div style={{ 
+                                <div className="before-you-book-tabs" style={{ 
                                     display: 'flex', 
                                     gap: '30px', 
                                     borderBottom: '1px solid #eee', 
@@ -2231,6 +2530,7 @@ const TourDetails = () => {
                                     {['Is this trip right for you?', 'Accommodation', 'Joining point'].map((tab) => (
                                         <div 
                                             key={tab}
+                                            className="before-you-book-tab"
                                             onClick={() => setActiveBookingTab(tab)}
                                             style={{
                                                 padding: '12px 0',
@@ -2266,7 +2566,7 @@ const TourDetails = () => {
                                     ))}
                                 </div>
 
-                                <div style={{ minHeight: '180px' }}>
+                                <div className="before-you-book-body" style={{ minHeight: '180px' }}>
                                     {activeBookingTab === 'Is this trip right for you?' && (
                                         <ul style={{ listStyle: 'none', padding: 0, margin: 0 }}>
                                             <li style={{ marginBottom: '20px', display: 'flex', gap: '15px', color: '#444', lineHeight: 1.7 }}>
@@ -2390,7 +2690,7 @@ const TourDetails = () => {
                     </div>
 
                     {/* Right Column */}
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: '30px' }}>
+                    <div className="right-cards-stack" style={{ display: 'flex', flexDirection: 'column', gap: '30px' }}>
                         {/* Inclusions */}
                         <div className="inclusions-box" style={{ background: 'white', border: '1px solid #e2e8f0', boxShadow: '0 10px 30px -5px rgba(15, 23, 42, 0.04)', padding: '32px', borderRadius: '24px' }}>
                             <h5 style={{ fontSize: '1.25rem', marginBottom: '22px', fontWeight: 800, color: '#0f172a' }}>
@@ -2481,7 +2781,7 @@ const TourDetails = () => {
                         </div>
                         
                         {/* Departure Airport Transfer Note */}
-                        <div style={{
+                        <div className="airport-transfer-card" style={{
                             marginTop: '24px',
                             padding: '20px',
                             background: 'linear-gradient(145deg, #ffffff, #f8fafc)',
@@ -2515,7 +2815,7 @@ const TourDetails = () => {
                         </div>
 
                         {/* Cost-Benefit Travel Card */}
-                        <div style={{
+                        <div className="save-more-card" style={{
                             padding: '24px 28px',
                             background: '#ffffff',
                             borderRadius: '20px',
@@ -2592,9 +2892,10 @@ const TourDetails = () => {
                     </div>
 
                     <div ref={itineraryRef} className="itinerary-content-grid" style={{ display: 'grid', gridTemplateColumns: '1fr 1.6fr', gap: '40px', padding: '20px', background: 'white' }}>
-                        {/* Left Column: Map (Sticky) */}
-                        <div style={{ position: 'sticky', top: '100px', alignSelf: 'start' }}>
+                        {/* Left Column: Map (Sticky on desktop, static on mobile) */}
+                        <div className="itinerary-map-column" style={{ position: 'sticky', top: '100px', alignSelf: 'start' }}>
                             <div 
+                                className="itinerary-map-card"
                                 onClick={() => setIsMapZoomed(true)}
                                 style={{ 
                                     background: '#fff', 
@@ -2612,7 +2913,7 @@ const TourDetails = () => {
                                 }}
                             >
                                 <img src={pkg.routeMap || pkg.image} style={{ width: '100%', height: 'auto', display: 'block' }} alt="Sri Lanka Route Map" />
-                                <div style={{ 
+                                <div className="itinerary-map-zoom" style={{ 
                                     position: 'absolute', 
                                     bottom: '20px', 
                                     right: '20px', 
@@ -2628,7 +2929,7 @@ const TourDetails = () => {
                                 </div>
                             </div>
 
-                            <div style={{ 
+                            <div className="itinerary-impact-card" style={{ 
                                 padding: '25px', 
                                 border: '1px solid #eee', 
                                 borderRadius: '20px', 

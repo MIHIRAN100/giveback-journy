@@ -284,16 +284,61 @@ const PromoCountdownBanner = () => {
                         flex-direction: column !important;
                         text-align: center !important;
                         align-items: center !important;
-                        padding: 20px !important;
+                        padding: 16px !important;
                     }
                     .promo-countdown-banner .banner-middle {
-                        margin: 10px 0 !important;
+                        margin: 6px 0 !important;
                         flex-wrap: wrap !important;
                         justify-content: center !important;
                     }
                     .promo-countdown-banner .banner-right {
                         align-items: center !important;
                         text-align: center !important;
+                    }
+                }
+                @media (max-width: 768px) {
+                    .promo-countdown-banner {
+                        padding: 13px 14px !important;
+                        border-radius: 14px !important;
+                        gap: 8px !important;
+                        margin-bottom: 14px !important;
+                    }
+                    .promo-countdown-banner h2 {
+                        font-size: 1.05rem !important;
+                        gap: 6px !important;
+                    }
+                    .promo-countdown-banner h2 svg {
+                        width: 18px !important;
+                        height: 18px !important;
+                    }
+                    .promo-countdown-banner .banner-middle {
+                        margin: 2px 0 !important;
+                        padding: 6px 12px !important;
+                        border-radius: 12px !important;
+                        gap: 10px !important;
+                        width: 100%;
+                        box-sizing: border-box;
+                        flex-wrap: nowrap !important;
+                    }
+                    .promo-countdown-banner .banner-save-amt {
+                        font-size: 1rem !important;
+                    }
+                    .promo-countdown-banner .banner-timer-num {
+                        font-size: 0.92rem !important;
+                    }
+                    .promo-countdown-banner .banner-timer-col {
+                        min-width: 24px !important;
+                    }
+                    .promo-countdown-banner .banner-timer-wrap {
+                        gap: 6px !important;
+                    }
+                    .promo-countdown-banner .banner-right {
+                        flex-direction: row !important;
+                        gap: 8px !important;
+                        align-items: baseline !important;
+                    }
+                    .promo-countdown-banner .banner-end-date {
+                        font-size: 0.76rem !important;
                     }
                 }
                 `}
@@ -328,7 +373,7 @@ const PromoCountdownBanner = () => {
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                     <div style={{ display: 'flex', flexDirection: 'column', lineHeight: 1 }}>
                         <span style={{ fontSize: '0.62rem', fontWeight: 800, color: '#888', textTransform: 'uppercase', letterSpacing: '0.5px' }}>SAVE</span>
-                        <span style={{ fontSize: '1.25rem', fontWeight: 900, color: '#111' }}>$150</span>
+                        <span className="banner-save-amt" style={{ fontSize: '1.25rem', fontWeight: 900, color: '#111' }}>$150</span>
                         <span style={{ fontSize: '0.55rem', fontWeight: 700, color: '#888', textTransform: 'uppercase', letterSpacing: '0.5px' }}>PER PERSON</span>
                     </div>
                     {/* Tag badge */}
@@ -352,24 +397,24 @@ const PromoCountdownBanner = () => {
                 <div style={{ height: '30px', borderLeft: '1px solid #e0e0e0' }}></div>
 
                 {/* Timer block */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: '32px' }}>
-                        <span style={{ fontSize: '1.15rem', fontWeight: 900, color: '#111', lineHeight: 1.1 }}>{timeLeft.days}</span>
+                <div className="banner-timer-wrap" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <div className="banner-timer-col" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: '32px' }}>
+                        <span className="banner-timer-num" style={{ fontSize: '1.15rem', fontWeight: 900, color: '#111', lineHeight: 1.1 }}>{timeLeft.days}</span>
                         <span style={{ fontSize: '0.52rem', fontWeight: 700, color: '#888', textTransform: 'uppercase', letterSpacing: '0.3px', marginTop: '2px' }}>DAYS</span>
                     </div>
                     <span style={{ fontSize: '1.1rem', fontWeight: 900, color: '#3b7fba', animation: 'blink 1s infinite', alignSelf: 'flex-start', marginTop: '-2px' }}>:</span>
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: '32px' }}>
-                        <span style={{ fontSize: '1.15rem', fontWeight: 900, color: '#111', lineHeight: 1.1 }}>{timeLeft.hours}</span>
+                    <div className="banner-timer-col" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: '32px' }}>
+                        <span className="banner-timer-num" style={{ fontSize: '1.15rem', fontWeight: 900, color: '#111', lineHeight: 1.1 }}>{timeLeft.hours}</span>
                         <span style={{ fontSize: '0.52rem', fontWeight: 700, color: '#888', textTransform: 'uppercase', letterSpacing: '0.3px', marginTop: '2px' }}>HOURS</span>
                     </div>
                     <span style={{ fontSize: '1.1rem', fontWeight: 900, color: '#3b7fba', animation: 'blink 1s infinite', alignSelf: 'flex-start', marginTop: '-2px' }}>:</span>
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: '32px' }}>
-                        <span style={{ fontSize: '1.15rem', fontWeight: 900, color: '#111', lineHeight: 1.1 }}>{timeLeft.minutes}</span>
+                    <div className="banner-timer-col" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: '32px' }}>
+                        <span className="banner-timer-num" style={{ fontSize: '1.15rem', fontWeight: 900, color: '#111', lineHeight: 1.1 }}>{timeLeft.minutes}</span>
                         <span style={{ fontSize: '0.52rem', fontWeight: 700, color: '#888', textTransform: 'uppercase', letterSpacing: '0.3px', marginTop: '2px' }}>MINS</span>
                     </div>
                     <span style={{ fontSize: '1.1rem', fontWeight: 900, color: '#3b7fba', animation: 'blink 1s infinite', alignSelf: 'flex-start', marginTop: '-2px' }}>:</span>
-                    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: '32px' }}>
-                        <span style={{ fontSize: '1.15rem', fontWeight: 900, color: '#111', lineHeight: 1.1 }}>{timeLeft.seconds}</span>
+                    <div className="banner-timer-col" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', minWidth: '32px' }}>
+                        <span className="banner-timer-num" style={{ fontSize: '1.15rem', fontWeight: 900, color: '#111', lineHeight: 1.1 }}>{timeLeft.seconds}</span>
                         <span style={{ fontSize: '0.52rem', fontWeight: 700, color: '#888', textTransform: 'uppercase', letterSpacing: '0.3px', marginTop: '2px' }}>SECS</span>
                     </div>
                 </div>
@@ -377,7 +422,7 @@ const PromoCountdownBanner = () => {
 
             {/* Right side: Drop Info */}
             <div className="banner-right" style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '2px', fontFamily: 'inherit', position: 'relative', zIndex: 1 }}>
-                <span style={{ fontSize: '0.9rem', fontWeight: 800, color: '#fff', letterSpacing: '-0.1px' }}>Christmas Offer Ends 25 Dec</span>
+                <span className="banner-end-date" style={{ fontSize: '0.9rem', fontWeight: 800, color: '#fff', letterSpacing: '-0.1px' }}>Christmas Offer Ends 25 Dec</span>
                 <span style={{ fontSize: '0.62rem', fontWeight: 600, color: 'rgba(255,255,255,0.7)' }}>T&Cs apply.*</span>
             </div>
         </div>
@@ -425,6 +470,21 @@ const TourPackages = ({ searchTerm }) => {
     const [dealsExpanded, setDealsExpanded] = React.useState(true);
     const [intensityExpanded, setIntensityExpanded] = React.useState(true);
     const [ratingExpanded, setRatingExpanded] = React.useState(true);
+    const [mobileFiltersOpen, setMobileFiltersOpen] = React.useState(false);
+
+    const activeSidebarFilterCount = [
+        minDuration !== 'any',
+        maxDuration !== 'any',
+        Boolean(minPrice),
+        Boolean(maxPrice),
+        tripsOnSale,
+        saleNowOn,
+        earlyBird,
+        minRating !== 'any',
+        intensityEasy,
+        intensityModerate,
+        intensityChallenging,
+    ].filter(Boolean).length;
 
     const handleReset = () => {
         setFilterCategory('all');
@@ -558,18 +618,200 @@ const TourPackages = ({ searchTerm }) => {
                     margin: 0 !important;
                     gap: 25px !important;
                 }
+                .mobile-filter-toggle-bar {
+                    display: none;
+                }
+                .mobile-apply-filters-btn {
+                    display: none;
+                }
                 @media (max-width: 1200px) {
                     .tours-listing-content .packages-grid {
                         grid-template-columns: repeat(2, 1fr) !important;
                     }
                 }
                 @media (max-width: 992px) {
+                    .mobile-filter-toggle-bar {
+                        display: flex;
+                        align-items: center;
+                        justify-content: space-between;
+                        gap: 10px;
+                        margin: 0 0 12px;
+                    }
+                    .mobile-filter-toggle-btn {
+                        display: inline-flex;
+                        align-items: center;
+                        gap: 8px;
+                        padding: 8px 14px;
+                        border-radius: 999px;
+                        background: #ffffff;
+                        border: 1.5px solid #cbd5e1;
+                        color: #0f172a;
+                        font-size: 0.8rem;
+                        font-weight: 700;
+                        cursor: pointer;
+                        box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
+                    }
+                    .mobile-filter-toggle-btn.has-active {
+                        border-color: #3b7fba;
+                        color: #245a8d;
+                        background: #eff6ff;
+                    }
+                    .mobile-filter-badge {
+                        display: inline-flex;
+                        align-items: center;
+                        justify-content: center;
+                        min-width: 18px;
+                        height: 18px;
+                        padding: 0 5px;
+                        border-radius: 999px;
+                        background: linear-gradient(135deg, #3b7fba 0%, #245a8d 100%);
+                        color: #ffffff;
+                        font-size: 0.68rem;
+                        font-weight: 800;
+                    }
                     .tours-page-layout {
                         grid-template-columns: 1fr !important;
-                        gap: 20px !important;
+                        gap: 14px !important;
+                        margin-top: 8px !important;
                     }
                     .tours-sidebar {
                         position: static !important;
+                        display: none !important;
+                        gap: 10px !important;
+                    }
+                    .tours-sidebar.mobile-open {
+                        display: flex !important;
+                    }
+                    .mobile-apply-filters-btn {
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        width: 100%;
+                        padding: 11px 16px;
+                        border-radius: 12px;
+                        border: none;
+                        background: linear-gradient(135deg, #3b7fba 0%, #245a8d 100%);
+                        color: #ffffff;
+                        font-size: 0.85rem;
+                        font-weight: 700;
+                        cursor: pointer;
+                        box-shadow: 0 6px 16px rgba(59, 127, 186, 0.28);
+                    }
+                }
+                @media (max-width: 768px) {
+                    section.premium-filter-section {
+                        padding: 22px 14px 30px !important;
+                    }
+                    .premium-filter-header {
+                        margin: 0 0 14px !important;
+                    }
+                    .premium-filter-header h1 {
+                        font-size: 1.32rem !important;
+                        line-height: 1.22 !important;
+                        margin-bottom: 6px !important;
+                    }
+                    .premium-filter-header p {
+                        font-size: 0.8rem !important;
+                        line-height: 1.48 !important;
+                    }
+                    .premium-filter-underline {
+                        width: 68px !important;
+                        height: 3px !important;
+                        margin-top: 10px !important;
+                    }
+                    .results-meta {
+                        font-size: 0.78rem !important;
+                        margin-bottom: 10px !important;
+                    }
+                    .premium-filter-bar {
+                        gap: 7px !important;
+                        padding: 2px 0 8px !important;
+                        margin-bottom: 12px !important;
+                    }
+                    .premium-filter-bar .filter-pill {
+                        padding: 6px 12px !important;
+                        font-size: 0.74rem !important;
+                    }
+                    .premium-filter-bar .filter-pill.active {
+                        background: linear-gradient(135deg, #3b7fba 0%, #245a8d 100%) !important;
+                        border-color: transparent !important;
+                        color: #ffffff !important;
+                        box-shadow: 0 4px 12px rgba(59, 127, 186, 0.3) !important;
+                    }
+                    .tours-sidebar > div {
+                        padding: 13px 14px !important;
+                        border-radius: 12px !important;
+                    }
+                    .tours-listing-content .packages-grid {
+                        gap: 14px !important;
+                    }
+                    .tours-listing-content .package-card {
+                        border-radius: 16px !important;
+                    }
+                    .tours-listing-content .gyg-card-img-wrapper {
+                        height: 170px !important;
+                    }
+                    .tours-listing-content .gyg-days-badge,
+                    .tours-listing-content .gyg-discount-badge {
+                        padding: 3px 8px !important;
+                        font-size: 0.66rem !important;
+                    }
+                    .tours-listing-content .gyg-card-body {
+                        padding: 12px 13px 13px !important;
+                        gap: 6px !important;
+                    }
+                    .tours-listing-content .gyg-card-category {
+                        font-size: 0.68rem !important;
+                    }
+                    .tours-listing-content .gyg-card-title {
+                        font-size: 0.96rem !important;
+                        line-height: 1.26 !important;
+                        margin: 0 !important;
+                    }
+                    .tours-listing-content .gyg-meta-tag {
+                        font-size: 0.67rem !important;
+                        padding: 2px 7px !important;
+                    }
+                    .tours-listing-content .gyg-card-rating-row {
+                        font-size: 0.76rem !important;
+                    }
+                    .tours-listing-content .tour-price-box-wrapper {
+                        margin-top: 4px !important;
+                    }
+                    .tours-listing-content .tour-price-box-top {
+                        padding: 9px 11px !important;
+                    }
+                    .tours-listing-content .tour-price-duration-label,
+                    .tours-listing-content .tour-price-twin-share,
+                    .tours-listing-content .tour-price-valued-label {
+                        font-size: 0.66rem !important;
+                    }
+                    .tours-listing-content .tour-price-symbol {
+                        font-size: 0.85rem !important;
+                    }
+                    .tours-listing-content .tour-price-value {
+                        font-size: 1.18rem !important;
+                    }
+                    .tours-listing-content .tour-price-valued-amount {
+                        font-size: 0.8rem !important;
+                    }
+                    .tours-listing-content .tour-price-save-badge {
+                        font-size: 0.6rem !important;
+                        padding: 2px 6px !important;
+                    }
+                    .tours-listing-content .tour-price-box-bottom {
+                        padding: 7px 10px !important;
+                        font-size: 0.72rem !important;
+                    }
+                    .tours-listing-content .tour-promo-banner {
+                        padding: 7px 10px !important;
+                        font-size: 0.72rem !important;
+                        gap: 7px !important;
+                    }
+                    .tours-listing-content .tour-promo-icon-circle {
+                        width: 22px !important;
+                        height: 22px !important;
+                        font-size: 0.68rem !important;
                     }
                 }
                 @media (max-width: 600px) {
@@ -584,7 +826,7 @@ const TourPackages = ({ searchTerm }) => {
                 <p style={{ color: '#64748b', fontSize: '1.05rem', maxWidth: '640px', margin: '0 auto', lineHeight: 1.6 }}>
                     Discover handcrafted journeys across Sri Lanka, from wildlife safaris and misty tea hills to cultural heritage and coastal escapes.
                 </p>
-                <div style={{ width: '140px', height: '4px', background: '#3b7fba', borderRadius: '4px', margin: '14px auto 0' }} />
+                <div className="premium-filter-underline" style={{ width: '140px', height: '4px', background: '#3b7fba', borderRadius: '4px', margin: '14px auto 0' }} />
             </div>
 
             {/* Results Meta Info */}
@@ -647,11 +889,44 @@ const TourPackages = ({ searchTerm }) => {
             {/* Promo Countdown Banner */}
             <PromoCountdownBanner />
 
+            {/* Mobile Collapsible Filter Trigger Bar */}
+            <div className="mobile-filter-toggle-bar">
+                <button
+                    type="button"
+                    className={`mobile-filter-toggle-btn ${activeSidebarFilterCount > 0 ? 'has-active' : ''}`}
+                    onClick={() => setMobileFiltersOpen((prev) => !prev)}
+                >
+                    <i className="bi bi-sliders"></i>
+                    <span>{mobileFiltersOpen ? 'Hide Filters' : 'Filters'}</span>
+                    {activeSidebarFilterCount > 0 && (
+                        <span className="mobile-filter-badge">{activeSidebarFilterCount}</span>
+                    )}
+                    <i className={`bi bi-chevron-${mobileFiltersOpen ? 'up' : 'down'}`} style={{ fontSize: '0.72rem' }}></i>
+                </button>
+                {activeSidebarFilterCount > 0 && (
+                    <button
+                        type="button"
+                        onClick={handleReset}
+                        style={{
+                            background: 'none',
+                            border: 'none',
+                            color: '#3b7fba',
+                            fontSize: '0.78rem',
+                            fontWeight: 700,
+                            cursor: 'pointer',
+                            padding: '6px 8px'
+                        }}
+                    >
+                        Clear all
+                    </button>
+                )}
+            </div>
+
             {/* MAIN LAYOUT: Sidebar Filters + Tour Listings */}
             <div className="tours-page-layout">
                 
                 {/* Left Column: Sidebar Filters */}
-                <aside className="tours-sidebar">
+                <aside className={`tours-sidebar ${mobileFiltersOpen ? 'mobile-open' : ''}`}>
                     
                     {/* Duration Filter Card */}
                     <div style={{
@@ -913,6 +1188,14 @@ const TourPackages = ({ searchTerm }) => {
                             </div>
                         )}
                     </div>
+
+                    <button
+                        type="button"
+                        className="mobile-apply-filters-btn"
+                        onClick={() => setMobileFiltersOpen(false)}
+                    >
+                        Show {filteredPackages.length} {filteredPackages.length === 1 ? 'Tour' : 'Tours'}
+                    </button>
 
                 </aside>
 

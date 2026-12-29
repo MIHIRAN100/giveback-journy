@@ -1,40 +1,50 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { tourPackages } from '../data/tours';
 import { useNavigate } from 'react-router-dom';
 
-const VISIBLE_COUNT = 3;
-
 const PromotedExperiences = () => {
     const navigate = useNavigate();
+    const [isMobile, setIsMobile] = useState(
+        typeof window !== 'undefined' ? window.innerWidth <= 768 : false
+    );
     const [startIndex, setStartIndex] = useState(0);
 
+    useEffect(() => {
+        const handleResize = () => setIsMobile(window.innerWidth <= 768);
+        window.addEventListener('resize', handleResize);
+        return () => window.removeEventListener('resize', handleResize);
+    }, []);
+
+    const visibleCount = isMobile ? 2 : 3;
     const promotedTours = tourPackages.slice(2);
-    const maxStartIndex = Math.max(0, promotedTours.length - VISIBLE_COUNT);
-    const canScrollLeft = startIndex > 0;
-    const canScrollRight = startIndex < maxStartIndex;
+    const maxStartIndex = Math.max(0, promotedTours.length - visibleCount);
+    const safeStartIndex = Math.min(startIndex, maxStartIndex);
+    const canScrollLeft = safeStartIndex > 0;
+    const canScrollRight = safeStartIndex < maxStartIndex;
 
     const handlePrev = () => {
-        setStartIndex((prev) => Math.max(0, prev - 1));
+        setStartIndex((prev) => Math.max(0, Math.min(prev, maxStartIndex) - 1));
     };
 
     const handleNext = () => {
-        setStartIndex((prev) => Math.min(maxStartIndex, prev + 1));
+        setStartIndex((prev) => Math.min(maxStartIndex, Math.min(prev, maxStartIndex) + 1));
     };
 
-    const visibleTours = promotedTours.slice(startIndex, startIndex + VISIBLE_COUNT);
+    const visibleTours = promotedTours.slice(safeStartIndex, safeStartIndex + visibleCount);
 
     return (
-        <div style={{ marginTop: '20px', width: '100%', minWidth: 0, boxSizing: 'border-box' }}>
-            <h3 style={{ fontSize: '1.1rem', fontWeight: 800, color: '#111', marginBottom: '12px' }}>
+        <div className="promoted-exp-section" style={{ marginTop: '20px', width: '100%', minWidth: 0, boxSizing: 'border-box' }}>
+            <h3 className="promoted-exp-heading" style={{ fontSize: '1.1rem', fontWeight: 800, color: '#111', marginBottom: '12px' }}>
                 Explore our promoted experiences
             </h3>
             
             <div style={{ position: 'relative', width: '100%', minWidth: 0 }}>
                 <div 
+                    className="promoted-exp-grid"
                     style={{
                         display: 'grid',
-                        gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-                        gap: '10px',
+                        gridTemplateColumns: `repeat(${visibleCount}, minmax(0, 1fr))`,
+                        gap: isMobile ? '12px' : '10px',
                         paddingBottom: '12px',
                         width: '100%',
                         overflow: 'hidden'
@@ -43,11 +53,11 @@ const PromotedExperiences = () => {
                     {visibleTours.map((tour) => (
                         <div 
                             key={tour.id} 
-                            onClick={() => navigate(`/tour/${tour.id}`)}
+                            onClick={() => navigate(`/package/${tour.id}`)}
                             style={{
                             minWidth: 0,
                             background: '#fff',
-                            borderRadius: '10px',
+                            borderRadius: '12px',
                             border: '1px solid #e2e8f0',
                             overflow: 'hidden',
                             boxShadow: '0 2px 10px rgba(0,0,0,0.03)',
@@ -56,7 +66,7 @@ const PromotedExperiences = () => {
                             cursor: 'pointer'
                         }}>
                             {/* Image Section */}
-                            <div style={{ position: 'relative', height: '110px' }}>
+                            <div style={{ position: 'relative', height: isMobile ? '122px' : '110px' }}>
                                 <img 
                                     src={tour.image} 
                                     alt={tour.title}
@@ -177,11 +187,17 @@ const PromotedExperiences = () => {
                 )}
             </div>
             
-            {/* CSS to hide scrollbar */}
+            {/* CSS to hide scrollbar & polish mobile heading */}
             <style>
                 {`
                 .no-scrollbar::-webkit-scrollbar {
                     display: none;
+                }
+                @media (max-width: 768px) {
+                    .promoted-exp-section .promoted-exp-heading {
+                        font-size: 1.05rem !important;
+                        margin-bottom: 10px !important;
+                    }
                 }
                 `}
             </style>

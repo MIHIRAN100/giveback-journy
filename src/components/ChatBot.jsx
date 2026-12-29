@@ -78,8 +78,8 @@ const ChatBot = ({ cookieVisible, isHomePage, isTourDetails, isVolunteerDetails 
 
     return (
         <div
-            className={`chat-container${isHomePage ? ' chat-container--home' : ''}${cookieVisible ? ' chat-container--cookie' : ''}`}
-            style={{ bottom: (cookieVisible || isTourDetails) ? '175px' : (isHomePage ? '52px' : '55px'), right: '20px' }}
+            className={`chat-container${isHomePage ? ' chat-container--home' : ''}${isTourDetails ? ' chat-container--tour-details' : ''}${cookieVisible ? ' chat-container--cookie' : ''}`}
+            style={{ bottom: (cookieVisible || isTourDetails) ? '175px' : (isHomePage ? '52px' : '24px'), right: '20px' }}
         >
             {!isTidioOpen && (
                 <button 

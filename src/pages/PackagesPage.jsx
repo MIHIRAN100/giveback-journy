@@ -23,13 +23,55 @@ const PackagesPage = () => {
 
     return (
         <div className="packages-page">
+            <style>{`
+                @media (max-width: 768px) {
+                    .packages-page .secondary-hero {
+                        height: auto !important;
+                        min-height: 255px !important;
+                        padding: 88px 18px 28px !important;
+                        background-size: cover !important;
+                        background-position: center !important;
+                    }
+                    .packages-page .secondary-hero .hero-content {
+                        padding-top: 0 !important;
+                    }
+                    .packages-page .packages-hero-logo-wrap {
+                        margin-bottom: 10px !important;
+                    }
+                    .packages-page .packages-hero-logo {
+                        height: 58px !important;
+                    }
+                    .packages-page .secondary-hero h1 {
+                        font-size: 1.6rem !important;
+                        line-height: 1.15 !important;
+                        margin: 0 0 8px 0 !important;
+                    }
+                    .packages-page .secondary-hero p {
+                        font-size: 0.84rem !important;
+                        line-height: 1.45 !important;
+                        margin: 0 auto !important;
+                    }
+                    .packages-page section.cta-section {
+                        padding: 36px 18px !important;
+                    }
+                    .packages-page .cta-content h2 {
+                        font-size: 1.35rem !important;
+                        margin-bottom: 8px !important;
+                    }
+                    .packages-page .cta-content p {
+                        font-size: 0.84rem !important;
+                        margin-bottom: 18px !important;
+                    }
+                }
+            `}</style>
             <div className="secondary-hero" style={{ backgroundImage: `url("${heroBg}")` }}>
                 <div className="hero-overlay"></div>
                 <div className="hero-content">
-                    <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '22px' }}>
+                    <div className="packages-hero-logo-wrap" style={{ display: 'flex', justifyContent: 'center', marginBottom: '22px' }}>
                         <img 
                             src={brandLogo} 
                             alt="Give Back Journey Logo" 
+                            className="packages-hero-logo"
                             style={{ height: '110px', width: 'auto', display: 'block', objectFit: 'contain', filter: 'drop-shadow(0 4px 14px rgba(0,0,0,0.5))' }} 
                         />
                     </div>

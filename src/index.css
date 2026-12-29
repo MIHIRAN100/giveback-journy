@@ -565,7 +565,7 @@ h1, h2, h3, .logo-text {
 
 @media (max-width: 768px) {
     .bottom-ad-banner {
-        display: block !important;
+        display: none !important;
     }
     .bottom-ad-inner {
         padding: 10px 14px !important;
@@ -3071,66 +3071,70 @@ video.hero-video {
 }
 
 @media (max-width: 768px) {
-    .glance-section {
-        padding: 70px 5%;
+    section.glance-section {
+        padding: 32px 14px !important;
     }
 
     .glance-title {
-        font-size: 2rem;
+        font-size: 1.45rem !important;
+        margin-bottom: 8px;
     }
 
     .glance-subtitle {
-        font-size: 0.95rem;
+        font-size: 0.82rem;
+        line-height: 1.48;
     }
 
     .glance-header {
-        margin-bottom: 40px;
+        margin-bottom: 18px;
     }
 
     .glance-grid {
         grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
+        gap: 9px;
     }
 
     .glance-card-featured {
         grid-column: span 2;
+        padding: 14px 14px;
+        gap: 12px;
     }
 
     .glance-card {
-        padding: 18px 16px;
-        gap: 10px;
+        padding: 12px 12px;
+        gap: 8px;
         border-radius: 12px;
     }
 
     .glance-icon {
-        width: 40px;
-        height: 40px;
-        font-size: 1.1rem;
-        border-radius: 10px;
+        width: 32px;
+        height: 32px;
+        font-size: 0.92rem;
+        border-radius: 9px;
     }
 
     .glance-value {
-        font-size: 0.9rem;
+        font-size: 0.82rem;
     }
 
     .glance-label {
-        font-size: 0.6rem;
+        font-size: 0.58rem;
     }
 
     .glance-desc {
-        font-size: 0.65rem;
+        font-size: 0.64rem;
     }
 }
 
 @media (max-width: 480px) {
     .glance-card-featured {
-        flex-direction: column;
-        align-items: flex-start;
+        flex-direction: row;
+        align-items: center;
         gap: 12px;
     }
 
     .glance-card-featured .glance-value {
-        font-size: 1.2rem;
+        font-size: 1.15rem;
     }
 }
 
@@ -4569,8 +4573,8 @@ video.hero-video {
     }
     
     .chat-container {
-        right: 15px;
-        bottom: 125px !important;
+        right: 14px;
+        bottom: calc(16px + env(safe-area-inset-bottom)) !important;
         pointer-events: none; /* Reinforce: container must not intercept */
     }
     
@@ -4590,18 +4594,16 @@ video.hero-video {
 
 @media (max-width: 768px) {
     .chat-container {
-        right: 15px;
-        bottom: 125px !important;
+        right: 14px;
+        bottom: calc(16px + env(safe-area-inset-bottom)) !important;
     }
 
-    .chat-container.chat-container--home:not(.chat-container--cookie) {
-        bottom: calc(52px + env(safe-area-inset-bottom)) !important;
-        right: 14px;
+    .chat-container.chat-container--tour-details:not(.chat-container--cookie) {
+        bottom: calc(105px + env(safe-area-inset-bottom)) !important;
     }
 
-    .chat-container.chat-container--home.chat-container--cookie {
-        bottom: calc(212px + env(safe-area-inset-bottom)) !important;
-        right: 14px;
+    .chat-container.chat-container--cookie {
+        bottom: calc(175px + env(safe-area-inset-bottom)) !important;
     }
 }
 
