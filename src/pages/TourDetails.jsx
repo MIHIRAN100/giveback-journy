@@ -530,6 +530,25 @@ const TourDetails = () => {
         return currentBase;
     };
 
+    // Dynamic extended overview data tailored to each tour package
+    const genericActivityRegex = /^(breakfast|dinner|lunch|private transport|airport transfer|hotel.*drop|end of|farewell|return journey|transfer to|\d{1,2}:\d{2}|pickup)/i;
+    const extractedHighlights = Array.from(
+        new Set(
+            (pkg.itinerary || [])
+                .flatMap((step) => step.activities || [])
+                .map((act) => act.trim())
+                .filter((act) => act.length > 3 && !genericActivityRegex.test(act))
+        )
+    ).slice(0, 8);
+    const tourHighlights = extractedHighlights.length >= 3
+        ? extractedHighlights
+        : (pkg.itinerary || []).map((step) => step.title.replace(/^\d{1,2}:\d{2}\s*(AM|PM)\s*[–-]\s*/i, '')).slice(0, 6);
+
+    const intensityLevel = pkg.physicalIntensity || 3;
+    const intensityLabel = intensityLevel <= 2 ? 'Relaxed' : intensityLevel === 3 ? 'Moderate' : 'Active';
+    const stageCount = (pkg.itinerary || []).length;
+    const isSingleDayPkg = /1\s*day/i.test(pkg.days || '') || (pkg.itinerary || []).every((s) => s.day === 1);
+
     return (
         <div className="tour-details-page">
             <style>
@@ -599,6 +618,76 @@ const TourDetails = () => {
                 .details-grid.hero-grid {
                     grid-template-columns: 2fr 1fr;
                     gap: 28px;
+                }
+                /* Extended Tour Overview Cards */
+                .overview-pillars-grid {
+                    display: grid;
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                    gap: 14px;
+                    margin-top: 26px;
+                }
+                .overview-pillar-card {
+                    background: #ffffff;
+                    border: 1px solid #e2e8f0;
+                    border-radius: 16px;
+                    padding: 18px 20px;
+                    display: flex;
+                    align-items: flex-start;
+                    gap: 14px;
+                    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.03);
+                }
+                .overview-pillar-icon {
+                    width: 38px;
+                    height: 38px;
+                    border-radius: 11px;
+                    background: #effaf3;
+                    color: var(--primary-green);
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 1rem;
+                    flex-shrink: 0;
+                    margin-top: 2px;
+                }
+                .overview-ext-card {
+                    margin-top: 24px;
+                    padding: 24px 28px;
+                    background: #ffffff;
+                    border-radius: 20px;
+                    border: 1px solid #e2e8f0;
+                    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
+                }
+                .overview-snapshot-grid {
+                    display: grid;
+                    grid-template-columns: repeat(4, minmax(0, 1fr));
+                    gap: 12px;
+                    margin-bottom: 20px;
+                }
+                .overview-snapshot-stat {
+                    background: #f8fafc;
+                    border: 1px solid #eef2f6;
+                    border-radius: 14px;
+                    padding: 12px 14px;
+                    display: flex;
+                    flex-direction: column;
+                    gap: 4px;
+                }
+                .overview-highlights-wrap {
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 8px;
+                }
+                .overview-highlight-pill {
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 7px;
+                    padding: 7px 12px;
+                    background: #f3faf5;
+                    border: 1px solid #dceee2;
+                    border-radius: 999px;
+                    font-size: 0.83rem;
+                    font-weight: 600;
+                    color: #1e293b;
                 }
                 .summary-card-container {
                     position: sticky;
@@ -1051,6 +1140,24 @@ const TourDetails = () => {
                         font-size: 0.85rem !important;
                         line-height: 1.58 !important;
                         margin-bottom: 12px !important;
+                    }
+                    .overview-pillars-grid {
+                        grid-template-columns: 1fr !important;
+                        gap: 10px !important;
+                        margin-top: 16px !important;
+                    }
+                    .overview-pillar-card {
+                        padding: 14px 15px !important;
+                        border-radius: 14px !important;
+                    }
+                    .overview-ext-card {
+                        padding: 18px 16px !important;
+                        border-radius: 16px !important;
+                        margin-top: 16px !important;
+                    }
+                    .overview-snapshot-grid {
+                        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+                        gap: 8px !important;
                     }
                     .section-title {
                         padding: 0 !important;
@@ -2508,11 +2615,31 @@ const TourDetails = () => {
                     <div className="tour-overview">
                         <h2 className="section-title" style={{ fontSize: '2rem', fontWeight: 800, marginBottom: '20px' }}>Overview</h2>
                         <div className="overview-content">
-                            {pkg.description.split('\n').map((para, i) => (
+                            {pkg.description.split('\n').filter((para) => para.trim().length > 0).map((para, i) => (
                                 <p key={i} className="overview-text" style={{ fontSize: '0.98rem', lineHeight: 1.7, color: '#475569', marginBottom: '18px' }}>
                                     {para.trim()}
                                 </p>
                             ))}
+
+                            {pkg.overviewHighlights && pkg.overviewHighlights.length > 0 && (
+                                <div className="overview-pillars-grid">
+                                    {pkg.overviewHighlights.map((item, idx) => (
+                                        <div key={idx} className="overview-pillar-card">
+                                            <span className="overview-pillar-icon">
+                                                <i className={`bi ${item.icon || 'bi-stars'}`}></i>
+                                            </span>
+                                            <div>
+                                                <h4 style={{ margin: '0 0 5px 0', fontSize: '0.95rem', fontWeight: 800, color: '#0f172a' }}>
+                                                    {item.title}
+                                                </h4>
+                                                <p style={{ margin: 0, fontSize: '0.86rem', lineHeight: 1.55, color: '#475569' }}>
+                                                    {item.desc}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            )}
                         </div>
 
                         {/* Before You Book Section */}
@@ -2644,12 +2771,12 @@ const TourDetails = () => {
                             </h3>
 
                             <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                                {[
+                                {(pkg.whyLove || [
                                     'Capture iconic sights like Nine Arches Bridge & Sigiriya sunrise',
                                     'Relax in hand-picked, comfortable local guesthouses',
                                     'Travel safely with our professional, local drivers',
                                     'Discover hidden gems with authentic village experiences'
-                                ].map((point, idx) => (
+                                ]).map((point, idx) => (
                                     <li key={idx} style={{ display: 'flex', alignItems: 'center', gap: '12px', fontSize: '0.95rem', color: '#334155', fontWeight: 600 }}>
                                         <i className="bi bi-check-circle-fill" style={{ color: 'var(--primary-green)', fontSize: '1.15rem', flexShrink: 0 }}></i>
                                         <span>{point}</span>
@@ -2686,6 +2813,62 @@ const TourDetails = () => {
                             <p style={{ fontSize: '0.92rem', color: '#475569', lineHeight: 1.6, margin: 0 }}>
                                 A portion of your trip directly supports local community and wildlife conservation projects across Sri Lanka.
                             </p>
+                        </div>
+
+                        {/* Extended Overview 1: Journey Snapshot & Signature Highlights */}
+                        <div className="overview-ext-card tour-snapshot-card">
+                            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', marginBottom: '16px', flexWrap: 'wrap' }}>
+                                <h3 style={{ fontSize: '1.2rem', fontWeight: 800, margin: 0, color: '#0f172a', display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                    <i className="bi bi-compass-fill" style={{ color: 'var(--primary-green)', fontSize: '1.1rem' }}></i>
+                                    Journey Snapshot & Key Highlights
+                                </h3>
+                                <span style={{
+                                    fontSize: '0.75rem',
+                                    fontWeight: 800,
+                                    color: '#0f766e',
+                                    background: '#f0fdfa',
+                                    border: '1px solid #ccfbf1',
+                                    padding: '4px 12px',
+                                    borderRadius: '50px'
+                                }}>
+                                    {pkg.days}
+                                </span>
+                            </div>
+
+                            <div className="overview-snapshot-grid">
+                                <div className="overview-snapshot-stat">
+                                    <span style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.6px', color: '#64748b' }}>Duration</span>
+                                    <strong style={{ fontSize: '0.92rem', color: '#0f172a', fontWeight: 800 }}>{pkg.days}</strong>
+                                </div>
+                                <div className="overview-snapshot-stat">
+                                    <span style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.6px', color: '#64748b' }}>Trip Pace</span>
+                                    <strong style={{ fontSize: '0.92rem', color: '#0f172a', fontWeight: 800 }}>{intensityLabel} ({intensityLevel}/5)</strong>
+                                </div>
+                                <div className="overview-snapshot-stat">
+                                    <span style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.6px', color: '#64748b' }}>{isSingleDayPkg ? 'Key Stops' : 'Itinerary'}</span>
+                                    <strong style={{ fontSize: '0.92rem', color: '#0f172a', fontWeight: 800 }}>{stageCount} {isSingleDayPkg ? 'Curated Stops' : 'Planned Days'}</strong>
+                                </div>
+                                <div className="overview-snapshot-stat">
+                                    <span style={{ fontSize: '0.7rem', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.6px', color: '#64748b' }}>Travel Style</span>
+                                    <strong style={{ fontSize: '0.92rem', color: '#0f172a', fontWeight: 800 }}>Private & Flexible</strong>
+                                </div>
+                            </div>
+
+                            {tourHighlights.length > 0 && (
+                                <div>
+                                    <div style={{ fontSize: '0.78rem', fontWeight: 800, textTransform: 'uppercase', letterSpacing: '0.7px', color: '#64748b', marginBottom: '10px' }}>
+                                        Signature Experiences on This Route
+                                    </div>
+                                    <div className="overview-highlights-wrap">
+                                        {tourHighlights.map((highlight, idx) => (
+                                            <span key={idx} className="overview-highlight-pill">
+                                                <i className="bi bi-stars" style={{ color: 'var(--primary-green)', fontSize: '0.82rem' }}></i>
+                                                {highlight}
+                                            </span>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
                         </div>
                     </div>
 

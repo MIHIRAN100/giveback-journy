@@ -65,6 +65,8 @@ const AppContent = () => {
   const isVolunteerDetails = location.pathname.startsWith('/volunteer-program/');
   const isAdminRoute = location.pathname.startsWith('/admin');
   const isProtectedOrAdmin = location.pathname.startsWith('/account') || location.pathname.startsWith('/admin');
+  const isAboutPage = location.pathname === '/exclusive-journeys' || location.pathname === '/about-us';
+  const isContactPage = location.pathname === '/contact';
   const showGlobalBadge = ['/packages', '/volunteer', '/exclusive-journeys', '/contact'].includes(location.pathname);
 
   return (
@@ -72,7 +74,7 @@ const AppContent = () => {
       <PageTransitionLoader />
       <Navbar />
       <AuthModal />
-      <main style={{ flex: 1, paddingTop: (isHomePage || isProtectedOrAdmin) ? '0' : '90px' }}>
+      <main style={{ flex: 1, paddingTop: (isHomePage || isProtectedOrAdmin || isAboutPage || isContactPage) ? '0' : '90px' }}>
         {(isTourDetails || isVolunteerDetails) && <TourDetailsPromoBanner />}
         {!isHomePage && <Breadcrumbs />}
         <Suspense fallback={<ProfileLoader minHeight="65vh" isLoaded={false} label="Loading page" />}>

@@ -551,7 +551,37 @@ export const tourPackages = [
         days: "1 Day",
         startLocation: "Kandy (Hotels or residences)",
         endLocation: "Pinnawala / Kandy",
-        description: "Embark on a deeply meaningful 1-day sanctuary and cultural journey starting and ending in Kandy. Specially designed for conscious travelers and animal lovers, this tour offers a rare, ethical perspective on elephant welfare alongside classic island heritage.\n\nYour day begins at a small-scale elephant rescue and rehabilitation center dedicated to providing individualized care, physical therapy, and emotional healing for rescued working elephants. Learn about Sri Lankan elephant history, assist dedicated caretakers with daily feeding, and observe these gentle giants in a peaceful, natural setting with a strict no-riding policy.\n\nFollowing a delicious traditional packed lunch along a scenic riverbank, visit the world-renowned Pinnawala Elephant Orphanage to witness large herds bathing and splashing in the river. Conclude your day trip with a drive back into Kandy, stopping at panoramic city viewpoints and traditional herbal gardens for a rich, well-rounded single-day experience.",
+        description: "Embark on a deeply meaningful 1-day sanctuary, wildlife, and cultural journey starting and ending in Kandy. Thoughtfully designed for conscious travelers, animal lovers, solo adventurers, couples, and families, this private full-day excursion blends an intimate, ethical perspective on Sri Lankan elephant welfare with iconic hill-country scenery and centuries-old island heritage.\n\nFollowing a relaxed 08:30 AM pickup from your Kandy hotel or residence, your morning begins at a small-scale elephant rescue and rehabilitation center. Unlike commercial attractions, this quiet sanctuary typically cares for only one rescued elephant at a time, ensuring individualized attention, physical recovery, and emotional healing for elephants retired from years of heavy domestic work. Learn about the deep historical and sacred role of elephants in Sri Lankan religious processions and local communities, speak with dedicated caretakers, and take part in supervised feeding in a calm, respectful environment governed by a strict no-riding and no-exploitation policy.\n\nAt midday, pause beside a tranquil riverbank to enjoy a freshly prepared traditional Sri Lankan packed lunch. Surrounded by lush tropical greenery and the soothing sound of flowing water, this unhurried riverside meal offers an authentic taste of local island cuisine and a serene moment to reflect before bidding farewell to the rescue center team.\n\nIn the afternoon, continue to the world-renowned Pinnawala Elephant Orphanage, founded in 1975 to shelter orphaned, injured, and abandoned elephants and today home to one of the largest captive elephant herds on earth. Arrive in time to witness the lively afternoon feeding session and watch elephants of all ages socialize across spacious grounds while learning about the orphanage's long-standing care routines and conservation story. In accordance with Pinnawala's welfare rules, visitors observe respectfully from a safe distance with a strict no-touch policy.\n\nConclude your journey with a scenic return drive into Kandy, enriched by two classic cultural stops along the way. Walk through a traditional Sri Lankan herbal and spice garden to explore the island's ancient Ayurvedic healing traditions, medicinal plants, and aromatic native spices, before ascending to the famous Kandy Viewpoint high above the hill capital for sweeping panoramic vistas of Kandy Lake framed by emerald mountain ridges. With a private air-conditioned vehicle, an experienced local driver, and seamless return drop-off at your Kandy accommodation, this single-day trip delivers a rewarding, heart-centered experience that also pairs effortlessly with our multi-day tours or Give Back Journey volunteering programs.",
+        overviewHighlights: [
+            {
+                icon: "bi-heart-fill",
+                title: "Small-Scale Ethical Rescue Center",
+                desc: "Meet a rescued elephant receiving one-on-one rehabilitation, learn its story from caretakers, and assist with feeding under a strict no-riding policy."
+            },
+            {
+                icon: "bi-binoculars-fill",
+                title: "Pinnawala Elephant Orphanage",
+                desc: "Witness the afternoon feeding of one of the world's largest captive elephant herds (est. 1975) with respectful, hands-off observation."
+            },
+            {
+                icon: "bi-cup-hot-fill",
+                title: "Authentic Riverside Lunch",
+                desc: "Unwind beside a peaceful riverbank with a freshly prepared traditional Sri Lankan packed lunch surrounded by lush tropical nature."
+            },
+            {
+                icon: "bi-flower1",
+                title: "Ayurvedic Garden & Kandy Vistas",
+                desc: "Explore centuries-old medicinal herbs and spices on the return route, then capture sweeping panoramas over Kandy Lake from Kandy Viewpoint."
+            }
+        ],
+        whyLove: [
+            "Support an intimate, ethical elephant rescue center with a strict no-riding and no-exploitation policy",
+            "Observe large herds during afternoon feeding at the iconic Pinnawala Elephant Orphanage",
+            "Enjoy an authentic Sri Lankan packed lunch beside a tranquil tropical riverbank",
+            "Discover traditional Ayurvedic herbal wisdom and panoramic views over Kandy Lake",
+            "Travel in private air-conditioned comfort with punctual Kandy pickup and an experienced local driver"
+        ],
+        physicalIntensity: 2,
         price: "$125",
         image: budgetPromoImg,
         itinerary: [
