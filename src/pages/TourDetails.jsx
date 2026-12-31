@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { tourPackages, BUDGET_PROMO_IMG } from '../data/tours';
+import { isShortTripTour, getTourStartCity } from '../utils/tourPickup';
 import { useCurrency } from '../context/CurrencyContext';
 import SriLankaGlance from '../components/SriLankaGlance';
 import gallerySlide5 from '../assets/e00c2772910971201b0e48853af8577a.jpg';
@@ -384,6 +385,60 @@ const TourDetails = () => {
     const [reviewSort, setReviewSort] = useState('Most insightful');
     const [likedReviews, setLikedReviews] = useState({});
     const [visibleReviewsCount, setVisibleReviewsCount] = useState(3);
+    const [showStickyBar, setShowStickyBar] = useState(false);
+    const scrollStateRef = React.useRef({
+        lastY: 0,
+        lowestY: 0,
+        highestY: 0,
+        lastDownAt: 0,
+    });
+
+    useEffect(() => {
+        const initY = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
+        scrollStateRef.current = {
+            lastY: initY,
+            lowestY: initY,
+            highestY: initY,
+            lastDownAt: 0,
+        };
+
+        const handleScroll = () => {
+            const currentY = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
+            const state = scrollStateRef.current;
+            const diff = currentY - state.lastY;
+
+            if (diff === 0) return;
+
+            const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+            const nearBottomBounce = maxScroll > 0 && currentY >= maxScroll - 24;
+
+            if (currentY <= 60) {
+                setShowStickyBar(false);
+                state.lowestY = currentY;
+                state.highestY = currentY;
+            } else if (diff > 0) {
+                // Scrolling down
+                state.lastDownAt = Date.now();
+                state.lowestY = currentY;
+                if (currentY - state.highestY >= 12) {
+                    setShowStickyBar(false);
+                }
+            } else if (diff < 0) {
+                // Scrolling up: ignore micro-rebound / Lenis settle / bottom overscroll bounce
+                state.highestY = currentY;
+                const scrolledUpDistance = state.lowestY - currentY;
+                const msSinceDown = Date.now() - state.lastDownAt;
+                if (!nearBottomBounce && scrolledUpDistance >= 40 && msSinceDown >= 120) {
+                    setShowStickyBar(true);
+                }
+            }
+
+            state.lastY = currentY;
+        };
+
+        window.addEventListener('scroll', handleScroll, { passive: true });
+        return () => window.removeEventListener('scroll', handleScroll);
+    }, []);
     
     const [activeImage, setActiveImage] = useState(pkg ? pkg.image : '');
     const [activeImageIndex, setActiveImageIndex] = useState(0);
@@ -618,6 +673,28 @@ const TourDetails = () => {
                 .details-grid.hero-grid {
                     grid-template-columns: 2fr 1fr;
                     gap: 28px;
+                }
+                @media (min-width: 1025px) {
+                    .details-grid.content-grid {
+                        align-items: stretch;
+                    }
+                    .tour-overview {
+                        display: flex;
+                        flex-direction: column;
+                        height: 100%;
+                    }
+                    .tour-overview .tour-snapshot-card {
+                        margin-top: auto;
+                    }
+                    .tour-overview .responsible-travel-card {
+                        margin-bottom: 24px;
+                    }
+                    .right-cards-stack {
+                        height: 100%;
+                    }
+                    .right-cards-stack .promoted-exp-section {
+                        margin-top: auto !important;
+                    }
                 }
                 /* Extended Tour Overview Cards */
                 .overview-pillars-grid {
@@ -878,6 +955,15 @@ const TourDetails = () => {
                     z-index: 10000;
                     border-top: 1px solid rgba(0, 0, 0, 0.08);
                     width: 100%;
+                    transform: translateY(115%);
+                    opacity: 0;
+                    pointer-events: none;
+                    transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.22s ease;
+                }
+                .mobile-sticky-bar.is-visible {
+                    transform: translateY(0);
+                    opacity: 1;
+                    pointer-events: auto;
                 }
                 .sticky-bar-content {
                     display: flex;
@@ -2064,7 +2150,7 @@ const TourDetails = () => {
                 <div className="details-main-content" style={{ maxWidth: '1480px', margin: '0 auto', padding: '0 3%' }}>
                 <div className="tour-details-header" style={{ flexDirection: 'column', gap: '10px', alignItems: 'stretch' }}>
                     <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '16px', flexWrap: 'wrap' }}>
-                        <h1 className="tour-title" style={{ fontSize: 'clamp(2rem, 4vw, 3.5rem)', fontWeight: 900, color: '#111', margin: 0, lineHeight: 1.1 }}>
+                        <h1 className="tour-title" style={{ fontSize: 'clamp(1.45rem, 2.3vw, 2.1rem)', fontWeight: 800, color: '#111', margin: 0, lineHeight: 1.18, letterSpacing: '-0.02em' }}>
                             {pkg.name}
                         </h1>
                         <span className="sale-badge" style={{ 
@@ -2113,6 +2199,17 @@ const TourDetails = () => {
                         </span>
                     </div>
                 </div>
+
+                <hr
+                    className="tour-header-divider"
+                    style={{
+                        border: 0,
+                        height: '1px',
+                        background: '#e2e8f0',
+                        margin: '18px 0 24px 0',
+                        width: '100%'
+                    }}
+                />
 
                 {/* Gallery & Summary Card Grid */}
                 <div className="details-grid hero-grid">
@@ -2394,12 +2491,12 @@ const TourDetails = () => {
                                 <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                                         <i className="bi bi-geo-alt-fill" style={{ color: 'var(--primary-green)', fontSize: '0.95rem' }}></i>
-                                        <span style={{ fontSize: '0.86rem', fontWeight: 800, color: '#0f172a' }}>{pkg.startLocation || pkg.itinerary[0].title.split(',')[0]}</span>
+                                        <span style={{ fontSize: '0.86rem', fontWeight: 800, color: '#0f172a' }}>{pkg.startLocation || pkg.itinerary?.[0]?.title?.split(',')[0] || pkg.location || 'Sri Lanka'}</span>
                                     </div>
                                     <i className="bi bi-arrow-right" style={{ color: '#94a3b8', fontSize: '0.85rem' }}></i>
                                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                                         <i className="bi bi-pin-map-fill" style={{ color: 'var(--primary-green)', fontSize: '0.95rem' }}></i>
-                                        <span style={{ fontSize: '0.86rem', fontWeight: 800, color: '#0f172a' }}>{pkg.endLocation || pkg.itinerary[pkg.itinerary.length-1].title.split(',')[0]}</span>
+                                        <span style={{ fontSize: '0.86rem', fontWeight: 800, color: '#0f172a' }}>{pkg.endLocation || pkg.itinerary?.[pkg.itinerary.length - 1]?.title?.split(',')[0] || pkg.location || 'Sri Lanka'}</span>
                                     </div>
                                 </div>
                             </div>
@@ -2643,7 +2740,7 @@ const TourDetails = () => {
                         </div>
 
                         {/* Before You Book Section */}
-                        <div className="before-you-book-box" style={{ marginTop: '40px', marginBottom: '60px', padding: '40px', background: '#fdfdfd', borderRadius: '32px', border: '1px solid #f0f0f0' }}>
+                        <div className="before-you-book-box" style={{ marginTop: '28px', marginBottom: '28px', padding: '32px', background: '#fdfdfd', borderRadius: '32px', border: '1px solid #f0f0f0' }}>
                             <h2 style={{ fontSize: '2rem', fontWeight: 800, color: '#111', marginBottom: '30px' }}>Before you book you should know</h2>
                             <div className="booking-tabs-container">
                                 <div className="before-you-book-tabs" style={{ 
@@ -2728,28 +2825,53 @@ const TourDetails = () => {
                                         </div>
                                     )}
                                     {activeBookingTab === 'Joining point' && (
-                                        <div>
-                                            <p style={{ color: '#666', marginBottom: '20px' }}>This trip can be joined at any of the following locations:</p>
-                                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
-                                                {['Kandy', 'Galle', 'Hikkaduwa', 'Katunayake Airport'].map((point) => (
-                                                    <div key={point} style={{ 
+                                        isShortTripTour(pkg) ? (
+                                            <div>
+                                                <p style={{ color: '#444', marginBottom: '16px', lineHeight: 1.65 }}>
+                                                    For day trips and 2-day trips, pickup is provided exclusively from hotels or accommodations in or near <strong>{getTourStartCity(pkg)}</strong>. Katunayake Airport (CMB) pickup is not available for this trip.
+                                                </p>
+                                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
+                                                    <div style={{ 
                                                         padding: '10px 20px', 
-                                                        background: '#fcfcfc', 
+                                                        background: '#f0fdf4', 
                                                         borderRadius: '50px', 
-                                                        border: '1px solid #eee',
+                                                        border: '1px solid #bbf7d0',
                                                         display: 'flex',
                                                         alignItems: 'center',
                                                         gap: '10px',
                                                         fontWeight: 800,
-                                                        color: '#111',
+                                                        color: '#14532d',
                                                         fontSize: '0.9rem'
                                                     }}>
-                                                        <i className="bi bi-geo-alt-fill" style={{ color: 'var(--primary-green)' }}></i>
-                                                        {point}
+                                                        <i className="bi bi-building-check" style={{ color: 'var(--primary-green)' }}></i>
+                                                        Hotels &amp; Accommodations in / near {getTourStartCity(pkg)}
                                                     </div>
-                                                ))}
+                                                </div>
                                             </div>
-                                        </div>
+                                        ) : (
+                                            <div>
+                                                <p style={{ color: '#666', marginBottom: '20px' }}>This trip can be joined at any of the following locations:</p>
+                                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px' }}>
+                                                    {['Kandy', 'Galle', 'Hikkaduwa', 'Katunayake Airport'].map((point) => (
+                                                        <div key={point} style={{ 
+                                                            padding: '10px 20px', 
+                                                            background: '#fcfcfc', 
+                                                            borderRadius: '50px', 
+                                                            border: '1px solid #eee',
+                                                            display: 'flex',
+                                                            alignItems: 'center',
+                                                            gap: '10px',
+                                                            fontWeight: 800,
+                                                            color: '#111',
+                                                            fontSize: '0.9rem'
+                                                        }}>
+                                                            <i className="bi bi-geo-alt-fill" style={{ color: 'var(--primary-green)' }}></i>
+                                                            {point}
+                                                        </div>
+                                                    ))}
+                                                </div>
+                                            </div>
+                                        )
                                     )}
                                 </div>
                             </div>
@@ -3398,8 +3520,8 @@ const TourDetails = () => {
 
             <SriLankaGlance />
 
-            {/* Solid Modern Sticky Bar */}
-            <div className="mobile-sticky-bar">
+            {/* Solid Modern Sticky Bar (shows on scroll up, hides on scroll down) */}
+            <div className={`mobile-sticky-bar${showStickyBar ? ' is-visible' : ''}`}>
                 <div className="sticky-bar-content">
                     <div className="price-tag">
                         <div style={{ display: 'flex', alignItems: 'baseline', gap: '8px', flexWrap: 'wrap' }}>

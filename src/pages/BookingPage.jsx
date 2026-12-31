@@ -6,6 +6,13 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import { tourPackages } from '../data/tours';
 import DocuSignModal from '../components/DocuSignModal';
+import {
+    isShortTripTour,
+    getTourStartCity,
+    getDefaultJoiningPoint,
+    containsAirportPickup,
+    validateShortTripPickup
+} from '../utils/tourPickup';
 
 
 // EMAILJS CONFIGURATION
@@ -23,7 +30,9 @@ const BookingPage = () => {
     const initialPackage = searchParams.get('package');
     const initialType = searchParams.get('type'); // 'tour' or 'volunteer'
     
-    const selectedPkg = tourPackages.find(p => p.id === parseInt(pkgId)) || null;
+    const selectedPkg = tourPackages.find(p => p.id === parseInt(pkgId))
+        || (initialPackage ? tourPackages.find(p => p.name.toLowerCase() === initialPackage.toLowerCase()) : null)
+        || null;
 
     const [formData, setFormData] = useState({
         first_name: '',
@@ -34,12 +43,18 @@ const BookingPage = () => {
         tour_package: initialPackage || (selectedPkg ? selectedPkg.name : ''),
         booking_date: '',
         travelers: '1',
-        joining_point: 'Katunayake Airport',
+        joining_point: getDefaultJoiningPoint(selectedPkg, initialPackage || ''),
         price: initialPrice || (selectedPkg ? selectedPkg.price : ''),
         notes: ''
     });
 
+    const activePkg = selectedPkg
+        || (formData.tour_package ? tourPackages.find(p => p.name.toLowerCase() === formData.tour_package.trim().toLowerCase()) : null);
+    const isShortTrip = isShortTripTour(activePkg, formData.tour_package);
+    const startCity = getTourStartCity(activePkg);
+
     const [status, setStatus] = useState({ type: '', message: '' });
+    const [pickupError, setPickupError] = useState('');
     const [isSubmitting, setIsSubmitting] = useState(false);
     const isSending = useRef(false);
 
@@ -47,21 +62,6 @@ const BookingPage = () => {
     const [ndaAccepted, setNdaAccepted] = useState(false);
     const [isNdaModalOpen, setIsNdaModalOpen] = useState(false);
     const [ndaDetails, setNdaDetails] = useState({ signed: false, envelopeId: '' });
-
-    const getDerivedJoiningPoint = (tour) => {
-        if (!tour) return 'Katunayake Airport';
-        const tourId = tour.id;
-        if (tourId === 1) return 'Katunayake Airport';
-        if (tourId === 2) return 'Katunayake Airport, Hikkaduwa or Galle';
-        if (tourId === 3) return 'Katunayake Airport or Kitulgala';
-        if (tourId === 4) return 'Kandy';
-        if (tourId === 6) return 'Galle Fort';
-        if (tourId === 8) return 'Kandy or Pinnawala';
-        if (tourId === 9) return 'Kandy';
-        if (tourId === 10) return 'Kandy';
-        if (tourId === 11) return 'Kandy';
-        return 'Katunayake Airport';
-    };
 
     useEffect(() => {
         window.scrollTo(0, 0);
@@ -75,11 +75,12 @@ const BookingPage = () => {
             });
         }
 
-        // Prefill derived joining point
+        // Prefill derived joining point (empty for day trips & 2-day trips so user enters hotel)
         if (selectedPkg) {
+            setPickupError('');
             setFormData(prev => ({
                 ...prev,
-                joining_point: getDerivedJoiningPoint(selectedPkg)
+                joining_point: getDefaultJoiningPoint(selectedPkg, initialPackage || '')
             }));
         }
 
@@ -95,6 +96,13 @@ const BookingPage = () => {
             }));
         }
     }, [selectedPkg, profile]);
+
+    useEffect(() => {
+        if (isShortTrip && containsAirportPickup(formData.joining_point)) {
+            setFormData(prev => ({ ...prev, joining_point: '' }));
+            setPickupError('');
+        }
+    }, [isShortTrip]);
 
     const handleNdaSignComplete = (envelopeId, signerName, signedDate) => {
         localStorage.setItem('nda_signed', 'true');
@@ -112,6 +120,13 @@ const BookingPage = () => {
     const handleChange = (e) => {
         const { name, value } = e.target;
         setFormData(prev => ({ ...prev, [name]: value }));
+        if (name === 'joining_point' && isShortTrip) {
+            if (containsAirportPickup(value)) {
+                setPickupError(`Katunayake Airport (CMB) / airport pickup is not available for day trips or 2-day trips. Please enter a hotel or accommodation in or near ${startCity}.`);
+            } else if (pickupError) {
+                setPickupError('');
+            }
+        }
     };
 
     const generateBookingId = () => {
@@ -122,6 +137,15 @@ const BookingPage = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+
+        if (isShortTrip) {
+            const err = validateShortTripPickup(formData.joining_point, startCity);
+            if (err) {
+                setPickupError(err);
+                return;
+            }
+            setPickupError('');
+        }
 
         if (!termsAccepted) {
             alert('Please agree to the Terms & Conditions and Privacy Policy.');
@@ -153,7 +177,8 @@ DocuSign Envelope ID: ${ndaEnvelopeId}
 =========================================================
 `;
 
-        const formattedNotes = `Joining Point: ${formData.joining_point || 'Katunayake Airport'}
+        const resolvedJoiningPoint = formData.joining_point.trim() || (isShortTrip ? `Hotel near ${startCity}` : 'Katunayake Airport');
+        const formattedNotes = `${isShortTrip ? `Pickup Area: Hotel in / near ${startCity}\n` : ''}Joining Point: ${resolvedJoiningPoint}
 Birthday: ${formData.birthday || 'N/A'}
 Customer Notes / Requests: ${formData.notes || 'None'}
 ${ndaManifest}`;
@@ -221,7 +246,7 @@ ${ndaManifest}`;
                     customer_email: formData.email,
                     customer_phone: formData.phone,
                     arrival_date: formData.booking_date || null,
-                    joining_point: formData.joining_point || 'Katunayake Airport',
+                    joining_point: resolvedJoiningPoint,
                     adults: parseInt(formData.travelers) || 1,
                     additional_info: formData.notes || null,
                     terms_agreed: true,
@@ -434,16 +459,29 @@ ${ndaManifest}`;
                             </select>
                         </div>
                         <div className="form-group">
-                            <label style={labelStyle}>Joining Point *</label>
+                            <label style={labelStyle}>
+                                {isShortTrip ? `Pickup Hotel (Near ${startCity}) *` : 'Joining Point *'}
+                            </label>
                             <input 
                                 type="text" 
                                 name="joining_point" 
                                 value={formData.joining_point} 
                                 onChange={handleChange} 
                                 required
-                                style={inputStyle}
-                                placeholder="e.g. Katunayake Airport, Hotel name..."
+                                style={pickupError ? { ...inputStyle, borderColor: '#dc2626', background: '#fef2f2' } : inputStyle}
+                                placeholder={isShortTrip ? `e.g. Hotel name & address near ${startCity}` : 'e.g. Katunayake Airport, Hotel name...'}
                             />
+                            {isShortTrip && (
+                                pickupError ? (
+                                    <span style={{ display: 'block', marginTop: '6px', fontSize: '0.78rem', color: '#dc2626', fontWeight: 600 }}>
+                                        {pickupError}
+                                    </span>
+                                ) : (
+                                    <span style={{ display: 'block', marginTop: '6px', fontSize: '0.76rem', color: '#475569', lineHeight: 1.45 }}>
+                                        Airport pickup (Katunayake / CMB) is not available for day trips or 2-day trips. Pickup is only from hotels in or near {startCity}.
+                                    </span>
+                                )
+                            )}
                         </div>
                     </div>
 

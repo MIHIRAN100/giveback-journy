@@ -116,13 +116,6 @@ const NewsletterSubscribeBanner = ({ bgImage = medicalBgImage }) => {
                     duration: "27 Days",
                     desc: "Complete 27-day immersion combining wildlife conservation, medical/teaching outreach, coastal living, and heritage tours.",
                     pricing: "Fixed 27-Day Package: $1,400 USD (All-Inclusive)"
-                },
-                {
-                    title: "Professional Impact Program",
-                    location: "Customized Locations",
-                    duration: "Customized",
-                    desc: "Tailored high-impact placements for skilled professionals, corporate teams, and specialists across Sri Lanka.",
-                    pricing: "Custom Pricing — Tailored to your skills, group size & duration"
                 }
             ];
 

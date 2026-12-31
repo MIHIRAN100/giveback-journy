@@ -8,6 +8,13 @@ import { supabase } from '../lib/supabase';
 import { useAuth } from '../context/AuthContext';
 import DocuSignModal from '../components/DocuSignModal';
 import DocumentUploadField, { validateFileClientSide, formatFileSize } from '../components/DocumentUploadField';
+import {
+    isShortTripTour,
+    getTourStartCity,
+    getDefaultJoiningPoint,
+    containsAirportPickup,
+    validateShortTripPickup
+} from '../utils/tourPickup';
 
 
 const BookingInquiryPage = () => {
@@ -18,9 +25,14 @@ const BookingInquiryPage = () => {
     const { formatPrice } = useCurrency();
     const initialTransport = searchParams.get('transport') || 'taxi';
     
+    const pkg = tourPackages.find(p => p.id === parseInt(id));
+    const isShortTrip = isShortTripTour(pkg);
+    const startCity = getTourStartCity(pkg);
+
     const [submitted, setSubmitted] = useState(false);
     const [loading, setLoading] = useState(false);
     const [currentStep, setCurrentStep] = useState(1);
+    const [pickupError, setPickupError] = useState('');
     const isSending = useRef(false);
     
     const [formData, setFormData] = useState({
@@ -34,7 +46,7 @@ const BookingInquiryPage = () => {
         // Step 2: Logistics & Timing
         arrivalDate: '',
         flightNumber: '',
-        joiningPoint: 'Katunayake Airport (CMB)',
+        joiningPoint: getDefaultJoiningPoint(pkg),
         joiningTime: '',
         transport: initialTransport,
         
@@ -42,6 +54,7 @@ const BookingInquiryPage = () => {
         adults: 1,
         kids: 0, // 5-10 years (50% off)
         infants: 0, // 1-5 years (Free)
+        hasUnder16: false,
         roomPreference: 'Double Room',
         
         // Step 4: Requirements & Impact
@@ -98,9 +111,21 @@ const BookingInquiryPage = () => {
             status: 'idle',
             errorMessage: '',
             previewUrl: null
+        },
+        parentalConsent: {
+            file: null,
+            fileName: '',
+            fileSize: 0,
+            fileType: '',
+            fileUrl: '',
+            storagePath: '',
+            status: 'idle',
+            errorMessage: '',
+            previewUrl: null
         }
     });
     const [docGlobalError, setDocGlobalError] = useState('');
+    const hasMinorUnder16 = formData.hasUnder16 || formData.kids > 0 || formData.infants > 0;
 
     const handleFileSelected = async (docId, file) => {
         setDocGlobalError('');
@@ -150,7 +175,13 @@ const BookingInquiryPage = () => {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        docType: docId === 'policeClearance' ? 'criminal_background_check' : docId === 'travelInsurance' ? 'travel_insurance' : docId,
+                        docType: docId === 'policeClearance'
+                            ? 'criminal_background_check'
+                            : docId === 'travelInsurance'
+                                ? 'travel_insurance'
+                                : docId === 'parentalConsent'
+                                    ? 'parental_consent'
+                                    : docId,
                         fileName: file.name,
                         fileType: file.type || (file.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg'),
                         fileData: base64Data,
@@ -228,8 +259,6 @@ const BookingInquiryPage = () => {
         });
     };
 
-    const pkg = tourPackages.find(p => p.id === parseInt(id));
-
     const getPriceData = () => {
         if (!pkg) return { perAdult: 0, total: 0 };
         const basePriceVal = parseInt(pkg.price.replace('$', '').replace(',', ''));
@@ -256,21 +285,6 @@ const BookingInquiryPage = () => {
     const [isNdaModalOpen, setIsNdaModalOpen] = useState(false);
     const [ndaDetails, setNdaDetails] = useState({ signed: false, envelopeId: '' });
 
-    const getDerivedJoiningPoint = (tour) => {
-        if (!tour) return 'Katunayake Airport (CMB)';
-        const tourId = tour.id;
-        if (tourId === 1) return 'Katunayake Airport (CMB)';
-        if (tourId === 2) return 'Katunayake Airport, Hikkaduwa or Galle';
-        if (tourId === 3) return 'Katunayake Airport (CMB) or Kitulgala';
-        if (tourId === 4) return 'Kandy';
-        if (tourId === 6) return 'Galle Fort';
-        if (tourId === 8) return 'Kandy or Pinnawala';
-        if (tourId === 9) return 'Kandy';
-        if (tourId === 10) return 'Kandy';
-        if (tourId === 11) return 'Kandy';
-        return 'Katunayake Airport (CMB)';
-    };
-
     useEffect(() => {
         window.scrollTo(0, 0);
         // Check NDA signed status
@@ -283,14 +297,16 @@ const BookingInquiryPage = () => {
             });
         }
 
-        // Pre-fill derived joining point
+        // Pre-fill derived joining point (and clear airport/flight defaults for 1-day & 2-day trips)
         if (pkg) {
+            setPickupError('');
             setFormData(prev => ({
                 ...prev,
-                joiningPoint: getDerivedJoiningPoint(pkg)
+                flightNumber: isShortTrip ? '' : prev.flightNumber,
+                joiningPoint: getDefaultJoiningPoint(pkg)
             }));
         }
-    }, [pkg]);
+    }, [pkg, isShortTrip]);
 
     const handleNdaSignComplete = (envelopeId, signerName, signedDate) => {
         localStorage.setItem('nda_signed', 'true');
@@ -320,9 +336,25 @@ const BookingInquiryPage = () => {
 
     const handleSubmit = async (e) => {
         e.preventDefault();
+        if (currentStep === 2 && isShortTrip) {
+            const err = validateShortTripPickup(formData.joiningPoint, startCity);
+            if (err) {
+                setPickupError(err);
+                return;
+            }
+            setPickupError('');
+        }
         if (currentStep < 5) {
             nextStep();
             return;
+        }
+        if (isShortTrip) {
+            const err = validateShortTripPickup(formData.joiningPoint, startCity);
+            if (err) {
+                setPickupError(err);
+                setCurrentStep(2);
+                return;
+            }
         }
         
         if (!termsAccepted) {
@@ -374,14 +406,16 @@ DocuSign Envelope ID: ${ndaEnvelopeId}
             
             tour_package: pkg.name,
             booking_date: formData.arrivalDate,
-            flight_number: formData.flightNumber,
-            joining_point: formData.joiningPoint,
+            flight_number: isShortTrip ? 'N/A (Hotel pickup only)' : formData.flightNumber,
+            joining_point: formData.joiningPoint.trim(),
             joining_time: formData.joiningTime,
             transport: formData.transport,
             
             adults: formData.adults,
             children: formData.children,
             children_ages: formData.childrenAges,
+            has_under_16: hasMinorUnder16 ? 'Yes' : 'No',
+            parental_consent_document: documents.parentalConsent.fileName || 'Not provided',
             room_preference: formData.roomPreference,
             
             dietary: formData.dietary,
@@ -432,18 +466,26 @@ DocuSign Envelope ID: ${ndaEnvelopeId}
                     payment_method: 'cash',
                     payment_status: 'awaiting_payment',
                     booking_status: 'pending',
-                    notes: `--- LOGISTICS & FLIGHT DETAILS ---
+                    notes: `${isShortTrip
+                        ? `--- LOGISTICS & HOTEL PICKUP DETAILS ---
+Tour Start Date: ${formData.arrivalDate || 'Not provided'}
+Pickup Area: Hotel in / near ${startCity}
+Joining Point: ${formData.joiningPoint.trim()}
+Joining Time: ${formData.joiningTime || 'Not specified'}
+Transport Choice: ${formData.transport || 'Standard'}`
+                        : `--- LOGISTICS & FLIGHT DETAILS ---
 Flight Number: ${formData.flightNumber || 'Not provided'}
 Arrival Date: ${formData.arrivalDate || 'Not provided'}
 Joining Point: ${formData.joiningPoint || 'Katunayake Airport'}
 Joining Time: ${formData.joiningTime || 'Not specified'}
-Transport Choice: ${formData.transport || 'Standard'}
+Transport Choice: ${formData.transport || 'Standard'}`}
 
 --- TRAVELERS & ACCOMMODATION ---
 Traveler Type: ${formData.travelerType || 'N/A'}
 Adults: ${formData.adults}
 Kids (5-10 yrs): ${formData.kids || 0}
 Infants (1-5 yrs): ${formData.infants || 0}
+Under 16 Traveler in Group: ${hasMinorUnder16 ? 'Yes' : 'No'}
 Room Preference: ${formData.roomPreference || 'Standard'}
 
 --- VERIFIED TRAVEL DOCUMENTS ---
@@ -451,6 +493,7 @@ Passport Copy: ${formatDocNote(documents.passport)}
 Visa Copy: ${formatDocNote(documents.visa)}
 Travel Insurance: ${formatDocNote(documents.travelInsurance)}
 Police Clearance / Background Check: ${formatDocNote(documents.policeClearance)}
+Parental Consent (Under 16): ${documents.parentalConsent.fileName ? formatDocNote(documents.parentalConsent) : (hasMinorUnder16 ? 'Not provided / Pending later submission' : 'Not applicable')}
 
 --- REQUIREMENTS & PREFERENCES ---
 Dietary Preferences: ${formData.dietary || 'None specified'}
@@ -484,8 +527,8 @@ ${ndaManifest}`
                     customer_phone: formData.userPhone,
                     emergency_contact: formData.emergencyContact,
                     arrival_date: formData.arrivalDate || null,
-                    flight_number: formData.flightNumber,
-                    joining_point: formData.joiningPoint,
+                    flight_number: isShortTrip ? null : formData.flightNumber,
+                    joining_point: formData.joiningPoint.trim(),
                     joining_time: formData.joiningTime,
                     transport: formData.transport,
                     adults: parseInt(formData.adults),
@@ -522,7 +565,8 @@ ${ndaManifest}`
                 { key: 'passport', dbType: 'passport' },
                 { key: 'visa', dbType: 'visa' },
                 { key: 'travelInsurance', dbType: 'travel_insurance' },
-                { key: 'policeClearance', dbType: 'policeClearance' }
+                { key: 'policeClearance', dbType: 'policeClearance' },
+                { key: 'parentalConsent', dbType: 'parental_consent' }
             ];
 
             for (const { key, dbType } of docEntries) {
@@ -1090,40 +1134,105 @@ ${ndaManifest}`
                                                         <h3 className="bi-step-title" style={{ margin: 0, fontWeight: 800, fontSize: '1.4rem', letterSpacing: '-0.03em' }}>Logistics & Timing</h3>
                                                     </div>
 
-                                                    <div className="form-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
-                                                        <div className="form-group">
-                                                            <label className="modern-label">Arrival Date</label>
-                                                            <input 
-                                                                type="date" required 
-                                                                value={formData.arrivalDate}
-                                                                onChange={(e) => setFormData({...formData, arrivalDate: e.target.value})}
-                                                                className="modern-input"
-                                                            />
-                                                        </div>
-                                                        <div className="form-group">
-                                                            <label className="modern-label">Flight Number (Optional)</label>
-                                                            <input 
-                                                                type="text" placeholder="e.g. EK650" 
-                                                                value={formData.flightNumber}
-                                                                onChange={(e) => setFormData({...formData, flightNumber: e.target.value})}
-                                                                className="modern-input"
-                                                            />
-                                                        </div>
-                                                    </div>
+                                                    {isShortTrip ? (
+                                                        <>
+                                                            <div className="form-group">
+                                                                <label className="modern-label">Tour Start Date</label>
+                                                                <input 
+                                                                    type="date" required 
+                                                                    value={formData.arrivalDate}
+                                                                    onChange={(e) => setFormData({...formData, arrivalDate: e.target.value})}
+                                                                    className="modern-input"
+                                                                />
+                                                            </div>
 
-                                                    <div className="form-group">
-                                                        <label className="modern-label">Where should we pick you up?</label>
-                                                        <input 
-                                                            type="text" required
-                                                            value={formData.joiningPoint}
-                                                            onChange={(e) => setFormData({...formData, joiningPoint: e.target.value})}
-                                                            className="modern-input"
-                                                            placeholder="e.g. Katunayake Airport, Hotel name..."
-                                                        />
-                                                        <span style={{ fontSize: '0.75rem', color: '#666', marginTop: '6px', display: 'block' }}>
-                                                            Derived from this journey's official start point. Feel free to customize your exact hotel or pickup address.
-                                                        </span>
-                                                    </div>
+                                                            <div style={{
+                                                                padding: '14px 16px',
+                                                                borderRadius: '10px',
+                                                                background: '#f0fdf4',
+                                                                border: '1px solid #bbf7d0',
+                                                                display: 'flex',
+                                                                alignItems: 'flex-start',
+                                                                gap: '12px',
+                                                                fontSize: '0.84rem',
+                                                                lineHeight: 1.55,
+                                                                color: '#14532d'
+                                                            }}>
+                                                                <i className="bi bi-building-check" style={{ fontSize: '1.15rem', color: '#1ba352', marginTop: '2px', flexShrink: 0 }}></i>
+                                                                <div>
+                                                                    <strong style={{ display: 'block', marginBottom: '2px' }}>Hotel Pickup Only ({startCity} Area)</strong>
+                                                                    For day trips and 2-day trips, pickup from Katunayake Airport (CMB) is not available. We pick up travelers directly from a hotel or accommodation in or near <strong>{startCity}</strong>.
+                                                                </div>
+                                                            </div>
+
+                                                            <div className="form-group">
+                                                                <label className="modern-label">Pickup Hotel / Accommodation (Near {startCity}) *</label>
+                                                                <input 
+                                                                    type="text" required
+                                                                    value={formData.joiningPoint}
+                                                                    onChange={(e) => {
+                                                                        const val = e.target.value;
+                                                                        setFormData({...formData, joiningPoint: val});
+                                                                        if (containsAirportPickup(val)) {
+                                                                            setPickupError(`Katunayake Airport (CMB) / airport pickup is not available for day trips or 2-day trips. Please enter a hotel or accommodation in or near ${startCity}.`);
+                                                                        } else if (pickupError) {
+                                                                            setPickupError('');
+                                                                        }
+                                                                    }}
+                                                                    className="modern-input"
+                                                                    style={pickupError ? { borderColor: '#dc2626', background: '#fef2f2' } : undefined}
+                                                                    placeholder={`e.g. Earl's Regency, Queen's Hotel, or your hotel near ${startCity}`}
+                                                                />
+                                                                {pickupError ? (
+                                                                    <span style={{ fontSize: '0.8rem', color: '#dc2626', fontWeight: 600, marginTop: '6px', display: 'flex', alignItems: 'center', gap: '6px' }}>
+                                                                        <i className="bi bi-exclamation-circle-fill"></i>
+                                                                        {pickupError}
+                                                                    </span>
+                                                                ) : (
+                                                                    <span style={{ fontSize: '0.75rem', color: '#666', marginTop: '6px', display: 'block' }}>
+                                                                        Please mention the name (and address, if available) of your hotel or guesthouse in or near {startCity}.
+                                                                    </span>
+                                                                )}
+                                                            </div>
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            <div className="form-row" style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '15px' }}>
+                                                                <div className="form-group">
+                                                                    <label className="modern-label">Arrival Date</label>
+                                                                    <input 
+                                                                        type="date" required 
+                                                                        value={formData.arrivalDate}
+                                                                        onChange={(e) => setFormData({...formData, arrivalDate: e.target.value})}
+                                                                        className="modern-input"
+                                                                    />
+                                                                </div>
+                                                                <div className="form-group">
+                                                                    <label className="modern-label">Flight Number (Optional)</label>
+                                                                    <input 
+                                                                        type="text" placeholder="e.g. EK650" 
+                                                                        value={formData.flightNumber}
+                                                                        onChange={(e) => setFormData({...formData, flightNumber: e.target.value})}
+                                                                        className="modern-input"
+                                                                    />
+                                                                </div>
+                                                            </div>
+
+                                                            <div className="form-group">
+                                                                <label className="modern-label">Where should we pick you up?</label>
+                                                                <input 
+                                                                    type="text" required
+                                                                    value={formData.joiningPoint}
+                                                                    onChange={(e) => setFormData({...formData, joiningPoint: e.target.value})}
+                                                                    className="modern-input"
+                                                                    placeholder="e.g. Katunayake Airport, Hotel name..."
+                                                                />
+                                                                <span style={{ fontSize: '0.75rem', color: '#666', marginTop: '6px', display: 'block' }}>
+                                                                    Derived from this journey's official start point. Feel free to customize your exact hotel or pickup address.
+                                                                </span>
+                                                            </div>
+                                                        </>
+                                                    )}
 
                                                     <div className="form-group">
                                                         <label className="modern-label">Transport Preference</label>
@@ -1292,6 +1401,47 @@ ${ndaManifest}`
                                                             onFileSelected={handleFileSelected}
                                                             onRemoveFile={handleRemoveFile}
                                                         />
+
+                                                        <div style={{
+                                                            padding: '16px 18px',
+                                                            background: hasMinorUnder16 ? '#f0fdf4' : '#f8fafc',
+                                                            border: `1.5px solid ${hasMinorUnder16 ? '#86efac' : '#cbd5e1'}`,
+                                                            borderRadius: '14px',
+                                                            transition: 'all 0.2s ease'
+                                                        }}>
+                                                            <label style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', cursor: (formData.kids > 0 || formData.infants > 0) ? 'default' : 'pointer' }}>
+                                                                <input
+                                                                    type="checkbox"
+                                                                    checked={hasMinorUnder16}
+                                                                    disabled={formData.kids > 0 || formData.infants > 0}
+                                                                    onChange={(e) => setFormData({ ...formData, hasUnder16: e.target.checked })}
+                                                                    style={{ width: '19px', height: '19px', marginTop: '2px', accentColor: '#1ba352', flexShrink: 0, cursor: (formData.kids > 0 || formData.infants > 0) ? 'default' : 'pointer' }}
+                                                                />
+                                                                <div style={{ flex: 1 }}>
+                                                                    <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#0f172a' }}>
+                                                                        Booking or family includes a traveler under 16 years old
+                                                                    </div>
+                                                                    <div style={{ fontSize: '0.78rem', color: '#475569', marginTop: '3px', lineHeight: 1.45 }}>
+                                                                        {formData.kids > 0 || formData.infants > 0
+                                                                            ? 'Automatically enabled because you selected children or infants in your group. You may upload a signed Parental Consent form below (optional).'
+                                                                            : 'Check this if you or any family/group member is under 16 to reveal the optional Parental Consent upload.'}
+                                                                    </div>
+                                                                </div>
+                                                            </label>
+                                                        </div>
+
+                                                        {hasMinorUnder16 && (
+                                                            <DocumentUploadField
+                                                                id="parentalConsent"
+                                                                label="Parental / Guardian Consent Form (Under 16)"
+                                                                subtitle="Signed consent letter from a parent or legal guardian for travelers under 16 years old. Optional — you may upload now or provide it before departure."
+                                                                required={false}
+                                                                icon="fa-solid fa-file-signature"
+                                                                docState={documents.parentalConsent}
+                                                                onFileSelected={handleFileSelected}
+                                                                onRemoveFile={handleRemoveFile}
+                                                            />
+                                                        )}
                                                     </div>
                                                 </div>
                                             )}

@@ -31,6 +31,7 @@ const VolunteerInquiryPage = () => {
         userCountry: '',
         userGender: 'Select Gender',
         userAge: '',
+        hasUnder16: false,
         userOccupation: '',
         
         // Step 2: Program
@@ -112,9 +113,23 @@ const VolunteerInquiryPage = () => {
             status: 'idle',
             errorMessage: '',
             previewUrl: null
+        },
+        parentalConsent: {
+            file: null,
+            fileName: '',
+            fileSize: 0,
+            fileType: '',
+            fileUrl: '',
+            status: 'idle',
+            errorMessage: '',
+            previewUrl: null
         }
     });
     const [docGlobalError, setDocGlobalError] = useState('');
+
+    const parsedApplicantAge = parseInt(formData.userAge, 10);
+    const isApplicantUnder16 = !isNaN(parsedApplicantAge) && parsedApplicantAge > 0 && parsedApplicantAge < 16;
+    const hasUnder16Participant = isApplicantUnder16 || formData.hasUnder16;
 
     const validateAllDocuments = () => {
         const docLabels = {
@@ -138,6 +153,10 @@ const VolunteerInquiryPage = () => {
                 failed.push(docLabels[key]);
             }
         });
+
+        if (documents.parentalConsent?.status === 'uploading') {
+            inProgress.push('Parental / Guardian Consent Form');
+        }
 
         if (inProgress.length > 0) {
             return {
@@ -214,7 +233,7 @@ const VolunteerInquiryPage = () => {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        docType: docId,
+                        docType: docId === 'parentalConsent' ? 'parental_consent' : docId,
                         fileName: file.name,
                         fileType: file.type || (file.name.toLowerCase().endsWith('.pdf') ? 'application/pdf' : 'image/jpeg'),
                         fileData: base64Data,
@@ -456,6 +475,9 @@ const VolunteerInquiryPage = () => {
             visa_url: documents.visa.fileUrl || 'N/A',
             police_clearance_document: documents.policeClearance.fileName || 'N/A',
             police_clearance_url: documents.policeClearance.fileUrl || 'N/A',
+            has_under_16: hasUnder16Participant ? 'Yes' : 'No',
+            parental_consent_document: documents.parentalConsent.fileName || 'Not provided',
+            parental_consent_url: documents.parentalConsent.fileUrl || 'N/A',
             documents_verified: 'YES - All 3 Required Documents Verified & Uploaded',
             documents_summary: `Passport: ${documents.passport.fileName} (${formatFileSize(documents.passport.fileSize)}), Visa: ${documents.visa.fileName} (${formatFileSize(documents.visa.fileSize)}), Police Clearance: ${documents.policeClearance.fileName} (${formatFileSize(documents.policeClearance.fileSize)})`,
 
@@ -489,6 +511,7 @@ const VolunteerInquiryPage = () => {
                 Passport Copy: ${documents.passport.fileName} (${formatFileSize(documents.passport.fileSize)})
                 Visa Copy: ${documents.visa.fileName} (${formatFileSize(documents.visa.fileSize)})
                 Police Clearance Certificate: ${documents.policeClearance.fileName} (${formatFileSize(documents.policeClearance.fileSize)})
+                Parental Consent (Under 16): ${documents.parentalConsent.fileName ? `${documents.parentalConsent.fileName} (${formatFileSize(documents.parentalConsent.fileSize)})` : (hasUnder16Participant ? 'Not provided / Pending later submission' : 'Not applicable')}
 
                 --- DECLARATIONS ---
                 Background Check: ${formData.hasBackgroundCheck ? 'YES' : 'NO'}
@@ -548,6 +571,7 @@ Project: ${formData.volunteerProject || formData.projectFocus || 'General'}
 Duration: ${formData.duration || 'Standard'}
 Gender: ${formData.userGender || 'N/A'}
 Age: ${formData.userAge || 'N/A'}
+Under 16 Applicant / Family Member: ${hasUnder16Participant ? 'Yes' : 'No'}
 Occupation: ${formData.userOccupation || 'N/A'}
 Country: ${formData.userCountry || 'N/A'}
 
@@ -564,6 +588,7 @@ Passport Copy: ${documents.passport.fileName || 'N/A'} (${formatFileSize(documen
 Visa Copy: ${documents.visa.fileName || 'N/A'} (${formatFileSize(documents.visa.fileSize)}) [Path: ${documents.visa.storagePath || documents.visa.fileUrl || 'Uploaded'}]
 Police Clearance: ${documents.policeClearance.fileName || 'N/A'} (${formatFileSize(documents.policeClearance.fileSize)}) [Path: ${documents.policeClearance.storagePath || documents.policeClearance.fileUrl || 'Uploaded'}]
 Travel Insurance: ${documents.travelInsurance.fileName || 'N/A'} (${formatFileSize(documents.travelInsurance.fileSize)}) [Path: ${documents.travelInsurance.storagePath || documents.travelInsurance.fileUrl || 'Uploaded'}]
+Parental Consent (Under 16): ${documents.parentalConsent.fileName ? `${documents.parentalConsent.fileName} (${formatFileSize(documents.parentalConsent.fileSize)}) [Path: ${documents.parentalConsent.storagePath || documents.parentalConsent.fileUrl || 'Uploaded'}]` : (hasUnder16Participant ? 'Not provided / Pending later submission' : 'Not applicable')}
 
 --- HEALTH, DIET & REQUIREMENTS ---
 Dietary Preferences: ${formData.dietary || 'None'}
@@ -658,7 +683,8 @@ ${ndaManifest}`
                     { key: 'passport', type: 'passport' },
                     { key: 'visa', type: 'visa' },
                     { key: 'policeClearance', type: 'criminal_background_check' },
-                    { key: 'travelInsurance', type: 'travel_insurance' }
+                    { key: 'travelInsurance', type: 'travel_insurance' },
+                    { key: 'parentalConsent', type: 'parental_consent' }
                 ];
 
                 for (const item of docKeys) {
@@ -958,7 +984,12 @@ ${ndaManifest}`
                                                 </div>
                                                 <div className="form-group">
                                                     <label className="prof-label">Age</label>
-                                                    <input type="number" required min="16" placeholder="Min 16+" value={formData.userAge} onChange={(e) => setFormData({...formData, userAge: e.target.value})} className="prof-input" />
+                                                    <input type="number" required min="1" max="120" placeholder="Enter age" value={formData.userAge} onChange={(e) => setFormData({...formData, userAge: e.target.value})} className="prof-input" />
+                                                    {isApplicantUnder16 && (
+                                                        <span style={{ display: 'block', marginTop: '6px', fontSize: '0.76rem', color: '#2d6ca4', fontWeight: 600 }}>
+                                                            Under 16 applicants can upload a Parental Consent form in Step 6 (optional).
+                                                        </span>
+                                                    )}
                                                 </div>
                                                 <div className="form-group vi-span-full-mobile">
                                                     <label className="prof-label">Current Occupation</label>
@@ -968,6 +999,32 @@ ${ndaManifest}`
                                             <div className="form-group">
                                                 <label className="prof-label">Country of Residence</label>
                                                 <input type="text" required placeholder="e.g. United States" value={formData.userCountry} onChange={(e) => setFormData({...formData, userCountry: e.target.value})} className="prof-input" />
+                                            </div>
+                                            <div style={{
+                                                padding: '14px 16px',
+                                                background: hasUnder16Participant ? '#f0f9ff' : '#f8fafc',
+                                                border: `1.5px solid ${hasUnder16Participant ? '#7dd3fc' : '#e2e8f0'}`,
+                                                borderRadius: '12px'
+                                            }}>
+                                                <label style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', cursor: isApplicantUnder16 ? 'default' : 'pointer' }}>
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={hasUnder16Participant}
+                                                        disabled={isApplicantUnder16}
+                                                        onChange={(e) => setFormData({ ...formData, hasUnder16: e.target.checked })}
+                                                        style={{ width: '18px', height: '18px', marginTop: '2px', accentColor: '#3b7fba', flexShrink: 0, cursor: isApplicantUnder16 ? 'default' : 'pointer' }}
+                                                    />
+                                                    <div style={{ flex: 1 }}>
+                                                        <div style={{ fontSize: '0.88rem', fontWeight: 700, color: '#0f172a' }}>
+                                                            Applicant or accompanying family member is under 16 years old
+                                                        </div>
+                                                        <div style={{ fontSize: '0.76rem', color: '#475569', marginTop: '2px', lineHeight: 1.45 }}>
+                                                            {isApplicantUnder16
+                                                                ? 'Automatically checked based on the entered age. An optional Parental Consent upload will be shown in Step 6.'
+                                                                : 'Check this if your family or group includes anyone under 16 so you can optionally upload Parental Consent in Step 6.'}
+                                                        </div>
+                                                    </div>
+                                                </label>
                                             </div>
                                         </div>
                                     )}
@@ -1521,6 +1578,48 @@ ${ndaManifest}`
                                                     onFileSelected={handleFileSelected}
                                                     onRemoveFile={handleRemoveFile}
                                                 />
+
+                                                {/* Under-16 Toggle & Optional Document 5: Parental Consent */}
+                                                <div style={{
+                                                    padding: '16px 18px',
+                                                    background: hasUnder16Participant ? '#f0f9ff' : '#f8fafc',
+                                                    border: `1.5px solid ${hasUnder16Participant ? '#7dd3fc' : '#cbd5e1'}`,
+                                                    borderRadius: '16px',
+                                                    transition: 'all 0.2s ease'
+                                                }}>
+                                                    <label style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', cursor: isApplicantUnder16 ? 'default' : 'pointer' }}>
+                                                        <input
+                                                            type="checkbox"
+                                                            checked={hasUnder16Participant}
+                                                            disabled={isApplicantUnder16}
+                                                            onChange={(e) => setFormData({ ...formData, hasUnder16: e.target.checked })}
+                                                            style={{ width: '19px', height: '19px', marginTop: '2px', accentColor: '#3b7fba', flexShrink: 0, cursor: isApplicantUnder16 ? 'default' : 'pointer' }}
+                                                        />
+                                                        <div style={{ flex: 1 }}>
+                                                            <div style={{ fontSize: '0.92rem', fontWeight: 700, color: '#0f172a' }}>
+                                                                Applicant or accompanying family member is under 16 years old
+                                                            </div>
+                                                            <div style={{ fontSize: '0.78rem', color: '#475569', marginTop: '3px', lineHeight: 1.45 }}>
+                                                                {isApplicantUnder16
+                                                                    ? 'Automatically enabled for applicants under 16. You may upload a signed Parental / Guardian Consent form below (optional).'
+                                                                    : 'Check this if you or any family member volunteering with you is under 16 to upload a Parental / Guardian Consent form (optional).'}
+                                                            </div>
+                                                        </div>
+                                                    </label>
+                                                </div>
+
+                                                {hasUnder16Participant && (
+                                                    <DocumentUploadField
+                                                        id="parentalConsent"
+                                                        label="Parental / Guardian Consent Form (Under 16)"
+                                                        subtitle="Signed consent letter from a parent or legal guardian for participants under 16 years old. Optional — not mandatory to submit your application."
+                                                        required={false}
+                                                        icon="fa-solid fa-file-signature"
+                                                        docState={documents.parentalConsent}
+                                                        onFileSelected={handleFileSelected}
+                                                        onRemoveFile={handleRemoveFile}
+                                                    />
+                                                )}
                                             </div>
                                         </div>
                                     )}

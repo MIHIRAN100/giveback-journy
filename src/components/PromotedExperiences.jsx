@@ -45,7 +45,7 @@ const PromotedExperiences = () => {
                         display: 'grid',
                         gridTemplateColumns: `repeat(${visibleCount}, minmax(0, 1fr))`,
                         gap: isMobile ? '12px' : '10px',
-                        paddingBottom: '12px',
+                        paddingBottom: '0px',
                         width: '100%',
                         overflow: 'hidden'
                     }}

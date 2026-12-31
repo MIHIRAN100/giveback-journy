@@ -180,7 +180,7 @@ const DocumentUploadField = ({
                             <h4 className="doc-upload-title" style={{ margin: 0, fontSize: '1.02rem', fontWeight: 800, color: '#111827', letterSpacing: '-0.01em' }}>
                                 {label}
                             </h4>
-                            {required && (
+                            {required ? (
                                 <span style={{
                                     fontSize: '0.65rem',
                                     fontWeight: 800,
@@ -193,6 +193,20 @@ const DocumentUploadField = ({
                                     border: '1px solid rgba(239, 68, 68, 0.2)'
                                 }}>
                                     Required
+                                </span>
+                            ) : (
+                                <span style={{
+                                    fontSize: '0.65rem',
+                                    fontWeight: 800,
+                                    textTransform: 'uppercase',
+                                    letterSpacing: '0.6px',
+                                    background: 'rgba(100, 116, 139, 0.1)',
+                                    color: '#475569',
+                                    padding: '2px 8px',
+                                    borderRadius: '50px',
+                                    border: '1px solid rgba(100, 116, 139, 0.22)'
+                                }}>
+                                    Optional
                                 </span>
                             )}
                         </div>

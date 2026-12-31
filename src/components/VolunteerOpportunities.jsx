@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCurrency } from '../context/CurrencyContext';
 import { volunteerPrograms as opportunities } from '../data/volunteerPrograms';
@@ -8,6 +8,9 @@ const VolunteerOpportunities = () => {
     const { formatPrice, currency } = useCurrency();
     const navigate = useNavigate();
     const [activeCategory, setActiveCategory] = useState('All Projects');
+    const sliderRef = useRef(null);
+    const [canScrollLeft, setCanScrollLeft] = useState(false);
+    const [canScrollRight, setCanScrollRight] = useState(true);
 
     // Categorization helper
     const getCategory = (opp) => {
@@ -36,6 +39,32 @@ const VolunteerOpportunities = () => {
         if (activeCategory === 'All Projects') return true;
         return getCategory(opp) === activeCategory;
     });
+
+    const updateScrollButtons = useCallback(() => {
+        const el = sliderRef.current;
+        if (!el) return;
+        setCanScrollLeft(el.scrollLeft > 4);
+        setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+    }, []);
+
+    useEffect(() => {
+        const el = sliderRef.current;
+        if (!el) return;
+        el.scrollTo({ left: 0, behavior: 'smooth' });
+        const timer = setTimeout(updateScrollButtons, 150);
+        window.addEventListener('resize', updateScrollButtons);
+        return () => {
+            clearTimeout(timer);
+            window.removeEventListener('resize', updateScrollButtons);
+        };
+    }, [activeCategory, updateScrollButtons]);
+
+    const scrollRow = (direction) => {
+        const el = sliderRef.current;
+        if (!el) return;
+        const step = Math.min(el.clientWidth * 0.8, 700);
+        el.scrollBy({ left: direction * step, behavior: 'smooth' });
+    };
 
     return (
         <section id="opportunities" className="volunteer-opp-section">
@@ -126,23 +155,75 @@ const VolunteerOpportunities = () => {
                     border-radius: 3px 3px 0 0;
                 }
 
-                /* Grid Layout */
+                /* Single-Row Horizontal Scroll Layout */
+                .volunteer-opp-header-row {
+                    display: flex;
+                    align-items: flex-end;
+                    justify-content: space-between;
+                    gap: 16px;
+                    flex-wrap: wrap;
+                }
+
+                .volunteer-scroll-controls {
+                    display: flex;
+                    align-items: center;
+                    gap: 10px;
+                    flex-shrink: 0;
+                }
+
+                .volunteer-scroll-btn {
+                    width: 42px;
+                    height: 42px;
+                    border-radius: 50%;
+                    border: 1.5px solid #cbd5e1;
+                    background: #ffffff;
+                    color: #0f172a;
+                    display: inline-flex;
+                    align-items: center;
+                    justify-content: center;
+                    cursor: pointer;
+                    font-size: 1rem;
+                    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+                    transition: all 0.2s ease;
+                }
+
+                .volunteer-scroll-btn:hover:not(:disabled) {
+                    background: #1ba352;
+                    border-color: #1ba352;
+                    color: #ffffff;
+                    transform: translateY(-1px);
+                    box-shadow: 0 8px 18px rgba(27, 163, 82, 0.25);
+                }
+
+                .volunteer-scroll-btn:disabled {
+                    opacity: 0.38;
+                    cursor: not-allowed;
+                }
+
                 .volunteer-card-grid {
-                    display: grid;
-                    grid-template-columns: repeat(4, 1fr);
+                    display: flex;
+                    flex-wrap: nowrap;
                     gap: 20px;
+                    overflow-x: auto;
+                    overflow-y: visible;
+                    scroll-snap-type: x mandatory;
+                    scroll-behavior: smooth;
+                    padding: 8px 4px 20px;
+                    -webkit-overflow-scrolling: touch;
+                    scrollbar-width: none;
+                    -ms-overflow-style: none;
                 }
 
-                @media (max-width: 1280px) {
-                    .volunteer-card-grid {
-                        grid-template-columns: repeat(3, 1fr);
-                    }
+                .volunteer-card-grid::-webkit-scrollbar {
+                    display: none;
                 }
 
-                @media (max-width: 920px) {
-                    .volunteer-card-grid {
-                        grid-template-columns: repeat(2, 1fr);
-                    }
+                .volunteer-card-grid > .opp-card-modern,
+                .volunteer-card-grid > .opp-banner-card {
+                    flex: 0 0 320px;
+                    min-width: 320px;
+                    max-width: 320px;
+                    scroll-snap-align: start;
                 }
 
                 @media (max-width: 768px) {
@@ -151,6 +232,11 @@ const VolunteerOpportunities = () => {
                     }
                     .volunteer-opp-header {
                         margin-bottom: 12px !important;
+                    }
+                    .volunteer-scroll-btn {
+                        width: 36px;
+                        height: 36px;
+                        font-size: 0.9rem;
                     }
                     .volunteer-tag {
                         font-size: 0.68rem !important;
@@ -173,17 +259,17 @@ const VolunteerOpportunities = () => {
                     .volunteer-card-grid {
                         gap: 14px !important;
                     }
+                    .volunteer-card-grid > .opp-card-modern,
+                    .volunteer-card-grid > .opp-banner-card {
+                        flex: 0 0 82vw;
+                        min-width: 265px;
+                        max-width: 310px;
+                    }
                     .opp-card-modern {
                         border-radius: 16px !important;
                     }
                     .opp-card-img-wrap {
                         height: 140px !important;
-                    }
-                }
-
-                @media (max-width: 580px) {
-                    .volunteer-card-grid {
-                        grid-template-columns: 1fr;
                     }
                 }
 
@@ -466,11 +552,33 @@ const VolunteerOpportunities = () => {
 
             <div className="volunteer-opp-container">
                 {/* Header */}
-                <div className="volunteer-opp-header">
-                    <span className="volunteer-tag">Open Positions</span>
-                    <h2 className="volunteer-opp-title">
-                        Best {activeCategory === 'All Projects' ? 'Volunteer & Travel' : activeCategory} opportunities in Sri Lanka
-                    </h2>
+                <div className="volunteer-opp-header volunteer-opp-header-row">
+                    <div>
+                        <span className="volunteer-tag">Open Positions</span>
+                        <h2 className="volunteer-opp-title">
+                            Best {activeCategory === 'All Projects' ? 'Volunteer & Travel' : activeCategory} opportunities in Sri Lanka
+                        </h2>
+                    </div>
+                    <div className="volunteer-scroll-controls" aria-label="Scroll opportunities">
+                        <button
+                            type="button"
+                            className="volunteer-scroll-btn"
+                            onClick={() => scrollRow(-1)}
+                            disabled={!canScrollLeft}
+                            aria-label="Scroll left"
+                        >
+                            <i className="bi bi-arrow-left"></i>
+                        </button>
+                        <button
+                            type="button"
+                            className="volunteer-scroll-btn"
+                            onClick={() => scrollRow(1)}
+                            disabled={!canScrollRight}
+                            aria-label="Scroll right"
+                        >
+                            <i className="bi bi-arrow-right"></i>
+                        </button>
+                    </div>
                 </div>
 
                 {/* Filter Tabs */}
@@ -489,8 +597,12 @@ const VolunteerOpportunities = () => {
                     </div>
                 </div>
 
-                {/* Card Grid */}
-                <div className="volunteer-card-grid">
+                {/* Single-Row Horizontal Scrollable Card Track */}
+                <div
+                    className="volunteer-card-grid"
+                    ref={sliderRef}
+                    onScroll={updateScrollButtons}
+                >
                     {filteredOpportunities.map((opp, i) => {
                         const isExclusive = opp.id === 'professional-impact-program';
                         const badgeColor = isExclusive ? '#3b7fba' : 'rgba(27, 163, 82, 0.9)';

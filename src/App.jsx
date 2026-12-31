@@ -63,6 +63,9 @@ const AppContent = () => {
   const isHomePage = location.pathname === '/';
   const isTourDetails = location.pathname.startsWith('/package/');
   const isVolunteerDetails = location.pathname.startsWith('/volunteer-program/');
+  const isPackagesPage = ['/packages', '/tours', '/tour'].includes(location.pathname);
+  const isVolunteerPage = location.pathname === '/volunteer';
+  const showPromoBanner = isTourDetails || isVolunteerDetails || isPackagesPage || isVolunteerPage;
   const isAdminRoute = location.pathname.startsWith('/admin');
   const isProtectedOrAdmin = location.pathname.startsWith('/account') || location.pathname.startsWith('/admin');
   const isAboutPage = location.pathname === '/exclusive-journeys' || location.pathname === '/about-us';
@@ -74,8 +77,8 @@ const AppContent = () => {
       <PageTransitionLoader />
       <Navbar />
       <AuthModal />
-      <main style={{ flex: 1, paddingTop: (isHomePage || isProtectedOrAdmin || isAboutPage || isContactPage) ? '0' : '90px' }}>
-        {(isTourDetails || isVolunteerDetails) && <TourDetailsPromoBanner />}
+      <main style={{ flex: 1, paddingTop: (isHomePage || isProtectedOrAdmin || isAboutPage || isContactPage) ? '0' : 'var(--navbar-height, 90px)' }}>
+        {showPromoBanner && <TourDetailsPromoBanner />}
         {!isHomePage && <Breadcrumbs />}
         <Suspense fallback={<ProfileLoader minHeight="65vh" isLoaded={false} label="Loading page" />}>
           <Routes>

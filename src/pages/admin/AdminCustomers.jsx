@@ -254,6 +254,16 @@ const AdminCustomers = () => {
             color: '#0284c7',
             bgColor: '#f0f9ff',
             borderColor: '#bae6fd'
+        },
+        {
+            key: 'parental_consent',
+            title: 'Parental Consent (Under 16)',
+            description: 'Optional signed parent or legal guardian consent form for participants under 16.',
+            icon: 'bi-file-earmark-check-fill',
+            color: '#d97706',
+            bgColor: '#fffbeb',
+            borderColor: '#fde68a',
+            optional: true
         }
     ];
 
@@ -274,6 +284,11 @@ const AdminCustomers = () => {
                        dt === 'insurance' || 
                        dt === 'travelinsurance' || 
                        dt === 'medical_insurance';
+            }
+            if (docTypeKey === 'parental_consent') {
+                return dt === 'parental_consent' ||
+                       dt === 'parentalconsent' ||
+                       dt === 'parent_consent';
             }
             return false;
         });
@@ -427,6 +442,23 @@ const AdminCustomers = () => {
                     };
                 }
             }
+            if (docTypeKey === 'parental_consent') {
+                const raw = getNoteVal(['Parental Consent (Under 16)', 'Parental Consent', 'Parental / Guardian Consent Form (Under 16)']);
+                if (raw && !raw.toLowerCase().includes('not applicable')) {
+                    const fileInfo = extractFileInfo(raw, 'Parental_Consent.pdf');
+                    if (fileInfo) {
+                        return {
+                            id: 'notes_parental_consent',
+                            document_type: 'parental_consent',
+                            original_filename: fileInfo.original_filename,
+                            storage_path: fileInfo.storage_path,
+                            verification_status: 'pending',
+                            uploaded_at: new Date().toISOString(),
+                            is_inquiry_fallback: true
+                        };
+                    }
+                }
+            }
         }
 
         return null;
@@ -466,9 +498,14 @@ const AdminCustomers = () => {
                     </div>
                 )}
 
-                {/* 3 Document Cards Grid */}
+                {/* Document Cards Grid */}
                 <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: '20px' }}>
-                    {REQUIRED_DOC_TYPES.map(schema => {
+                    {REQUIRED_DOC_TYPES.filter(schema => {
+                        if (!schema.optional) return true;
+                        const doc = findDocRecord(schema.key, docsList, inquiryFallback, notesFallback);
+                        const hasUnder16Note = /Under 16[^:\n]*:\s*Yes/i.test(notesFallback || '');
+                        return Boolean(doc || hasUnder16Note);
+                    }).map(schema => {
                         const doc = findDocRecord(schema.key, docsList, inquiryFallback, notesFallback);
                         const isUploaded = !!doc && (!!doc.storage_path || !!doc.original_filename);
                         const status = doc?.verification_status?.toLowerCase() || 'pending';
@@ -480,7 +517,7 @@ const AdminCustomers = () => {
                                 key={schema.key} 
                                 style={{ 
                                     background: isUploaded ? '#ffffff' : '#fcfcfd', 
-                                    border: isUploaded ? '1px solid #e2e8f0' : '1px dashed #fca5a5', 
+                                    border: isUploaded ? '1px solid #e2e8f0' : (schema.optional ? '1px dashed #cbd5e1' : '1px dashed #fca5a5'), 
                                     borderRadius: '16px', 
                                     padding: '22px', 
                                     display: 'flex', 

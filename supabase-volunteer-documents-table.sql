@@ -14,7 +14,7 @@ CREATE TABLE IF NOT EXISTS public.volunteer_documents (
     inquiry_id UUID REFERENCES public.volunteer_inquiries(id) ON DELETE CASCADE,
     
     -- Document classification
-    document_type TEXT NOT NULL CHECK (document_type IN ('passport', 'visa', 'policeClearance', 'criminal_background_check')),
+    document_type TEXT NOT NULL CHECK (document_type IN ('passport', 'visa', 'policeClearance', 'criminal_background_check', 'travel_insurance', 'parental_consent')),
     
     -- Storage and file metadata
     storage_path TEXT NOT NULL,

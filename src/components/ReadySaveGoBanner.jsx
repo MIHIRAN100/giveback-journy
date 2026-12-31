@@ -38,21 +38,24 @@ const ReadySaveGoBanner = () => {
     }, []);
 
     return (
-        <div className="ready-save-go-wrapper" style={{ padding: '0 5%', maxWidth: '1440px', margin: '25px auto 20px auto' }}>
+        <div className="ready-save-go-wrapper" style={{ width: '100%', margin: 0, padding: 0 }}>
             <div style={{
-                background: '#3b7fba',
-                border: '1px solid rgba(186, 230, 253, 0.55)',
-                borderRadius: '16px',
-                padding: '12px 22px',
+                background: 'linear-gradient(90deg, #24527a 0%, #3b7fba 50%, #24527a 100%)',
+                borderTop: '1px solid rgba(186, 230, 253, 0.35)',
+                borderBottom: '1px solid rgba(186, 230, 253, 0.45)',
+                borderRadius: 0,
+                padding: '10px 5%',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'space-between',
                 flexWrap: 'wrap',
                 gap: '14px',
                 color: '#ffffff',
-                boxShadow: '0 8px 25px rgba(59, 127, 186, 0.2), inset 0 0 18px rgba(224, 242, 254, 0.22)',
+                boxShadow: '0 6px 24px rgba(59, 127, 186, 0.18), inset 0 0 18px rgba(224, 242, 254, 0.18)',
                 position: 'relative',
-                overflow: 'hidden'
+                overflow: 'hidden',
+                width: '100%',
+                boxSizing: 'border-box'
             }}>
                 {/* Falling snow animation */}
                 <BannerSnowfall />

@@ -886,9 +886,6 @@ const TourPackages = ({ searchTerm }) => {
                 </button>
             </div>
 
-            {/* Promo Countdown Banner */}
-            <PromoCountdownBanner />
-
             {/* Mobile Collapsible Filter Trigger Bar */}
             <div className="mobile-filter-toggle-bar">
                 <button

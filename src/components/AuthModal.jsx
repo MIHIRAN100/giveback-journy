@@ -12,6 +12,8 @@ const AuthModal = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [country, setCountry] = useState('');
+    const [age, setAge] = useState('');
+    const [gender, setGender] = useState('');
     const [phone, setPhone] = useState('');
     const [showPassword, setShowPassword] = useState(false);
     const [agreed, setAgreed] = useState(false);
@@ -19,10 +21,29 @@ const AuthModal = () => {
     
     const [error, setError] = useState('');
     const [loading, setLoading] = useState(false);
-    
+    const [googleLoading, setGoogleLoading] = useState(false);
+
     const navigate = useNavigate();
 
     if (!isAuthModalOpen || user) return null;
+
+    const handleGoogleAuth = async () => {
+        try {
+            setError('');
+            setGoogleLoading(true);
+            if (authModalView === 'signup' && (country || age || gender || phone)) {
+                sessionStorage.setItem('pending_signup_profile', JSON.stringify({ country, age, gender, phone }));
+            }
+            const { error } = await logInWithProvider('google');
+            if (error) {
+                setError(error.message || 'Unable to continue with Google. Please try again.');
+                setGoogleLoading(false);
+            }
+        } catch (err) {
+            setError(err.message || 'Unable to continue with Google. Please try again.');
+            setGoogleLoading(false);
+        }
+    };
 
     const handleSubmit = async (e) => {
         e.preventDefault();
@@ -32,7 +53,15 @@ const AuthModal = () => {
         }
 
         if (authModalView === 'signup' && !country) {
-            return setError("Please select your country/nationality");
+            return setError("Please select your country");
+        }
+
+        if (authModalView === 'signup' && !age) {
+            return setError("Please enter your age");
+        }
+
+        if (authModalView === 'signup' && !gender) {
+            return setError("Please select your gender");
         }
         
         if (authModalView === 'signup' && !phone) {
@@ -47,7 +76,7 @@ const AuthModal = () => {
                 if (error) throw error;
             } else {
                 const fullName = `${firstName} ${lastName}`.trim();
-                const { error } = await signUp(email, password, fullName, country, phone);
+                const { error } = await signUp(email, password, fullName, country, phone, { age, gender });
                 if (error) throw error;
             }
             setAuthModalOpen(false);
@@ -198,9 +227,38 @@ const AuthModal = () => {
                                 onChange={(e) => setCountry(e.target.value)}
                                 required
                             >
-                                <option value="" disabled>Select your nationality</option>
+                                <option value="" disabled>Select your country</option>
                                 {countries.map(c => <option key={c} value={c}>{c}</option>)}
                             </select>
+                        )}
+
+                        {authModalView === 'signup' && (
+                            <div className="auth-modal-row" style={styles.row}>
+                                <input
+                                    className="auth-modal-input"
+                                    style={styles.input}
+                                    type="number"
+                                    min="1"
+                                    max="120"
+                                    placeholder="Age"
+                                    value={age}
+                                    onChange={(e) => setAge(e.target.value)}
+                                    required
+                                />
+                                <select
+                                    className="auth-modal-input"
+                                    style={{...styles.input, appearance: 'none', background: '#F9FAFB url("data:image/svg+xml;utf8,<svg fill=%27%23374151%27 height=%2724%27 viewBox=%270 0 24 24%27 width=%2724%27 xmlns=%27http://www.w3.org/2000/svg%27><path d=%27M7 10l5 5 5-5z%27/></svg>") no-repeat right 14px center'}}
+                                    value={gender}
+                                    onChange={(e) => setGender(e.target.value)}
+                                    required
+                                >
+                                    <option value="" disabled>Gender</option>
+                                    <option value="Male">Male</option>
+                                    <option value="Female">Female</option>
+                                    <option value="Non-binary">Non-binary</option>
+                                    <option value="Prefer not to say">Prefer not to say</option>
+                                </select>
+                            </div>
                         )}
 
                         {authModalView === 'signup' && (
@@ -299,7 +357,7 @@ const AuthModal = () => {
                     </div>
 
                     <div style={styles.socialRow}>
-                        <button type="button" className="auth-modal-social" onClick={() => { logInWithProvider('google'); setAuthModalOpen(false); }} style={styles.socialBtn}>
+                        <button type="button" className="auth-modal-social" onClick={handleGoogleAuth} disabled={googleLoading || loading} style={styles.socialBtn}>
                             <svg width="18" height="18" viewBox="0 0 48 48">
                                 <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"></path>
                                 <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"></path>
@@ -307,7 +365,7 @@ const AuthModal = () => {
                                 <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"></path>
                                 <path fill="none" d="M0 0h48v48H0z"></path>
                             </svg>
-                            Continue with Google
+                            {googleLoading ? 'Redirecting to Google...' : 'Continue with Google'}
                         </button>
                     </div>
                 </div>

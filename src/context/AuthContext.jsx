@@ -3,23 +3,25 @@ import { supabase } from '../lib/supabase';
 
 const ADMIN_EMAILS = ['dhammikedissanayake@gmail.com'];
 
-const AuthContext = createContext({
-    session: null,
-    user: null,
-    profile: null,
-    isAdmin: false,
-    loading: true,
-    signUp: async () => ({}),
-    logIn: async () => ({}),
-    logInWithProvider: async () => ({}),
-    logOut: async () => ({}),
-    resetPassword: async () => ({}),
-    updatePassword: async () => ({}),
-    isAuthModalOpen: false,
-    setAuthModalOpen: () => {},
-    authModalView: 'login',
-    setAuthModalView: () => {},
-});
+const AuthContext =
+    globalThis.__gbjAuthContext ||
+    (globalThis.__gbjAuthContext = createContext({
+        session: null,
+        user: null,
+        profile: null,
+        isAdmin: false,
+        loading: true,
+        signUp: async () => ({}),
+        logIn: async () => ({}),
+        logInWithProvider: async () => ({}),
+        logOut: async () => ({}),
+        resetPassword: async () => ({}),
+        updatePassword: async () => ({}),
+        isAuthModalOpen: false,
+        setAuthModalOpen: () => {},
+        authModalView: 'login',
+        setAuthModalView: () => {},
+    }));
 
 // eslint-disable-next-line react-refresh/only-export-components
 export const useAuth = () => {
@@ -58,11 +60,45 @@ export const AuthProvider = ({ children }) => {
 
     useEffect(() => {
         let mounted = true;
+        const hasOAuthCallback =
+            typeof window !== 'undefined' &&
+            (window.location.search.includes('code=') ||
+                window.location.hash.includes('access_token='));
 
         // Safety fallback so auth state never hangs indefinitely if network is slow
         const fallbackTimer = setTimeout(() => {
             if (mounted) setLoading(false);
-        }, 4000);
+        }, 6000);
+
+        const syncPendingSignupMetadata = async (signedInUser) => {
+            if (!signedInUser) return;
+            try {
+                const raw = sessionStorage.getItem('pending_signup_profile');
+                if (!raw) return;
+                sessionStorage.removeItem('pending_signup_profile');
+                const pending = JSON.parse(raw);
+                const updates = {};
+                if (pending.country) {
+                    updates.country = pending.country;
+                    updates.nationality = pending.country;
+                }
+                if (pending.age) updates.age = String(pending.age);
+                if (pending.gender) updates.gender = pending.gender;
+                if (pending.phone) updates.phone = pending.phone;
+                if (Object.keys(updates).length > 0) {
+                    await supabase.auth.updateUser({ data: updates });
+                    await supabase
+                        .from('profiles')
+                        .update({
+                            ...(pending.country ? { country: pending.country, nationality: pending.country } : {}),
+                            ...(pending.phone ? { phone: pending.phone } : {}),
+                        })
+                        .eq('id', signedInUser.id);
+                }
+            } catch (syncErr) {
+                console.warn('Could not sync pending signup profile:', syncErr);
+            }
+        };
 
         // Get initial session
         supabase.auth
@@ -77,18 +113,29 @@ export const AuthProvider = ({ children }) => {
                 console.error('Error getting session:', err);
             })
             .finally(() => {
-                clearTimeout(fallbackTimer);
-                if (mounted) setLoading(false);
+                // If an OAuth callback is still exchanging tokens, wait for SIGNED_IN event or fallbackTimer
+                if (!hasOAuthCallback) {
+                    clearTimeout(fallbackTimer);
+                    if (mounted) setLoading(false);
+                }
             });
 
         // Listen for auth changes
-        const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+        const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
             if (!mounted) return;
+            if (event === 'INITIAL_SESSION' && !session && hasOAuthCallback) {
+                return;
+            }
             setSession(session);
             setUser(session?.user ?? null);
-            fetchProfile(session?.user?.id, session?.user?.email)
+            const afterSignIn = event === 'SIGNED_IN'
+                ? syncPendingSignupMetadata(session?.user).then(() => fetchProfile(session?.user?.id, session?.user?.email))
+                : fetchProfile(session?.user?.id, session?.user?.email);
+
+            afterSignIn
                 .catch(() => {})
                 .finally(() => {
+                    clearTimeout(fallbackTimer);
                     if (mounted) setLoading(false);
                 });
         });
@@ -101,29 +148,51 @@ export const AuthProvider = ({ children }) => {
     }, [fetchProfile]);
 
     // Signup function
-    const signUp = async (email, password, fullName, nationality, phone) => {
+    const signUp = async (email, password, fullName, nationality, phone, extraData = {}) => {
         return supabase.auth.signUp({
             email,
             password,
             options: {
                 data: {
-                    full_name: fullName, 
+                    full_name: fullName,
                     nationality: nationality,
                     phone: phone,
-                    country: nationality
+                    country: nationality,
+                    ...(extraData.age ? { age: String(extraData.age) } : {}),
+                    ...(extraData.gender ? { gender: extraData.gender } : {})
                 }
             }
         });
     };
 
-    // Login function
+    // OAuth Login / Signup function (Google, etc.)
     const logInWithProvider = async (provider) => {
-        return supabase.auth.signInWithOAuth({
-            provider,
-            options: {
-                redirectTo: `${window.location.origin}/admin`
+        try {
+            const { data, error } = await supabase.auth.signInWithOAuth({
+                provider,
+                options: {
+                    redirectTo: `${window.location.origin}/account`,
+                    queryParams: {
+                        access_type: 'offline',
+                        prompt: 'select_account',
+                    },
+                },
+            });
+
+            if (error) {
+                console.error(`OAuth (${provider}) error:`, error);
+                return { data, error };
             }
-        });
+
+            if (data?.url) {
+                window.location.assign(data.url);
+            }
+
+            return { data, error: null };
+        } catch (err) {
+            console.error(`OAuth (${provider}) unexpected error:`, err);
+            return { data: null, error: err };
+        }
     };
 
     // Login function
